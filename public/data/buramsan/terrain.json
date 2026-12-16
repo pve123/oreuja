@@ -11,5 +11,6 @@
     "lat": 37.65,
     "lon": 127.0875
   },
-  "encoding": "uint16"
+  "encoding": "uint16",
+  "buildings": true
 }
