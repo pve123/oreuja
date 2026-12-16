@@ -16,6 +16,7 @@ import { Forest } from './Forest'
 import { Landmarks } from './Landmarks'
 import { TrailDetails } from './TrailDetails'
 import { Rocks } from './Rocks'
+import { Buildings } from './Buildings'
 import { Avatar } from './Avatar'
 import { Colliders } from './Colliders'
 import { cameraBlockers } from '../lib/obstacles'
@@ -835,6 +836,7 @@ function WorldScene({ terrain, trail }: Props) {
       <Terrain terrain={terrain} trail={trail} />
       <Forest terrain={terrain} trail={trail} />
       <Rocks terrain={terrain} trail={trail} />
+      <Buildings terrain={terrain} trail={trail} />
       <TrailDetails terrain={terrain} trail={trail} />
       <SummitFlag terrain={terrain} trail={trail} />
       <SummitRock terrain={terrain} trail={trail} />

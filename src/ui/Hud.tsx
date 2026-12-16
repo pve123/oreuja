@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { estimateMinutes, formatDuration, formatMinutes, type Section, type Trail } from '../lib/data'
+import { estimateMinutes, formatDuration, formatMinutes, summitTitle, type Section, type Trail } from '../lib/data'
 import { input, releaseInput, useGame } from '../lib/store'
 import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { LANDMARK_ICON, landmarkKind } from '../lib/landmarks'
@@ -540,7 +540,7 @@ function SummitResult({ trail }: { trail: Trail }) {
         </div>
         <h2>정상 도착!</h2>
         <p className="modal-sub">
-          {trail.data.mountain} {trail.data.summit} {trail.data.summitElevation}m 를 완등했어요.
+          {summitTitle(trail.data)} {trail.data.summitElevation}m 를 완등했어요.
         </p>
         <dl className="stats summit-stats">
           <div>

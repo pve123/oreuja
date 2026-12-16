@@ -11,6 +11,8 @@ type TerrainMeta = {
   maxHeight: number
   /** 로컬 좌표 (0, 0) 의 위경도 */
   origin: { lat: number; lon: number }
+  /** 둘레 시가지 건물 파일(buildings.bin)이 있는지. 도심에 있는 산만 있다 */
+  buildings?: boolean
   /**
    * terrain.bin 의 높이 저장 방식. uint16 은 minHeight~maxHeight 를 0~65535 로 나눠 담아 float32 의 절반 크기다
    * (높이 차 800m 산에서 한 칸 약 1.2cm). 없으면 float32
@@ -28,7 +30,8 @@ function decodeHeights(meta: TerrainMeta, buf: ArrayBuffer): Float32Array {
   return out
 }
 
-export type Terrain = TerrainMeta & { heights: Float32Array }
+/** buildings 는 둘레 시가지 건물 (scripts/buildings.mjs 가 만든 정수 배열. src/scene/Buildings.tsx 가 푼다) */
+export type Terrain = Omit<TerrainMeta, 'buildings'> & { heights: Float32Array; buildings?: Int16Array }
 
 export type TrailData = {
   id: string
@@ -253,13 +256,26 @@ export async function loadData(
   mountainId: string,
   onProgress?: (p: number) => void,
 ): Promise<{ terrain: Terrain; trails: Trail[] }> {
-  const [meta, buf, courses] = await Promise.all([
-    fetchJson<TerrainMeta>(`/data/${mountainId}/terrain.json`),
+  const metaLoading = fetchJson<TerrainMeta>(`/data/${mountainId}/terrain.json`)
+  // 건물 파일은 있는 산만 받는다. 받지 못해도 건물 없이 오를 수 있게 한다
+  const buildingsLoading = metaLoading.then((m) =>
+    m.buildings
+      ? fetchOk(`/data/${mountainId}/buildings.bin`)
+          .then(async (res) => new Int16Array(await res.arrayBuffer()))
+          .catch(() => undefined)
+      : undefined,
+  )
+  const [meta, buf, courses, buildings] = await Promise.all([
+    metaLoading,
     fetchWithProgress(`/data/${mountainId}/terrain.bin`, onProgress),
     fetchJson<TrailData[]>(`/data/${mountainId}/courses.json`),
+    buildingsLoading,
   ])
-  return { terrain: { ...meta, heights: decodeHeights(meta, buf) }, trails: courses.map((c) => new Trail(c)) }
+  return { terrain: { ...meta, heights: decodeHeights(meta, buf), buildings }, trails: courses.map((c) => new Trail(c)) }
 }
+
+/** 「북한산 백운대」처럼 산과 정상 이름. 불암산·인왕산처럼 둘이 같으면 한 번만 쓴다 */
+export const summitTitle = (t: Pick<TrailData, 'mountain' | 'summit'>) => (t.mountain === t.summit ? t.summit : `${t.mountain} ${t.summit}`)
 
 /** 실제 등산 예상 시간(분): 평지 시속 4km + 오르막 600m 당 1시간 (Naismith 규칙) */
 export function estimateMinutes(lengthM: number, gainM: number) {

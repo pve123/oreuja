@@ -22,7 +22,7 @@ const meridianArc = (phi) =>
 const M0 = meridianArc(LAT0)
 
 /** 횡메르카토르 역변환 (Snyder 식 8-18~8-25). 반환: { lat, lon } (도) */
-function tm5186ToLatLon(x, y) {
+export function tm5186ToLatLon(x, y) {
   const M = M0 + (y - FN) / K0
   const mu = M / (A * (1 - E2 / 4 - (3 * E2 ** 2) / 64 - (5 * E2 ** 3) / 256))
   const e1 = (1 - Math.sqrt(1 - E2)) / (1 + Math.sqrt(1 - E2))
@@ -56,6 +56,7 @@ function tm5186ToLatLon(x, y) {
 // ── DXF 읽기 ─────────────────────────────────────────────
 const CONTOUR_LAYERS = ['F0017111', 'F0017114'] // 주곡선(5m), 계곡선(25m)
 const SPOT_LAYER = 'F0027217' // 표고점
+const BUILDING_LAYER = /^B0014\d{3}$/ // 건물 윤곽(면). 뒤 세 자리는 건물 종류
 
 /**
  * DXF 에서 등고선(높이가 있는 폴리라인)과 표고점, 도엽 범위를 꺼낸다.
@@ -65,6 +66,7 @@ export function parseDxf(text) {
   const lines = text.split(/\r?\n/)
   const contours = []
   const spots = []
+  const buildings = []
   let extMin = null
   let extMax = null
   let inEntities = false
@@ -76,6 +78,8 @@ export function parseDxf(text) {
       contours.push({ z: entity.elev, pts: entity.pts })
     } else if (entity.type === 'INSERT' && entity.layer === SPOT_LAYER && entity.z != null) {
       spots.push({ x: entity.x, y: entity.y, z: entity.z })
+    } else if (entity.type === 'LWPOLYLINE' && BUILDING_LAYER.test(entity.layer ?? '') && entity.pts.length >= 3) {
+      buildings.push({ layer: entity.layer, pts: entity.pts })
     }
     entity = null
   }
@@ -108,7 +112,7 @@ export function parseDxf(text) {
     } else if (code === '30' && entity.type === 'INSERT') entity.z = Number(val)
   }
   flush()
-  return { contours, spots, extMin, extMax }
+  return { contours, spots, buildings, extMin, extMax }
 }
 
 // ── 등고선 → 높이 격자 ───────────────────────────────────
