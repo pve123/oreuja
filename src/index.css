@@ -255,16 +255,15 @@ kbd {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-/* 산 고르기: 코스 목록 위에 산 이름을 나란히 */
+/* 산 고르기: 코스 목록 위에 산 이름을 세 칸씩 늘어놓아 모든 산이 한눈에 보이게 한다 */
 .mountain-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .mountain-tab {
-  flex: 1 0 auto;
+  min-width: 0;
   display: grid;
   gap: 1px;
   text-align: left;
@@ -291,6 +290,9 @@ kbd {
 .mountain-tab-meta {
   font-size: 11px;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .level {
   font-size: 11px;
@@ -2214,6 +2216,22 @@ kbd {
     flex-direction: column;
     justify-content: flex-end;
     background: linear-gradient(0deg, rgba(14, 20, 38, 0.55), transparent 55%);
+  }
+  /* 폰에서는 세로 자리가 좁아 산을 한 줄로 두고 옆으로 민다. 오른쪽 끝을 흐려 더 있다는 것을 알린다 */
+  .mountain-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    padding-right: 28px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .mountain-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .mountain-tab {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
   }
   .lobby-panel {
     position: relative !important;

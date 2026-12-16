@@ -185,7 +185,16 @@ function doneIn(records: ClimbRecord[], m: Mountain) {
 function MountainTab({ mountain, selected, done, onPick }: { mountain: Mountain; selected: boolean; done: number; onPick: () => void }) {
   const climbing = useNet((s) => (s.status === 'online' ? othersClimbingOnMountain(s.counts, mountain.id) : 0))
   return (
-    <button role="tab" aria-selected={selected} className={selected ? 'mountain-tab selected' : 'mountain-tab'} onClick={onPick}>
+    <button
+      role="tab"
+      aria-selected={selected}
+      className={selected ? 'mountain-tab selected' : 'mountain-tab'}
+      onClick={onPick}
+      // 폰에서 옆으로 미는 줄일 때, 고른 산이 가려져 있으면 보이는 자리로 옮긴다
+      ref={(el) => {
+        if (selected) el?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }}
+    >
       <span className="mountain-tab-name">
         {mountain.name}
         {climbing > 0 && (
