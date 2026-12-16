@@ -9,7 +9,7 @@ import { makeNearTrail, scatterPoint, usePhotoLayers } from '../lib/placement'
 import { ringDepthMaterial, withOcclusionFade } from '../lib/occlusion'
 import { makeLandmarkClear } from '../lib/landmarks'
 import { setObstacles } from '../lib/obstacles'
-import { DETAIL_VARIANTS, DetailTrees } from './DetailTrees'
+import { CANOPY_CENTER, DETAIL_VARIANTS, DetailTrees } from './DetailTrees'
 import { IS_TOUCH } from '../lib/device'
 import { PHOTO_CAMERA_BACK, distanceToSegmentXZ, summitVista } from '../lib/summit'
 
@@ -27,8 +27,6 @@ const TREE_LINE = 760 // 사진이 없을 때: 이보다 높으면 바위 지대
 const PINE_SHARE = 0.3 // 소나무 비율. 나머지는 참나무 같은 둥근 활엽수
 /** 줄기 아래 반지름(m). 도형 줄기와 같고, 부딪힘 판정에는 나무 크기를 곱해 쓴다 */
 const TRUNK_RADIUS = 0.32
-/** 정밀 반경·카메라 가림 판정에 쓰는 수관 가운데 높이(모델 단위) */
-const CANOPY_CENTER = 4
 /** 위성사진의 숲 색은 그늘이 섞여 어두워서 나무 색으로 쓸 때 이만큼 밝힌다 */
 const PHOTO_BRIGHTEN = 1.7
 

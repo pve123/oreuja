@@ -4,19 +4,13 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { AVATAR_MODELS, type AvatarKind, type AvatarModel } from '../lib/avatars'
-import { Hiker, type HikerHandle } from './Hiker'
+import { Hiker, STRIDE_RAD_PER_M, SWING_DECAY, SWING_GAIN, type HikerHandle } from './Hiker'
 import { createPoleRig } from './TrekkingPole'
 
 /** GLB 캐릭터 키를 이 높이(m)로 맞춘다. 도형 아바타(기본 등산객 약 2m)와 비슷하게 */
 const TARGET_HEIGHT = 1.9
-/** Hiker 걸음 주기와 같게: 1m 에 2.2 라디안. 2π 가 걷기 동작 한 바퀴(두 걸음)다 */
-const STRIDE_RAD_PER_M = 2.2
 /** 동작이 바뀔 때 섞이는 빠르기 (클수록 빨리 바뀐다) */
 const BLEND = 10
-/** 멈춘 뒤 걷기 동작이 1초에 줄어드는 양. 약 0.3초 만에 쉬는 자세가 된다 */
-const SWING_DECAY = 3
-/** 1m 걸을 때 걷기 동작이 늘어나는 양. 0.5m 만 걸어도 다 걷는 자세가 된다 */
-const SWING_GAIN = 2
 
 /**
  * 몸의 움직임 상태. phase 는 걸은 거리로 센 걸음 주기(rad), swing 은 걷는 정도(0~1),

@@ -6,6 +6,7 @@ import type { Sky as SkyImpl } from 'three-stdlib'
 import { MOON, MOON_COLOR, SUN, applySky, daylight, kstNow, parseDebugTime, settle, useSky } from '../lib/daylight'
 import { occlusionUniforms } from '../lib/occlusion'
 import { IS_TOUCH } from '../lib/device'
+import { seededRandom } from '../lib/random'
 
 const STAR_COUNT = 1500
 /** 별을 흩뿌리는 구 반지름(m). 하늘 상자(5000) 안쪽이어야 보인다 */
@@ -38,9 +39,8 @@ export function Daylight() {
   // 별: 하늘 위쪽 반구에 흩뿌린 점. 지평선 가까이는 성기게
   const starGeometry = useMemo(() => {
     const pos = new Float32Array(STAR_COUNT * 3)
-    // 늘 같은 별자리가 나오게 씨앗을 고정한 난수 (Park–Miller)
-    let seed = 7
-    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+    // 늘 같은 별자리가 나오게 씨앗을 고정한 난수
+    const rand = seededRandom(7)
     for (let i = 0; i < STAR_COUNT; i++) {
       const azimuth = rand() * Math.PI * 2
       const elevation = Math.asin(0.05 + rand() * 0.95)

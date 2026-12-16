@@ -76,8 +76,8 @@ try {
 
   // 프록시 머리글이 없는 내 컴퓨터 접속은 IP 제한에서 뺀다 (개발 중 창 여러 개)
   const locals = []
-  for (let i = 0; i < 4; i++) locals.push(await connect({ ip: '' }))
-  check('내 컴퓨터에서는 넷 이상 붙어도 막지 않는다', locals.every((c) => c.welcome))
+  for (let i = 0; i < 7; i++) locals.push(await connect({ ip: '' }))
+  check('내 컴퓨터에서는 여섯 넘게 붙어도 막지 않는다', locals.every((c) => c.welcome))
   for (const c of locals) c.ws.close()
 
   // 위치 나눠 주기: 같은 코스를 오르는 사람끼리만, 서버 안쪽 값(IP 등)은 새지 않는다

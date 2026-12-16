@@ -36,12 +36,12 @@ export function JoinToast({ trail }: { trail: Trail }) {
         else known.clear()
       }
       if (s.peers === prev.peers) return
-      const now = climbers()
+      const current = climbers()
       const settling = performance.now() - onlineSince < SETTLE_MS
-      const joined = now.filter((p) => !known.has(p.id))
+      const joined = current.filter((p) => !known.has(p.id))
       for (const p of joined) known.add(p.id)
       // 내려간 사람은 잊어서 다시 오르면 또 알린다
-      const here = new Set(now.map((p) => p.id))
+      const here = new Set(current.map((p) => p.id))
       for (const id of known) if (!here.has(id)) known.delete(id)
       if (settling || joined.length === 0) return
       const added = joined.map((p) => ({ key: `${p.id}-${Date.now()}`, text: `${p.name}님이 같이 오르기 시작했어요` }))

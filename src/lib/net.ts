@@ -12,6 +12,7 @@ import type { Mode } from './store'
  * 서버가 꺼져 있으면 혼자 오르기로 동작하고 몇 초마다 다시 붙어 본다.
  */
 
+/** 서버(server/index.mjs)의 EMOTES 와 같아야 한다 */
 type Emote = 'wave' | 'thanks' | 'yaho' | 'cheer' | 'summit' | 'cheerup' | 'fighting'
 /** 감정 표현. 버튼에는 그림(icon)을, 머리 위 말풍선에는 그림과 말(label)을 띄운다. 숫자 키(key)로도 보낸다 */
 export const EMOTES: { kind: Emote; icon: string; label: string; key: string }[] = [
@@ -63,7 +64,7 @@ const CLIENT_KEY = 'hiking-metaverse:client-id'
 const REPLACED = 4001
 
 /** 산길 위에 그릴 사람인지. 베이스캠프에 있는 사람은 빼고 센다 */
-export const isClimbing = (p: Pick<Peer, 'mode'>) => p.mode !== 'lobby'
+const isClimbing = (p: Pick<Peer, 'mode'>) => p.mode !== 'lobby'
 
 /** 이 코스를 오르는 다른 사람들 (베이스캠프에 있는 사람은 뺀다) */
 export const climbersOn = (peers: Peer[], courseId: string) => peers.filter((p) => p.course === courseId && isClimbing(p))
@@ -110,7 +111,6 @@ function loadName() {
 /** 화면에 보일 만큼만 바뀌는 값(React 가 다시 그린다). 위치는 useFrame 에서 peers 를 직접 읽는다 */
 export const useNet = create<{
   status: NetStatus
-  myId: string | null
   name: string
   /** 같은 코스를 오르는 다른 사람들 (서버가 같은 코스 사람만 보낸다) */
   peers: Peer[]
@@ -121,13 +121,12 @@ export const useNet = create<{
   setName: (name: string) => void
 }>((set) => ({
   status: 'connecting',
-  myId: null,
   name: loadName(),
   peers: [],
   counts: {},
   myEmote: null,
   setName: (name) => {
-    // 제어 문자와 꺾쇠는 이름표에 그대로 찍히지 않게 뺀다
+    // 제어 문자와 꺾쇠는 이름표에 그대로 찍히지 않게 뺀다 (서버도 같은 글자를 뺀다)
     // oxlint-disable-next-line no-control-regex
     const clean = name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, NAME_MAX)
     if (!clean) return
@@ -153,6 +152,7 @@ export const localPlayer = {
  */
 function clientId() {
   const saved = readStored(CLIENT_KEY)
+  // 서버(server/index.mjs 의 clientId)가 받아 주는 모양과 같아야 한다
   if (saved && /^[A-Za-z0-9-]{8,64}$/.test(saved)) return saved
   // randomUUID 는 https·localhost 에서만 있다. 폰으로 내부 IP(http) 에 붙을 때를 위해 대신할 값을 둔다
   const id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
@@ -229,7 +229,7 @@ function connect(url: string) {
     emotes.clear()
     // 다른 창이 넘겨받았으면 다시 붙지 않는다 (붙으면 그 창을 밀어내 서로 번갈아 끊긴다)
     const replaced = e.code === REPLACED
-    useNet.setState({ status: replaced ? 'replaced' : 'offline', peers: [], counts: {}, myId: null })
+    useNet.setState({ status: replaced ? 'replaced' : 'offline', peers: [], counts: {} })
     if (!replaced) scheduleRetry()
   }
 }
@@ -259,10 +259,8 @@ type ServerMessage =
 
 /** 받은 메시지를 useNet 과 이름·감정 표현 목록에 반영한다 */
 function receive(msg: ServerMessage) {
-  if ('type' in msg) {
-    if (msg.type === 'welcome' && typeof msg.id === 'string') useNet.setState({ myId: msg.id })
-    return
-  }
+  // welcome 은 붙었다는 인사일 뿐이라 따로 할 일이 없다
+  if ('type' in msg) return
   if (msg.t === 'i' && Array.isArray(msg.i)) {
     for (const [id, name, avatar] of msg.i) profiles.set(id, { name, avatar })
   } else if (msg.t === 'p' && Array.isArray(msg.p)) {

@@ -46,7 +46,8 @@ export default defineConfig({
             { name: 'physics', test: /node_modules[\\/](@dimforge|@react-three[\\/]rapier)[\\/]/ },
             { name: 'postfx', test: /node_modules[\\/](postprocessing|n8ao|@react-three[\\/]postprocessing)[\\/]/ },
             { name: 'three', test: /node_modules[\\/](three|three-stdlib)[\\/]/ },
-            { name: 'react', test: /node_modules[\\/]/ },
+            // 위 세 묶음에 들지 않은 나머지 라이브러리 전부 (react, zustand, drei, fiber 등)
+            { name: 'vendor', test: /node_modules[\\/]/ },
           ],
         },
       },

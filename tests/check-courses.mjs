@@ -67,7 +67,7 @@ for (const m of mountains) {
     const diff = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * (180 / Math.PI)
     if (diff > HEADING_MAX_DEG) say(`출발 20m 와 100m 방향이 ${diff.toFixed(0)}° 다르다 (출발점에서 되짚어 오는 군더더기?)`)
 
-    // 되짚기 (2m 간격 점이라 거리 대신 점 개수로 앞을 본다)
+    // 되짚기 (점이 2m 간격으로 촘촘해서 시작점은 하나 걸러 본다)
     for (let i = 0; i < pts.length; i += 2) {
       for (let j = i + 1; j < pts.length && cum[j] - cum[i] <= SPUR_MAX; j++) {
         if (cum[j] - cum[i] < SPUR_MIN) continue

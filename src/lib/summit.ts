@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { sampleHeight, type Terrain, type Trail } from './data'
+import { EARTH_RADIUS } from './satellite'
 
 /** 기념사진 카메라는 정상에서 풍경 반대쪽으로 이만큼 물러난다(m) */
 export const PHOTO_CAMERA_BACK = 6
@@ -19,21 +20,19 @@ const VISTA_EYE = 1.6
  * 실제 인증 사진처럼 영봉·백운대에서는 인수봉을, 도봉산 신선대에서는 멀리 북한산 백운대를 등지고 찍는다.
  * 그쪽이 가까운 지형에 막히면(VIEW_BLOCKED 보다 높이 가리면) 가장 트인 방향을 쓴다
  */
-const VIEW_TARGETS: Record<string, { name: string; lat: number; lon: number }> = {
-  영봉: { name: '인수봉', lat: 37.6602237, lon: 126.9801803 },
-  백운대: { name: '인수봉', lat: 37.6602237, lon: 126.9801803 },
-  신선대: { name: '북한산 백운대', lat: 37.6586301, lon: 126.9780032 },
+const VIEW_TARGETS: Record<string, { lat: number; lon: number }> = {
+  영봉: { lat: 37.6602237, lon: 126.9801803 }, // 인수봉
+  백운대: { lat: 37.6602237, lon: 126.9801803 }, // 인수봉
+  신선대: { lat: 37.6586301, lon: 126.9780032 }, // 북한산 백운대
 }
 /** 대표 풍경 쪽을 가까운 지형이 이 각도(라디안)보다 높이 가리면 쓰지 않는다. 사진에 비탈만 찍히지 않게 */
 const VIEW_BLOCKED = THREE.MathUtils.degToRad(12)
-/** 위경도 → 장면 좌표에 쓰는 지구 반지름(m). scripts/prepare-data.mjs 와 같다 */
-const EARTH_R = 6378137
 
 /** 위경도를 이 산 지형의 장면 좌표(x 동쪽, z 남쪽)로 바꾼다 */
 function toScene(terrain: Terrain, lat: number, lon: number) {
   const { origin } = terrain
   const cosLat = Math.cos((origin.lat * Math.PI) / 180)
-  return { x: (((lon - origin.lon) * Math.PI) / 180) * EARTH_R * cosLat, z: -(((lat - origin.lat) * Math.PI) / 180) * EARTH_R }
+  return { x: (((lon - origin.lon) * Math.PI) / 180) * EARTH_RADIUS * cosLat, z: -(((lat - origin.lat) * Math.PI) / 180) * EARTH_RADIUS }
 }
 
 /** 정상에서 dir 쪽을 볼 때 지형이 눈높이를 가리는 가장 큰 각도(라디안). 낮을수록 트였다 */

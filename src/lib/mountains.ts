@@ -1,4 +1,4 @@
-import type { TrailData } from './data'
+import { fetchJson, type TrailData } from './data'
 import { readStored, writeStored } from './storage'
 import { AUTOSTART_STORAGE_KEY, saveCourse } from './store'
 
@@ -10,7 +10,7 @@ import { AUTOSTART_STORAGE_KEY, saveCourse } from './store'
 export type Mountain = {
   id: string
   name: string
-  /** 가장 높은 봉우리 해발(m). 첫 화면에서 진행만큼 고도가 올라가는 데 쓴다 */
+  /** 가장 높은 봉우리 해발(m). 베이스캠프 산 탭에 보여 준다 */
   elevation: number
   /** 코스 수 */
   courses: number
@@ -50,11 +50,7 @@ export function switchMountain(mountain: Mountain, courseId?: string, autostart 
 export const mountainOf = (courseId: string) => courseId.split('-')[0]
 
 /** 고를 수 있는 산 목록 */
-export async function loadMountains(): Promise<Mountain[]> {
-  const res = await fetch('/data/mountains.json')
-  if (!res.ok) throw new Error(`/data/mountains.json 을 받지 못했다 (${res.status})`)
-  return res.json()
-}
+export const loadMountains = () => fetchJson<Mountain[]>('/data/mountains.json')
 
 const coursesCache = new Map<string, Promise<TrailData[]>>()
 
@@ -65,10 +61,7 @@ const coursesCache = new Map<string, Promise<TrailData[]>>()
 export function loadCourses(mountainId: string): Promise<TrailData[]> {
   let pending = coursesCache.get(mountainId)
   if (!pending) {
-    pending = fetch(`/data/${mountainId}/courses.json`).then((res) => {
-      if (!res.ok) throw new Error(`/data/${mountainId}/courses.json 을 받지 못했다 (${res.status})`)
-      return res.json() as Promise<TrailData[]>
-    })
+    pending = fetchJson<TrailData[]>(`/data/${mountainId}/courses.json`)
     pending.catch(() => coursesCache.delete(mountainId))
     coursesCache.set(mountainId, pending)
   }

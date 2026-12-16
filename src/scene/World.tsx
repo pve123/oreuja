@@ -393,8 +393,8 @@ function WorldScene({ terrain, trail }: Props) {
   // 손가락·마우스로 둘러보는 중인지와 마지막으로 손을 뗀 때 (저절로 걷기 중 카메라를 다시 등 뒤로 돌릴 때 쓴다)
   const looking = useRef(false)
   const lookEndedAt = useRef(0)
-  /** 베이스캠프 창을 피해 화면을 옮긴 정도 (0~1) */
-  const lobbyView = useRef({ shift: 0, down: 0 })
+  /** 화면을 옮긴 정도 (0~1). shift 는 베이스캠프 창을 피해, down 은 좁은 창에서 걷는 동안 위 패널을 피해 */
+  const viewShift = useRef({ shift: 0, down: 0 })
   const size = useThree((s) => s.size)
   const scene = useThree((s) => s.scene)
   // 개발 중에는 콘솔과 화면 시험 스크립트에서 장면을 들여다볼 수 있게 꺼내 둔다 (그릴 물체 수 세기 등)
@@ -724,15 +724,14 @@ function WorldScene({ terrain, trail }: Props) {
     // 4) 카메라
     if (game.mode === 'photo') {
       // 카메라는 오르막 쪽, 아바타는 카메라를 바라봄 → 트인 풍경이 배경
-      const toVista = vista
-      hiker.current.group.rotation.y = Math.atan2(-toVista.x, -toVista.z)
+      hiker.current.group.rotation.y = Math.atan2(-vista.x, -vista.z)
       // 정상부 바위 둔덕이 아바타 발끝을 가리면 몸 전체가 보일 때까지 카메라를 0.5m 씩 (최대 10m) 올린다
       const feet = new THREE.Vector3(pos.x, pos.y + 0.2, pos.z)
-      const shot = pos.clone().addScaledVector(toVista, -PHOTO_CAMERA_BACK).setY(pos.y + 3)
+      const shot = pos.clone().addScaledVector(vista, -PHOTO_CAMERA_BACK).setY(pos.y + 3)
       for (let tries = 0; tries < 20 && !clearView(terrain, shot, feet); tries++) shot.y += 0.5
       camera.position.copy(shot)
       // 캐릭터보다 조금 풍경 쪽을 보아 뒤 풍경이 화면에 더 들어오게 한다
-      camera.lookAt(pos.x + toVista.x * 2, pos.y + CHEST_HEIGHT, pos.z + toVista.z * 2)
+      camera.lookAt(pos.x + vista.x * 2, pos.y + CHEST_HEIGHT, pos.z + vista.z * 2)
       occlusionUniforms.uOccCamera.value.copy(camera.position)
       // 카메라가 자리 잡고 몇 프레임 그린 뒤 촬영 (방금 그린 프레임을 복사)
       if (++photoFrames.current === 3) {
@@ -790,7 +789,7 @@ function WorldScene({ terrain, trail }: Props) {
 
     // 베이스캠프 창에 가리지 않게 화면을 옮긴다. 열고 닫을 때 부드럽게 미끄러진다.
     // 좁은 컴퓨터 창에서 걷는 동안에는 위에 쌓인 패널에 캐릭터가 가리지 않게 화면을 조금 내린다 (폰은 아래에 조작 단추가 있어 그대로 둔다)
-    const view = lobbyView.current
+    const view = viewShift.current
     const { width: vw, height: vh } = size
     const narrow = vw < NARROW_WIDTH
     const ease = 1 - Math.exp(-4 * dt) // 1초쯤이면 다 옮겨진다

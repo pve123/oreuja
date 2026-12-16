@@ -1,8 +1,8 @@
 // 산마다 지형과 코스별 등산로 데이터를 받아 public/data/<산 id>/ 에 정적 파일로 만든다.
 // 실행: node scripts/prepare-data.mjs            (모든 산)
 //       node scripts/prepare-data.mjs dobongsan  (고른 산만. 산 목록 mountains.json 은 늘 새로 쓴다)
-//  - 지형: AWS Terrain Tiles (Terrarium PNG, 키 불필요)
-//  - 등산로: OpenStreetMap Overpass API (scripts/raw/osm-<범위>.json 이 있으면 재사용)
+//  - 지형: AWS Terrain Tiles (Terrarium PNG, 키 불필요). scripts/raw/ngii/ 에 수치지형도 DXF 가 있으면 등고선으로 정밀 지형을 만든다
+//  - 등산로: OpenStreetMap Overpass API (scripts/raw/osm-v3-<범위>.json 이 있으면 재사용)
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { PNG } from 'pngjs'
@@ -16,11 +16,12 @@ const CONTOUR_SPACING = 7.5 // 정밀 지형 격자 간격(m)
 const DATA = path.join(ROOT, 'public/data')
 const UA = 'oreuja-data' // 지형 타일·Overpass 에 보내는 User-Agent
 const ZOOM = 13 // Terrain Tiles 확대 단계. 13 이면 한 픽셀이 약 15m 다
+const WORLD_PX = 2 ** ZOOM * 256 // 이 확대 단계에서 세계 전체의 가로 픽셀 수
 
 // 산 목록. 산마다 지형 한 장과 그 위의 코스들을 만든다
 //  - bbox: 지형으로 만들 영역 (남, 서, 북, 동). 모든 코스가 들어가게 잡는다
 //  - park: 산이 속한 국립공원. 출발점 입구 현판에 산 이름과 같이 쓴다
-//  - elevation: 산의 가장 높은 봉우리 해발(m). 첫 화면에서 진행만큼 고도가 올라가는 데 쓴다
+//  - elevation: 산의 가장 높은 봉우리 해발(m). 베이스캠프 산 탭에 적는다
 //  - sheets: 정밀 지형에 쓸 1:5,000 수치지형도 도엽 번호. 파일 이름에 이 번호가 든 DXF 를 scripts/raw/ngii/ 에서 찾는다
 // 코스 좌표는 OpenStreetMap 의 같은 이름 지점에서 가져왔다
 // summit 은 봉우리 노드(osmId)나 좌표(lat, lon) 중 하나로 준다. elevation 이 없으면 지형 높이를 쓴다
@@ -396,10 +397,10 @@ const haversine = (a, b) => {
   return 2 * R * Math.asin(Math.sqrt(h))
 }
 // 웹 메르카토르 타일 픽셀 좌표 (타일 한 장은 256px)
-const lon2px = (lon) => ((lon + 180) / 360) * 2 ** ZOOM * 256
+const lon2px = (lon) => ((lon + 180) / 360) * WORLD_PX
 const lat2px = (lat) => {
   const r = (lat * Math.PI) / 180
-  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** ZOOM * 256
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * WORLD_PX
 }
 
 // ── 1. 지형 ────────────────────────────────────────
@@ -441,9 +442,9 @@ async function buildTerrain(sheetIds) {
   }
 
   // 실제 범위(픽셀 경계)를 위경도로 되돌려서 로컬 크기 계산
-  const px2lon = (px) => (px / (2 ** ZOOM * 256)) * 360 - 180
+  const px2lon = (px) => (px / WORLD_PX) * 360 - 180
   const py2lat = (py) => {
-    const n = Math.PI - (2 * Math.PI * py) / (2 ** ZOOM * 256)
+    const n = Math.PI - (2 * Math.PI * py) / WORLD_PX
     return (180 / Math.PI) * Math.atan(Math.sinh(n))
   }
   const nw = toLocal(py2lat(py0), px2lon(px0))
@@ -798,7 +799,7 @@ for (const m of MOUNTAINS) {
   console.log(`코스 ${trails.length}개를 ${m.id}/courses.json 에 썼다`)
 }
 
-// 산 목록. 앱이 처음에 받아 산 고르기와 첫 화면 문구에 쓴다
+// 산 목록. 앱이 처음에 받아 베이스캠프의 산 고르기에 쓴다
 const list = MOUNTAINS.map((m) => ({ id: m.id, name: m.name, elevation: m.elevation, courses: m.courses.length }))
 await fs.writeFile(path.join(DATA, 'mountains.json'), JSON.stringify(list, null, 2))
 console.log(`\n산 ${list.length}개를 mountains.json 에 썼다`)

@@ -48,12 +48,14 @@ function readGlb(file) {
   return { json, bin }
 }
 
+/** 길이가 4바이트 배수가 되게 뒤를 fill 로 채운다 */
+function pad(buf, fill) {
+  const extra = (4 - (buf.length % 4)) % 4
+  return extra ? Buffer.concat([buf, Buffer.alloc(extra, fill)]) : buf
+}
+
 function writeGlb(file, json, bin) {
   // 조각 길이는 4바이트 배수여야 한다. JSON 은 빈칸, BIN 은 0 으로 채운다
-  const pad = (buf, fill) => {
-    const extra = (4 - (buf.length % 4)) % 4
-    return extra ? Buffer.concat([buf, Buffer.alloc(extra, fill)]) : buf
-  }
   const jsonBuf = pad(Buffer.from(JSON.stringify(json), 'utf8'), 0x20)
   const binBuf = pad(bin, 0)
   const header = Buffer.alloc(12)
@@ -105,7 +107,7 @@ function buildAnimations(srcDir, picks, outFile) {
     const bytes = { 5126: 4, 5123: 2, 5121: 1, 5125: 4, 5122: 2, 5120: 1 }[acc.componentType]
     if (view.byteStride && view.byteStride !== comps * bytes) throw new Error('interleaved 애니메이션 데이터는 지원하지 않는다')
     const data = Buffer.from(glb.bin.subarray(start, start + acc.count * comps * bytes))
-    const padded = Buffer.concat([data, Buffer.alloc((4 - (data.length % 4)) % 4)])
+    const padded = pad(data, 0)
     out.bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: data.length })
     chunks.push(padded)
     offset += padded.length

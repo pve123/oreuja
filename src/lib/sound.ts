@@ -25,7 +25,8 @@ let ctx: AudioContext | null = null
 let master: GainNode | null = null
 /** 발소리·바람·셔터가 함께 쓰는 흰 소음 */
 let noise: AudioBuffer | null = null
-let wind: { gain: GainNode; filter: BiquadFilterNode } | null = null
+/** 바람 소리 크기를 조절하는 노드 */
+let windGain: GainNode | null = null
 /** 새가 지저귈 확률이자 새소리 크기 (0~1). 높이 오를수록 줄어든다 */
 let birdsLevel = 0
 let birdTimer: number | undefined
@@ -44,7 +45,7 @@ export function unlockAudio() {
   master.gain.value = useSound.getState().muted ? 0 : MASTER_VOLUME
   master.connect(ctx.destination)
 
-  // 2초짜리 흰 소음. 발소리와 바람이 함께 쓴다
+  // 2초짜리 흰 소음을 만든다
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
   const data = noise.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
@@ -66,7 +67,7 @@ export function unlockAudio() {
   lfoDepth.gain.value = 180
   lfo.connect(lfoDepth).connect(filter.frequency)
   lfo.start()
-  wind = { gain, filter }
+  windGain = gain
 
   scheduleBird()
 }
@@ -76,9 +77,9 @@ export function unlockAudio() {
  * @param height 0(산 아래)~1(정상). 높을수록 바람이 세지고 새소리는 줄어든다
  */
 export function setAmbience(height: number) {
-  if (!ctx || !wind) return
+  if (!ctx || !windGain) return
   const h = Math.min(1, Math.max(0, height))
-  wind.gain.gain.setTargetAtTime(0.025 + h * 0.09, ctx.currentTime, 1.5)
+  windGain.gain.setTargetAtTime(0.025 + h * 0.09, ctx.currentTime, 1.5)
   birdsLevel = 1 - h * 0.85
 }
 

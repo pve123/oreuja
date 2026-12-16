@@ -51,15 +51,12 @@ export type TrailData = {
 export type Checkpoint = { name: string; note: string; distance: number }
 
 /** 출발점부터 정상까지 이정표로 나눈 한 구간 */
-type Section = {
-  from: string
+export type Section = {
+  /** 구간이 끝나는 이정표 이름 */
   to: string
-  start: number
+  /** 구간이 끝나는 곳의 출발점부터 거리(m) */
   end: number
   length: number
-  gain: number
-  /** 도착 지점 해발(m) */
-  elevation: number
   minutes: number
 }
 
@@ -129,16 +126,7 @@ export class Trail {
     return stops.slice(1).map((stop, i) => {
       const prev = stops[i]
       const { length, gain } = this.statsBetween(prev.distance, stop.distance)
-      return {
-        from: prev.name,
-        to: stop.name,
-        start: prev.distance,
-        end: stop.distance,
-        length,
-        gain,
-        elevation: this.positionAt(stop.distance).y,
-        minutes: estimateMinutes(length, gain),
-      }
+      return { to: stop.name, end: stop.distance, length, minutes: estimateMinutes(length, gain) }
     })
   }
 
@@ -225,7 +213,8 @@ async function fetchOk(url: string) {
   return res
 }
 
-async function fetchJson<T>(url: string) {
+/** JSON 파일을 받아 읽는다 */
+export async function fetchJson<T>(url: string) {
   return (await (await fetchOk(url)).json()) as T
 }
 

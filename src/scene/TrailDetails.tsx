@@ -2,13 +2,12 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { meshHeight, type Terrain, type Trail } from '../lib/data'
 import { seededRandom } from '../lib/random'
-import { STEP_SLOPE, STEP_WIDTH, slopeAt, stoneSteps } from '../lib/steps'
+import { PATH_LIFT, STEP_SLOPE, STEP_WIDTH, slopeAt, stoneSteps } from '../lib/steps'
 import { NearModels, type NearItem } from './NearModels'
 
 const PATH_WIDTH = 1.6 // 흙길 폭(m)
 /** 길 가장자리에서 풀밭으로 투명하게 녹아드는 폭(m). 줄마다 조금씩 달라 가장자리가 자연스럽게 들쭉날쭉하다 */
 const PATH_FADE = 0.45
-const PATH_LIFT = 0.06 // 지면과 겹쳐 깜빡이지 않게 살짝 띄운다(m). lib/steps 도 같은 값을 쓴다
 /** 길 질감 한 장이 덮는 길이(m) */
 const PATH_TILE = 2.4
 const POST_EVERY = 2.5 // 난간 기둥 간격(m)
@@ -21,7 +20,7 @@ const SLABS = ['RockPath_Square_Small_1', 'RockPath_Square_Small_2', 'RockPath_S
 const PEBBLES = ['Pebble_Round_1', 'Pebble_Round_3', 'Pebble_Round_5', 'Pebble_Square_1', 'Pebble_Square_4'].map((n) => `${NATURE}${n}.gltf`)
 /** 판석 모델 크기 약 1m × 1m × 0.15m. 한 칸에 두 장을 나란히 얹는다 */
 const SLAB_THICK = 0.13
-/** 계단 몸통(흙과 돌 받침) 윗면을 판석 두께만큼 낮춘다 */
+/** 계단 몸통(흙과 돌 받침) 윗면을 디딤판 높이보다 이만큼(m) 낮춘다. 판석 두께보다 조금 작다 */
 const BODY_BELOW_TOP = 0.09
 /** 판석·자갈 색: 화강암 (모델 텍스처는 무늬만 쓰고 이 색으로 다시 칠한다) */
 const PATH_ROCK_TINT = '#aaa397'
@@ -63,11 +62,11 @@ const DIRT = new THREE.Color('#9a8670') // 흙길 색. 질감(밝기 0.75~1)이 
 const GRANITE = new THREE.Color('#b7b1a6')
 const SURFACE_BLEND = 30 // 흙길에서 바위 바닥으로 바뀌는 구간 길이(m)
 
-/** 위문 이정표 거리. 위문을 지나지 않는 코스면 null (바위 바닥·난간 없음) */
-const gateDistance = (trail: Trail) => trail.data.checkpoints.find((cp) => cp.name.includes('위문'))?.distance ?? null
+/** 위문 이정표 거리. 위문을 지나지 않는 코스면 Infinity (바위 바닥·난간 없음) */
+const gateDistance = (trail: Trail) => trail.data.checkpoints.find((cp) => cp.name.includes('위문'))?.distance ?? Infinity
 
 /**
- * 밟아 다진 흙길 질감 (그림 파일 없이 만든다): 흙 얼룩, 잔자갈, 바퀴처럼 패인 가운데 줄.
+ * 밟아 다진 흙길 질감 (그림 파일 없이 만든다): 흙 얼룩과 잔자갈.
  * 밝기만 담고 색은 길 띠의 꼭짓점 색(흙·화강암)이 정한다.
  */
 function dirtTexture() {
@@ -118,7 +117,7 @@ function PathSurface({ terrain, trail }: Props) {
     const colors: number[] = []
     const uvs: number[] = []
     const indices: number[] = []
-    const gate = gateDistance(trail) ?? Infinity
+    const gate = gateDistance(trail)
     const color = new THREE.Color()
     const rand = seededRandom(17)
     const half = PATH_WIDTH / 2
@@ -295,7 +294,7 @@ function Railings({ terrain, trail }: Props) {
   const rails = useRef<THREE.InstancedMesh>(null!)
 
   const { postMatrices, railMatrices } = useMemo(() => {
-    const from = gateDistance(trail) ?? Infinity
+    const from = gateDistance(trail)
     const postMatrices: THREE.Matrix4[] = []
     const railMatrices: THREE.Matrix4[] = []
     const one = new THREE.Vector3(1, 1, 1)
