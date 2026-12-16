@@ -23,7 +23,7 @@ import { cameraBlockers } from '../lib/obstacles'
 import type { HikerHandle } from './Hiker'
 import { composePhoto } from '../lib/photo'
 import { occlusionUniforms } from '../lib/occlusion'
-import { PHOTO_CAMERA_BACK, summitVista } from '../lib/summit'
+import { PHOTO_CAMERA_BACK, PHOTO_CAMERA_RISE, PHOTO_LOOK_AHEAD, PHOTO_LOOK_DROP, summitVista } from '../lib/summit'
 import { Daylight } from './Daylight'
 import { AVATARS, type AvatarKind } from '../lib/avatars'
 import { playJump, playStep, setAmbience, type Surface } from '../lib/sound'
@@ -728,11 +728,11 @@ function WorldScene({ terrain, trail }: Props) {
       hiker.current.group.rotation.y = Math.atan2(-vista.x, -vista.z)
       // 정상부 바위 둔덕이 아바타 발끝을 가리면 몸 전체가 보일 때까지 카메라를 0.5m 씩 (최대 10m) 올린다
       const feet = new THREE.Vector3(pos.x, pos.y + 0.2, pos.z)
-      const shot = pos.clone().addScaledVector(vista, -PHOTO_CAMERA_BACK).setY(pos.y + 3)
+      const shot = pos.clone().addScaledVector(vista, -PHOTO_CAMERA_BACK).setY(pos.y + PHOTO_CAMERA_RISE)
       for (let tries = 0; tries < 20 && !clearView(terrain, shot, feet); tries++) shot.y += 0.5
       camera.position.copy(shot)
-      // 캐릭터보다 조금 풍경 쪽을 보아 뒤 풍경이 화면에 더 들어오게 한다
-      camera.lookAt(pos.x + vista.x * 2, pos.y + CHEST_HEIGHT, pos.z + vista.z * 2)
+      // 캐릭터 너머 풍경 쪽을 내려다보아, 캐릭터는 사진 아래쪽에 서고 위로 풍경과 하늘이 넓게 들어오게 한다
+      camera.lookAt(pos.x + vista.x * PHOTO_LOOK_AHEAD, pos.y - PHOTO_LOOK_DROP, pos.z + vista.z * PHOTO_LOOK_AHEAD)
       occlusionUniforms.uOccCamera.value.copy(camera.position)
       // 카메라가 자리 잡고 몇 프레임 그린 뒤 촬영 (방금 그린 프레임을 복사)
       if (++photoFrames.current === 3) {

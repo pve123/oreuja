@@ -1,10 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import type { Terrain, Trail } from '../lib/data'
+import { BUILDING_UNIT, type Terrain, type Trail } from '../lib/data'
 import { samplePhoto, usePhotos } from '../lib/photo-map'
 
-/** buildings.bin 의 정수 1 이 몇 m 인지의 역수. scripts/buildings.mjs 의 UNIT 과 같아야 한다 */
-const UNIT = 4
 /** 건물을 이 크기(m)의 칸으로 나눠 메시를 따로 만든다. 화면 밖 칸은 그리지 않게 된다 */
 const TILE = 1000
 /** 등산로에서 이만큼(m) 안에 꼭짓점이 드는 건물은 세우지 않는다. 들머리 골목에서 카메라가 벽 속으로 들어가지 않게 */
@@ -30,10 +28,10 @@ function decode(data: Int16Array) {
   const list: Building[] = []
   for (let i = 0; i < data.length; ) {
     const n = data[i]
-    const base = data[i + 2] / UNIT
+    const base = data[i + 2] / BUILDING_UNIT
     const outline: THREE.Vector2[] = []
-    for (let k = 0; k < n; k++) outline.push(new THREE.Vector2(data[i + 4 + k * 2] / UNIT, data[i + 5 + k * 2] / UNIT))
-    list.push({ kind: data[i + 1], base, top: base + data[i + 3] / UNIT, outline })
+    for (let k = 0; k < n; k++) outline.push(new THREE.Vector2(data[i + 4 + k * 2] / BUILDING_UNIT, data[i + 5 + k * 2] / BUILDING_UNIT))
+    list.push({ kind: data[i + 1], base, top: base + data[i + 3] / BUILDING_UNIT, outline })
     i += 4 + n * 2
   }
   return list

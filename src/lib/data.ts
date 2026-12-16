@@ -31,6 +31,9 @@ function decodeHeights(meta: TerrainMeta, buf: ArrayBuffer): Float32Array {
 }
 
 /** buildings 는 둘레 시가지 건물 (scripts/buildings.mjs 가 만든 정수 배열. src/scene/Buildings.tsx 가 푼다) */
+/** buildings.bin 의 정수 1 이 몇 m 인지의 역수 (1 = 0.25m). scripts/buildings.mjs 의 UNIT 과 같아야 한다 */
+export const BUILDING_UNIT = 4
+
 export type Terrain = Omit<TerrainMeta, 'buildings'> & { heights: Float32Array; buildings?: Int16Array }
 
 export type TrailData = {
