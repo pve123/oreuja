@@ -255,21 +255,17 @@ kbd {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-/* 산 고르기: 코스 목록 위에 산 이름을 세 칸씩 늘어놓아 모든 산이 한눈에 보이게 한다 */
+/* 산 고르기: 코스 목록 위에 산 이름 칩을 늘어놓고, 넘치면 다음 줄로 넘겨 모든 산이 한눈에 보이게 한다 */
 .mountain-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
 }
 .mountain-tab {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-  text-align: left;
   font: inherit;
-  padding: 6px 10px;
-  border-radius: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);
@@ -287,12 +283,11 @@ kbd {
   font-weight: 700;
   font-size: 14px;
 }
-.mountain-tab-meta {
-  font-size: 11px;
+/* 고른 산의 높이와 코스 수 한 줄 */
+.mountain-summary {
+  margin: -6px 2px 0;
+  font-size: 12px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .level {
   font-size: 11px;
@@ -1901,7 +1896,8 @@ kbd {
   position: absolute !important;
   left: 16px;
   top: 16px;
-  bottom: 76px;
+  /* 내용만큼만 키우고, 길어지면 소리 버튼 위에서 멈춰 그 안에서 스크롤한다 */
+  max-height: calc(100% - 92px);
   width: min(400px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
@@ -2020,6 +2016,27 @@ kbd {
   gap: 2px 10px;
   font-size: 12px;
   color: var(--muted);
+}
+/* 고르지 않은 코스는 이름·난이도와 거리·시간만 한 줄로 줄인다 */
+.course-card:not(.selected) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.course-card:not(.selected) .course-card-route,
+.course-card:not(.selected) .course-card-profile,
+.course-card:not(.selected) .course-card-wide {
+  display: none;
+}
+.course-card:not(.selected) .course-card-stats {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.course-card:not(.selected) .course-card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .course-card-done {
   color: var(--accent-2);
@@ -2161,6 +2178,56 @@ kbd {
     radial-gradient(circle at 30% 80%, #fff 0, #fff 1.5%, transparent 3%),
     radial-gradient(circle at 86% 66%, #fff 0, #fff 2%, transparent 3%);
 }
+/* 캐릭터·조작·하늘: 지금 고른 값을 적은 버튼 세 개. 누른 것만 위에 펼친다 */
+.lobby-options {
+  display: grid;
+  gap: 8px;
+}
+.lobby-option-row {
+  display: grid;
+  /* 캐릭터 칸은 그림과 긴 이름이 들어가 조금 넓게, 하늘 칸은 한두 글자라 좁게 */
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 8px;
+}
+.lobby-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lobby-option:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+.lobby-option[aria-expanded='true'] {
+  border-color: var(--accent-2);
+  background: rgba(255, 213, 138, 0.13);
+}
+.lobby-option-text {
+  display: grid;
+  min-width: 0;
+}
+.lobby-option-text b {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lobby-option-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
 .lobby-buttons {
   display: flex;
   gap: 8px;
@@ -2219,7 +2286,7 @@ kbd {
   }
   /* 폰에서는 세로 자리가 좁아 산을 한 줄로 두고 옆으로 민다. 오른쪽 끝을 흐려 더 있다는 것을 알린다 */
   .mountain-tabs {
-    display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
@@ -2264,69 +2331,14 @@ kbd {
     backdrop-filter: none;
   }
 }
-/* 베이스캠프 설정(조작·하늘): 컴퓨터에서는 접는 줄 없이 두 패널이 그대로 lobby-actions 의 칸이 된다 */
-.lobby-settings,
-.lobby-settings-body {
-  display: contents;
-}
-.lobby-settings-toggle {
-  display: none;
-}
 .mountain-tab-live {
   margin-left: 6px;
   color: #9fe39a;
   font-size: 12px;
   font-weight: 800;
 }
-/* 폰: 「설정 · 쉬운 조작 · 하늘 지금 ⌄」 한 줄로 접고, 누르면 펼친다 */
+/* 폰: 고르는 시트가 화면 절반을 넘지 않게 해서 위쪽 3D 캐릭터가 보이게 한다 */
 @media (max-width: 760px) {
-  .lobby-settings {
-    display: block;
-  }
-  .lobby-settings-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    border: 1.5px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
-  .lobby-settings-title {
-    font-size: 13px;
-    font-weight: 800;
-  }
-  .lobby-settings-summary {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--muted);
-    font-size: 13px;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .lobby-settings .fold-icon {
-    transform: rotate(-90deg);
-    transition: transform 0.2s ease;
-  }
-  .lobby-settings.open .fold-icon {
-    transform: none;
-  }
-  .lobby-settings-body {
-    display: none;
-  }
-  .lobby-settings.open .lobby-settings-body {
-    display: grid;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  /* 설정을 접은 만큼 코스 목록을 더 보인다 */
   .lobby-panel {
     max-height: 50vh;
   }
