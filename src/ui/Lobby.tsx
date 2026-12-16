@@ -3,9 +3,8 @@ import { estimateMinutes, formatDuration, formatMinutes, type Trail, type TrailD
 import { useGame, type ClimbRecord, type ControlMode } from '../lib/store'
 import { loadCourses, mountainOf, switchMountain, type Mountain } from '../lib/mountains'
 import { othersClimbing, othersClimbingOnMountain, useNet } from '../lib/net'
-import { AVATARS } from '../lib/avatars'
+import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { AvatarChips } from './AvatarChips'
-import { FoldIcon } from './FoldIcon'
 import { playHudEnter } from '../lib/splash'
 import { SKY_PRESETS, currentPhase, useSky, type Phase } from '../lib/daylight'
 
@@ -83,6 +82,8 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
   const unfinishedId = onOpenMountain && distance > 0 ? trail.data.id : null
   const midway = courseId === unfinishedId
 
+  const shownDone = doneIn(records, shownMountain)
+
   const pickMountain = (m: Mountain) => {
     setShownMountain(m)
     if (m.id === mountain.id) setCourseId(trail.data.id)
@@ -124,10 +125,13 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
         {mountains.length > 1 && (
           <div className="mountain-tabs" role="tablist" aria-label="산">
             {mountains.map((m) => (
-              <MountainTab key={m.id} mountain={m} selected={m.id === shownMountain.id} done={doneIn(records, m)} onPick={() => pickMountain(m)} />
+              <MountainTab key={m.id} mountain={m} selected={m.id === shownMountain.id} onPick={() => pickMountain(m)} />
             ))}
           </div>
         )}
+        <p className="mountain-summary">
+          {shownMountain.name} {shownMountain.elevation}m · {shownDone > 0 ? `${shownDone}/${shownMountain.courses} 완등` : `코스 ${shownMountain.courses}개`}
+        </p>
 
         <div className="lobby-courses" role="radiogroup" aria-label="코스">
           {courses === 'loading' && <p className="lobby-note">코스를 불러오는 중…</p>}
@@ -147,10 +151,9 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
         </div>
       </section>
 
-      {/* 게임 로비처럼 모드와 캐릭터를 출발 버튼 곁에 둔다 (좁은 창에서도 스크롤 없이 보인다) */}
+      {/* 캐릭터·조작·하늘은 출발 버튼 위에 버튼 세 개로 접어 둔다 */}
       <div className="lobby-actions">
-        <AvatarStrip />
-        <LobbySettings />
+        <LobbyOptions />
         <div className="lobby-buttons">
           {midway && (
             <button className="btn lobby-restart" onClick={() => start(true)}>
@@ -181,8 +184,8 @@ function doneIn(records: ClimbRecord[], m: Mountain) {
   return Math.min(ids.size, m.courses)
 }
 
-/** 산 탭: 이름과 높이, 오른 코스가 있으면 「2/5 완등」, 없으면 코스 수. 지금 그 산을 오르는 사람이 있으면 초록 숫자 */
-function MountainTab({ mountain, selected, done, onPick }: { mountain: Mountain; selected: boolean; done: number; onPick: () => void }) {
+/** 산 탭: 이름만 적는다. 지금 그 산을 오르는 사람이 있으면 초록 숫자. 높이와 코스 수는 고른 산만 탭 아래 한 줄로 보여 준다 */
+function MountainTab({ mountain, selected, onPick }: { mountain: Mountain; selected: boolean; onPick: () => void }) {
   const climbing = useNet((s) => (s.status === 'online' ? othersClimbingOnMountain(s.counts, mountain.id) : 0))
   return (
     <button
@@ -203,14 +206,14 @@ function MountainTab({ mountain, selected, done, onPick }: { mountain: Mountain;
           </span>
         )}
       </span>
-      <span className="mountain-tab-meta">
-        {mountain.elevation}m · {done > 0 ? `${done}/${mountain.courses} 완등` : `코스 ${mountain.courses}개`}
-      </span>
     </button>
   )
 }
 
-/** 코스 카드: 이름·난이도, 출발→도착, 거리·오르막·실제 예상 시간, 고도 그래프, 완등 횟수와 지금 오르는 사람 수 */
+/**
+ * 코스 카드: 이름·난이도, 출발→도착, 거리·오르막·실제 예상 시간, 고도 그래프, 완등 횟수와 지금 오르는 사람 수.
+ * 고른 카드만 다 보여 주고, 나머지는 이름·난이도·거리·시간 한 줄로 줄인다 (index.css 의 .course-card:not(.selected))
+ */
 function CourseCard({
   course,
   selected,
@@ -243,14 +246,19 @@ function CourseCard({
       <Profile points={course.points} />
       <span className="course-card-stats">
         <span>{(course.length / 1000).toFixed(1)}km</span>
-        <span>↗ {course.elevationGain}m</span>
+        <span className="course-card-wide">↗ {course.elevationGain}m</span>
         <span>약 {formatMinutes(minutes)}</span>
         {climbs > 0 && (
           <span className="course-card-done">
-            ✓ 완등 {climbs}회{best !== null && ` · 최고 ${formatDuration(best)}`}
+            ✓ <span className="course-card-wide">완등 </span>
+            {climbs}회{best !== null && <span className="course-card-wide"> · 최고 {formatDuration(best)}</span>}
           </span>
         )}
-        {climbing > 0 && <span className="course-card-live">● {climbing}명 오르는 중</span>}
+        {climbing > 0 && (
+          <span className="course-card-live">
+            ● {climbing}명<span className="course-card-wide"> 오르는 중</span>
+          </span>
+        )}
       </span>
     </button>
   )
@@ -295,28 +303,38 @@ function Profile({ points }: { points: [number, number, number][] }) {
   )
 }
 
+type OptionKind = 'avatar' | 'control' | 'sky'
+
 /**
- * 조작 방식과 하늘. 컴퓨터에서는 둘 다 펼쳐 두고, 폰에서는 자주 바꾸지 않으니 「설정」 한 줄로 접어 코스 목록 자리를 넓힌다.
- * 접힌 줄에는 지금 고른 값을 보여 준다 (index.css 의 .lobby-settings)
+ * 캐릭터·조작·하늘. 자주 바꾸지 않으니 지금 고른 값만 적은 버튼 세 개로 접어 두고, 누른 것만 그 위에 펼친다.
+ * 같은 버튼을 다시 누르면 접힌다
  */
-function LobbySettings() {
-  const [open, setOpen] = useState(false)
+function LobbyOptions() {
+  const [open, setOpen] = useState<OptionKind | null>(null)
+  const avatar = useGame((s) => s.avatar)
+  const thumb = useAvatarThumbs((s) => s.thumbs[avatar])
   const controlMode = useGame((s) => s.controlMode)
   const preset = useSky((s) => s.preset)
-  const control = CONTROL_MODES.find(([m]) => m === controlMode)?.[1]
-  const sky = SKY_PRESETS.find((p) => p.kind === preset)?.label
+  const options: [OptionKind, string, string | undefined][] = [
+    ['avatar', '캐릭터', AVATARS.find((a) => a.kind === avatar)?.name],
+    ['control', '조작', CONTROL_MODES.find(([m]) => m === controlMode)?.[1]],
+    ['sky', '하늘', SKY_PRESETS.find((p) => p.kind === preset)?.label],
+  ]
   return (
-    <div className={open ? 'lobby-settings open' : 'lobby-settings'}>
-      <button className="lobby-settings-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="lobby-settings-title">설정</span>
-        <span className="lobby-settings-summary">
-          {control} · 하늘 {sky}
-        </span>
-        <FoldIcon />
-      </button>
-      <div className="lobby-settings-body">
-        <ControlSwitch />
-        <SkySwitch />
+    <div className="lobby-options">
+      {open === 'avatar' && <AvatarStrip />}
+      {open === 'control' && <ControlSwitch />}
+      {open === 'sky' && <SkySwitch />}
+      <div className="lobby-option-row">
+        {options.map(([kind, label, value]) => (
+          <button key={kind} className="lobby-option" aria-expanded={open === kind} onClick={() => setOpen((o) => (o === kind ? null : kind))}>
+            {kind === 'avatar' && thumb && <img src={thumb} alt="" className="avatar-mini" />}
+            <span className="lobby-option-text">
+              <span className="lobby-option-label">{label}</span>
+              <b>{value}</b>
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   )

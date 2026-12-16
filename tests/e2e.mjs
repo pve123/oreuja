@@ -91,7 +91,7 @@ const test = (name, fn) => tests.push({ name, fn })
 test('컴퓨터: 베이스캠프에 산이 모두 뜨고 방향키로 걷는다', async () => {
   const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP, { 'hiking-metaverse:control': 'free' })
   try {
-    const tabs = await page.$$eval('.lobby button', (b) => b.filter((x) => /코스 \d+개/.test(x.textContent)).length)
+    const tabs = await page.$$eval('.lobby .mountain-tab', (b) => b.length)
     assert(tabs === mountains.length, `산 탭이 ${tabs}개 (산은 ${mountains.length}개)`)
     await page.click('.lobby-start')
     await wait(2000 * SLOW)
