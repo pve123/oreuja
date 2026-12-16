@@ -383,6 +383,7 @@ const MOUNTAINS = [
     elevation: 632,
     bbox: { south: 37.425, west: 126.945, north: 37.475, east: 127.0 },
     sheets: ['37612018', '37612019', '37612020', '37612028', '37612029', '37612030'],
+    buildings: true,
     courses: GWANAKSAN_COURSES,
   },
   {
