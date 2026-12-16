@@ -41,7 +41,7 @@ PR 과 main 에 올라가면 GitHub Actions(`.github/workflows/ci.yml`)가 시�
 | 시험 | 명령 | 하는 일 |
 |---|---|---|
 | 린트와 빌드 | `npm run lint`, `npm run build` | 코드 검사와 타입 검사 |
-| 코스 점검 | `npm run test:courses` | 코스 파일의 출발 방향, 되짚어 오는 길, 큰 내리막, 이정표 순서, 도착점 높이를 본다 |
+| 코스 점검 | `npm run test:courses` | 코스 파일의 출발 방향, 되짚어 오는 길, 큰 내리막, 이정표 순서, 도착점 높이를 본다. README 코스 표가 데이터와 같은지도 본다 |
 | 서버 시험 | `npm run test:server` | 빈 포트에 같이하기 서버를 띄워 접속 제한을 시험한다 |
 | 화면 시험 | `npm run build && npm run test:e2e` | 헤드리스 크롬으로 걷기, 코스 바꾸기, 폰 쉬운 조작, 감정 표현, 정상 기념사진을 눌러 본다 |
 
@@ -95,7 +95,7 @@ npm run dev      # 다른 터미널에서. 개발 서버가 /ws 를 같이하기
 
 공개 주소는 Settings 의 Networking 에서 「Generate Domain」으로 만든다. 주소를 바꾸면 Vercel 의 `VITE_MULTIPLAYER_URL` 도 바꾸고 다시 배포한다.
 
-제대로 떴는지는 `https://oreuja-production.up.railway.app/health` 로 본다.
+제대로 떴는지는 `https://oreuja-production.up.railway.app/health` 로 본다. GitHub Actions(`.github/workflows/health.yml`)가 3시간마다 사이트와 이 주소를 확인하고 실패하면 GitHub 가 메일로 알린다.
 
 | 응답 | 뜻 |
 |---|---|
@@ -177,7 +177,7 @@ npm run data                 # 모든 산
 npm run data -- dobongsan    # 그 산만
 ```
 
-원본 다운로드는 `scripts/raw/` 에 캐시하고 git 에는 올리지 않는다. 산과 코스는 `scripts/prepare-data.mjs` 의 `MOUNTAINS` 에 적는다.
+원본 다운로드는 `scripts/raw/` 에 캐시하고 git 에는 올리지 않는다. 산과 코스는 `scripts/prepare-data.mjs` 의 `MOUNTAINS` 에 적는다. 산이나 코스를 더하면 README 의 「오를 수 있는 산」 표와 산·코스 수도 고친다. 빠뜨리면 코스 점검이 실패한다.
 
 | 파일 | 내용 |
 |---|---|

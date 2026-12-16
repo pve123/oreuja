@@ -1,0 +1,26 @@
+# 운영 중인 사이트와 같이하기 서버가 살아 있는지 3시간마다 본다
+#  - 실패하면 GitHub 가 메일로 알린다 (예약 실행은 이 파일의 cron 을 마지막으로 고친 계정이 받는다)
+#  - 같이하기 서버는 Railway Free 플랜이라 잠들어 있을 수 있어서, 깰 때까지 몇 번 다시 물어본다
+#  - /health 가 웹사이트 HTML 을 돌려주면(RAILPACK_NO_SPA 가 빠진 경우) "ok":true 가 없어 실패한다
+#  - 공개 저장소는 60일 동안 커밋이 없으면 GitHub 가 예약 실행을 끈다. 꺼지면 Actions 탭에서 다시 켠다
+name: Health
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 사이트
+        run: curl -fsS -m 20 --retry 3 --retry-delay 10 --retry-all-errors -o /dev/null https://www.oreuja.com/
+      - name: 같이하기 서버
+        run: |
+          body=$(curl -fsS -m 20 --retry 6 --retry-delay 10 --retry-all-errors https://oreuja-production.up.railway.app/health)
+          echo "$body"
+          grep -q '"ok":true' <<< "$body"
