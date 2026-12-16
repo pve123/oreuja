@@ -206,7 +206,7 @@ npm run data -- dobongsan    # 그 산만
 
 ## 둘레 시가지 건물
 
-산 목록에 `buildings: true` 를 주면 `scripts/buildings.mjs` 가 `public/data/<산 id>/buildings.bin` 을 만들고, 앱은 `terrain.json` 의 `buildings` 를 보고 이 파일을 받는다. 지금은 인왕산과 불암산이 쓴다.
+산 목록에 `buildings: true` 를 주면 `scripts/buildings.mjs` 가 `public/data/<산 id>/buildings.bin` 을 만들고, 앱은 `terrain.json` 의 `buildings` 를 보고 이 파일을 받는다. 지금은 인왕산과 불암산, 관악산이 쓴다. 북한산과 도봉산, 수락산, 청계산은 지형 범위가 거의 산뿐이라 켜도 정상에서 건물이 보이지 않아 껐다.
 
 - 윤곽은 정밀 지형에 쓰는 수치지형도 DXF 의 건물 레이어(`B0014…`)에서 읽는다. 30㎡ 미만은 빼고 굴곡은 1.2m 안에서 줄인다.
 - 수치지형도에는 층수가 없다. OpenStreetMap 에 층수(`building:levels`)나 높이가 적힌 건물은 그 값을 쓰고, 나머지는 레이어와 바닥 넓이로 어림한 층수를 건물마다 ±20% 흔든다. 레이어의 뜻은 도엽의 넓이 분포로 짐작한 것이다.
