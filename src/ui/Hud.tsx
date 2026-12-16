@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { estimateMinutes, formatDuration, formatMinutes, type Trail } from '../lib/data'
+import { estimateMinutes, formatDuration, formatMinutes, type Section, type Trail } from '../lib/data'
 import { input, releaseInput, useGame } from '../lib/store'
 import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { LANDMARK_ICON, landmarkKind } from '../lib/landmarks'
@@ -74,7 +74,7 @@ function useMediaQuery(query: string) {
 }
 
 /** 패널을 접었는지. 패널마다 브라우저에 기억하고, 기억이 없으면 foldedByDefault 를 따른다 */
-function useFolded(name: string, foldedByDefault = true): [boolean, () => void] {
+function useFolded(name: string, foldedByDefault: boolean): [boolean, () => void] {
   const [folded, setFolded] = useState(() => {
     const saved = readStored(FOLD_KEY + name)
     return saved === null ? foldedByDefault : saved === '1'
@@ -95,13 +95,12 @@ function useCourseFold(): [boolean, () => void] {
   const [storedFold, toggleStoredFold] = useFolded('course', !OPEN_BY_DEFAULT)
   const smallWindow = useMediaQuery(SMALL_WINDOW) && !IS_TOUCH
   // 작은 창에서 직접 고른 값. 지금 창이 크면 쓰지 않고 저장해 둔 값(storedFold)을 따른다
-  const [smallFold, setSmallFold] = useState<{ small: boolean; folded: boolean } | null>(null)
-  const folded = smallFold?.small === smallWindow ? smallFold.folded : smallWindow || storedFold
-  const toggle = () => (smallWindow ? setSmallFold({ small: true, folded: !folded }) : toggleStoredFold())
+  const [smallFold, setSmallFold] = useState<boolean | null>(null)
+  const folded = smallWindow && smallFold !== null ? smallFold : smallWindow || storedFold
+  const toggle = () => (smallWindow ? setSmallFold(!folded) : toggleStoredFold())
   return [folded, toggle]
 }
 
-type Section = ReturnType<Trail['sections']>[number]
 
 export function Hud({ trail, trails }: { trail: Trail; trails: Trail[] }) {
   useKeyboard()
@@ -144,7 +143,7 @@ export function Hud({ trail, trails }: { trail: Trail; trails: Trail[] }) {
       {controlMode === 'free' ? <TouchControls /> : <WalkButton />}
       <TouchGuide />
       <EmoteDial />
-      <HoldButton label="점프" className="jump" onHold={(on) => on && (input.jump = true)} />
+      <JumpButton />
     </>
   )
 }
@@ -205,7 +204,7 @@ function CoursePanel({
           <ol className="sections">
             {sections.map((sec, i) => (
               <li key={sec.to} className={sectionClass(i, current)}>
-                <span className="sec-name">{sec.to}</span>
+                <span>{sec.to}</span>
                 <span className="sec-meta">
                   {formatDistance(sec.length)} · 약 {formatMinutes(sec.minutes)}
                 </span>
@@ -221,7 +220,6 @@ function CoursePanel({
 /** 걷는 동안 보는 패널: 해발 고도와 다음 이정표만 크게, 진행 막대와 남은 거리·시간은 작게 */
 function ProgressPanel({ trail, distance, next }: { trail: Trail; distance: number; next: Section }) {
   const elevation = Math.round(trail.positionAt(distance).y)
-  const remaining = Math.max(0, trail.length - distance)
   const left = trail.statsBetween(distance, trail.length)
   const leftMinutes = estimateMinutes(left.length, left.gain)
   return (
@@ -252,7 +250,7 @@ function ProgressPanel({ trail, distance, next }: { trail: Trail; distance: numb
         ))}
       </div>
       <div className="progress-row">
-        <span>정상까지 {formatDistance(remaining)}</span>
+        <span>정상까지 {formatDistance(left.length)}</span>
         <span>실제로는 약 {formatMinutes(leftMinutes)}</span>
       </div>
     </div>
@@ -279,7 +277,7 @@ function SidePanel({
 }: {
   name: string
   title: string
-  sub?: ReactNode
+  sub: ReactNode
   className?: string
   /** 처음에 펼쳐 둘지 (기억이 없을 때) */
   open?: boolean
@@ -290,7 +288,7 @@ function SidePanel({
     <section className={`panel side-panel ${className ?? ''}`}>
       <button className="side-head" aria-expanded={!folded} onClick={toggle}>
         <span className="side-title">{title}</span>
-        {sub && <span className="side-sub">{sub}</span>}
+        <span className="side-sub">{sub}</span>
         <FoldIcon />
       </button>
       {!folded && <div className="side-body">{children}</div>}
@@ -309,7 +307,6 @@ function AvatarPanel() {
       name="avatar"
       open={OPEN_BY_DEFAULT}
       title="캐릭터"
-      className="avatar-panel"
       sub={
         <>
           {thumbs[avatar] && <img src={thumbs[avatar]} alt="" className="avatar-mini" />}
@@ -322,17 +319,17 @@ function AvatarPanel() {
   )
 }
 
-/** 키보드 조작 도움말 [누를 키 묶음, 설명, 덧붙임] */
-const HELP: [string[][], string, string?][] = [
-  [[['↑']], '앞으로 걷기', '보고 있는 쪽으로 걸어요'],
-  [[['←', '→']], '몸 돌리기', '↑ 와 같이 누르면 걸으면서 돌아요'],
-  [[['↓']], '뒤로 물러나기'],
-  [[['Shift']], '빨리 걷기', '걷는 키와 같이 눌러요'],
-  [[['Space']], '점프'],
-  [[['드래그']], '둘러보기', '마우스로 끌면 내 캐릭터 정면도 봐요. 다시 걸으면 등 뒤로 돌아와요'],
-  [[['휠']], '확대·축소', '마우스 휠을 굴려요'],
-  [[['1', '~', '7']], '인사하기', '👋 안녕하세요부터 🔥 파이팅까지 일곱 가지가 머리 위에 떠요'],
-  [[['길 밖']], '자유롭게 걷기', '등산로에서 20m까지 걸어 나갈 수 있어요. 나무와 바위는 돌아서 가요'],
+/** 키보드 조작 도움말 [누를 키들, 설명, 덧붙임] */
+const HELP: [string[], string, string?][] = [
+  [['↑'], '앞으로 걷기', '보고 있는 쪽으로 걸어요'],
+  [['←', '→'], '몸 돌리기', '↑ 와 같이 누르면 걸으면서 돌아요'],
+  [['↓'], '뒤로 물러나기'],
+  [['Shift'], '빨리 걷기', '걷는 키와 같이 눌러요'],
+  [['Space'], '점프'],
+  [['드래그'], '둘러보기', '마우스로 끌면 내 캐릭터 정면도 봐요. 다시 걸으면 등 뒤로 돌아와요'],
+  [['휠'], '확대·축소', '마우스 휠을 굴려요'],
+  [['1', '~', '7'], '인사하기', '👋 안녕하세요부터 🔥 파이팅까지 일곱 가지가 머리 위에 떠요'],
+  [['길 밖'], '자유롭게 걷기', '등산로에서 20m까지 걸어 나갈 수 있어요. 나무와 바위는 돌아서 가요'],
 ]
 
 /** 오른쪽 위 도움말 패널: 키보드 조작을 한눈에 */
@@ -340,17 +337,14 @@ function HelpPanel() {
   return (
     <SidePanel name="help" title="도움말" sub="키보드 조작" className="help-panel">
       <dl className="help-list">
-        {HELP.map(([groups, label, note]) => (
+        {HELP.map(([keys, label, note]) => (
           <div key={label} className="help-row">
             <dt>
-              {groups.map((keys, gi) => (
-                <span key={gi} className="help-keys">
-                  {gi > 0 && <span className="help-or">또는</span>}
-                  {keys.map((k) => (
-                    <kbd key={k}>{k}</kbd>
-                  ))}
-                </span>
-              ))}
+              <span className="help-keys">
+                {keys.map((k) => (
+                  <kbd key={k}>{k}</kbd>
+                ))}
+              </span>
             </dt>
             <dd>
               {label}
@@ -436,20 +430,18 @@ function WalkButton() {
   )
 }
 
-/** 터치 화면용 버튼: 누르면 onHold(true), 떼면 onHold(false) */
-function HoldButton({ label, className, onHold }: { label: string; className?: string; onHold: (on: boolean) => void }) {
+/** 터치 화면용 점프 버튼. 길게 눌러도 브라우저 메뉴가 뜨지 않게 막는다 */
+function JumpButton() {
   return (
     <button
-      className={className ? `hold-button ${className}` : 'hold-button'}
+      className="hold-button jump"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)
-        onHold(true)
+        input.jump = true
       }}
-      onPointerUp={() => onHold(false)}
-      onPointerCancel={() => onHold(false)}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {label}
+      점프
     </button>
   )
 }

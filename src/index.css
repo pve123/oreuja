@@ -125,8 +125,7 @@ canvas {
   flex: none;
   transition: transform 0.15s;
 }
-[aria-expanded='false'] > .fold-icon,
-[aria-expanded='false'].fold-button .fold-icon {
+[aria-expanded='false'] > .fold-icon {
   transform: rotate(-90deg);
 }
 
@@ -208,11 +207,6 @@ canvas {
   align-items: center;
   gap: 3px;
 }
-.help-or {
-  margin-right: 1px;
-  font-size: 11px;
-  color: var(--muted);
-}
 kbd {
   display: inline-block;
   min-width: 22px;
@@ -265,7 +259,7 @@ kbd {
 .mountain-tabs {
   display: flex;
   gap: 6px;
-  margin: 8px 0 0;
+  margin: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1036,7 +1030,6 @@ kbd {
   height: 40px;
   display: grid;
   place-items: center;
-  border: 0;
   border-radius: 50%;
   border: 1px solid var(--panel-border);
   background: var(--panel-bg);
@@ -1192,6 +1185,7 @@ kbd {
 .emote-bubble.mine {
   position: static;
   transform: none;
+  animation: none;
 }
 @keyframes emote-pop {
   from {
@@ -1200,9 +1194,6 @@ kbd {
   to {
     transform: translateX(-50%) scale(1);
   }
-}
-.emote-bubble.mine {
-  animation: none;
 }
 .attribution {
   position: fixed;
@@ -1279,7 +1270,6 @@ kbd {
   flex: 0 1 72px;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--accent-2));
-  box-shadow: none;
 }
 .arrival-title::after {
   background: linear-gradient(90deg, var(--accent-2), transparent);
@@ -1314,7 +1304,7 @@ kbd {
   }
 }
 /* 길 밖 안내가 쓰는 등장 움직임 */
-@keyframes toast-in {
+@keyframes roam-hint-in {
   from {
     opacity: 0;
     transform: translate(-50%, -12px);
@@ -1682,7 +1672,6 @@ kbd {
   .course-head .link-button {
     grid-row: 1;
     grid-column: 2;
-    font-size: 12px;
   }
   .course-head .fold-button {
     grid-row: 1;
@@ -1769,7 +1758,7 @@ kbd {
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  animation: toast-in 0.35s ease-out;
+  animation: roam-hint-in 0.35s ease-out;
   pointer-events: none;
 }
 
@@ -1845,7 +1834,6 @@ kbd {
   }
 }
 .hud-enter .hud-top > *,
-.hud-enter .progress,
 .hud-enter .minimap,
 .hud-enter .together,
 .hud-enter .sound-toggle,
@@ -1860,7 +1848,6 @@ kbd {
 }
 .hud-enter .progress {
   --enter-from: 0 16px;
-  animation-delay: 0.24s;
 }
 .hud-enter .minimap {
   --enter-from: 16px 0;
@@ -1953,9 +1940,6 @@ kbd {
   margin: 0;
   font-size: 13px;
   color: var(--muted);
-}
-.lobby .mountain-tabs {
-  margin: 0;
 }
 .lobby-courses {
   display: grid;
@@ -2237,7 +2221,6 @@ kbd {
     top: auto;
     bottom: auto;
     width: 100%;
-    max-height: 38vh;
     border-radius: 20px 20px 0 0;
     border-bottom: 0;
     --lobby-from: 0 24px;

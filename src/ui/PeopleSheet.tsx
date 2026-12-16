@@ -20,7 +20,7 @@ export function PeopleButton({ trail }: { trail: Trail }) {
 
   return (
     <>
-      <button className={`people-button ${status}`} aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button className="people-button" aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
           <circle cx="9" cy="8" r="3.2" fill="currentColor" />
           <path d="M3 19c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6z" fill="currentColor" />
@@ -60,7 +60,7 @@ function PeopleSheet({ trail, onClose }: { trail: Trail; onClose: () => void }) 
 
   return (
     <div className="sheet-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="panel sheet people-sheet" role="dialog" aria-modal="true" aria-labelledby="people-title">
+      <div className="panel sheet" role="dialog" aria-modal="true" aria-labelledby="people-title">
         <div className="sheet-handle" aria-hidden />
         <div className="sheet-head">
           <h2 id="people-title">같이하기</h2>

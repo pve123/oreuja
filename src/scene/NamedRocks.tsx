@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { meshHeight, type Terrain, type Trail } from '../lib/data'
+import { canvasTexture, verticalTextTexture } from '../lib/canvas-texture'
 import { seededRandom } from '../lib/random'
 
 /**
@@ -11,7 +12,7 @@ import { seededRandom } from '../lib/random'
 
 /** 색을 따로 주지 않은 바위에 돌아가며 칠하는 화강암 색 */
 const ROCK = ['#b3ab9f', '#a9a195', '#bcb4a7', '#a0988c']
-/** 비탈에 묻힌 바닥이 떠 보이지 않게 모든 바위 밑에 까는 받침 */
+/** 비탈에 묻힌 바닥이 떠 보이지 않게 코끼리·하마·철모바위와 이름 없는 기본 바위 밑에 까는 받침 */
 const FOOTING: Blob = { pos: [0, -0.4, 0], scale: [2.6, 0.9, 2.2], color: '#9d958a' }
 
 /** 둥근 바위 하나의 자리·크기·색 */
@@ -113,38 +114,11 @@ export function Boulder({ name, seed }: { name: string; seed: number }) {
   return <Blobs blobs={blobs} seed={Math.round(seed)} />
 }
 
-/** 캔버스에 그린 그림을 텍스처로 만든다 */
-function canvasTexture(width: number, height: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const c = document.createElement('canvas')
-  c.width = width
-  c.height = height
-  draw(c.getContext('2d')!)
-  const tex = new THREE.CanvasTexture(c)
-  tex.colorSpace = THREE.SRGBColorSpace
-  return tex
-}
-
-/** 폭 64px 판에 글자를 위에서 아래로 한 자씩 쓴 텍스처 (정상석, 마당바위 표지판) */
-function verticalTextTexture(
-  text: string,
-  { height, background, ink, fontPx, firstY, lineGap, maxChars }: { height: number; background: string; ink: string; fontPx: number; firstY: number; lineGap: number; maxChars: number },
-) {
-  return canvasTexture(64, height, (g) => {
-    g.fillStyle = background
-    g.fillRect(0, 0, 64, height)
-    g.fillStyle = ink
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.font = `bold ${fontPx}px sans-serif`
-    ;[...text].slice(0, maxChars).forEach((ch, i) => g.fillText(ch, 32, firstY + i * lineGap))
-  })
-}
-
 /** 봉우리 (수락산 도솔봉). 둥근 바위 무더기 앞에 검은 정상석을 세운다. 정상석 앞면에 봉우리 이름을 세로로 쓴다 */
 export function Peak({ name, seed }: { name: string; seed: number }) {
   const label = useMemo(() => {
-    // 마지막 낱말만 쓴다 ('관음사 국기봉' → '국기봉')
-    const word = (name.split(' ').pop() ?? name).replace(/\s.*$/, '')
+    // 이름이 여러 낱말이면 마지막 낱말만 쓴다
+    const word = name.split(' ').pop() ?? name
     return verticalTextTexture(word, { height: 256, background: '#1d1d1f', ink: '#f2f2f2', fontPx: 44, firstY: 56, lineGap: 56, maxChars: 4 })
   }, [name])
   useEffect(() => () => label.dispose(), [label])

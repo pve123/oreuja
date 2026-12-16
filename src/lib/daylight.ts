@@ -33,11 +33,6 @@ export type Phase = '새벽' | '아침' | '낮' | '저녁' | '밤'
 
 /** 시간대 값 묶음. 화면에 쓰는 값(daylight)과 목표값(target)이 같은 모양이다 */
 const lightState = () => ({
-  /** 해 높이(°). 지평선이 0, 아래면 음수 */
-  elevation: 0,
-  /** 해 방위(°). 북쪽 0, 동쪽 90 */
-  azimuth: 90,
-  phase: '낮' as Phase,
   /** 하늘 셰이더에 넣을 해 방향 */
   skySun: new THREE.Vector3(),
   sunColor: new THREE.Color(),
@@ -65,7 +60,7 @@ const target = { ...lightState(), sun: new THREE.Vector3() }
 /** 하늘이 바뀔 때 자리 잡는 시간 상수(초). 1초쯤 지나면 거의 다 옮겨 간다 */
 const BLEND_TAU = 0.35
 /** settle 이 목표값 쪽으로 옮기는 값들 (숫자와 색) */
-const BLEND_NUMBERS = ['elevation', 'azimuth', 'sunIntensity', 'moonIntensity', 'hemiIntensity', 'photoEmissive', 'stars', 'rayleigh', 'turbidity', 'mie'] as const
+const BLEND_NUMBERS = ['sunIntensity', 'moonIntensity', 'hemiIntensity', 'photoEmissive', 'stars', 'rayleigh', 'turbidity', 'mie'] as const
 const BLEND_COLORS = ['sunColor', 'skyColor', 'groundColor', 'fogColor'] as const
 
 /** daylight 를 목표값 쪽으로 옮긴다. dt 는 지난 시간(초). Infinity 면 바로 맞춘다 (앱이 뜰 때) */
@@ -75,7 +70,6 @@ export function settle(dt: number) {
   for (const f of BLEND_COLORS) daylight[f].lerp(target[f], k)
   daylight.skySun.lerp(target.skySun, k).normalize()
   SUN.lerp(target.sun, k).normalize()
-  daylight.phase = target.phase
 }
 
 /** 지금 한국 시각. 기기의 시간대와 상관없이 KST 로 본다. 반환값은 UTC 필드(getUTC*)로 읽어야 한다 */
@@ -140,11 +134,8 @@ const LOW_SUN = new THREE.Color('#ff9a5c')
 const HIGH_SUN = new THREE.Color('#fff1dc')
 export const MOON_COLOR = new THREE.Color('#8fa3d9')
 
-/** 해 높이(°)와 방위(°)로 조명·하늘·안개 목표값을 채운다 */
-function applyDaylight(elevation: number, azimuth: number, morning: boolean) {
-  target.elevation = elevation
-  target.azimuth = azimuth
-  target.phase = phaseOf(elevation, morning)
+/** 해 높이(°, 지평선이 0)와 방위(°, 북쪽 0 동쪽 90)로 조명·하늘·안개 목표값을 채운다 */
+function applyDaylight(elevation: number, azimuth: number) {
   // 여명 정도 0(밤)~1(새벽), 낮 정도 0(새벽)~1(아침)
   const dawn = smooth(-10, -3, elevation)
   const day = smooth(-4, 10, elevation)
@@ -181,7 +172,7 @@ function applyDaylight(elevation: number, azimuth: number, morning: boolean) {
 /** KST 시각의 해 위치로 목표값을 채운다 */
 function applyTime(kst: Date) {
   const { elevation, azimuth } = solarPosition(kst)
-  applyDaylight(elevation, azimuth, kst.getUTCHours() < 12)
+  applyDaylight(elevation, azimuth)
 }
 
 /** 지금 한국 시각의 시간대 이름 (고른 하늘과 상관없이) */
@@ -199,16 +190,16 @@ export const SKY_PRESETS: { kind: SkyPreset; label: string }[] = [
   { kind: 'sunset', label: '노을' },
   { kind: 'night', label: '밤' },
 ]
-/** 고정 하늘의 해 높이·방위(°)와 오전 여부. 시각이 아니라 해 높이로 정해서 계절이 바뀌어도 같은 하늘이 나온다 */
-const FIXED_SKY: Record<Exclude<SkyPreset, 'now'>, { elevation: number; azimuth: number; morning: boolean }> = {
+/** 고정 하늘의 해 높이·방위(°). 시각이 아니라 해 높이로 정해서 계절이 바뀌어도 같은 하늘이 나온다 */
+const FIXED_SKY: Record<Exclude<SkyPreset, 'now'>, { elevation: number; azimuth: number }> = {
   // 해 뜨기 20분쯤 전. 동쪽 하늘이 푸르스름하고 지평선에 주황빛이 살짝 돈다
-  dawn: { elevation: -3.5, azimuth: 105, morning: true },
+  dawn: { elevation: -3.5, azimuth: 105 },
   // 한낮. 남쪽에서 비춰 그림자가 또렷하다
-  day: { elevation: 50, azimuth: 190, morning: false },
+  day: { elevation: 50, azimuth: 190 },
   // 해가 서쪽 지평선에 걸린 순간. 가장 붉다
-  sunset: { elevation: 0.5, azimuth: 255, morning: false },
+  sunset: { elevation: 0.5, azimuth: 255 },
   // 해가 완전히 진 뒤. 달빛과 별
-  night: { elevation: -20, azimuth: 300, morning: false },
+  night: { elevation: -20, azimuth: 300 },
 }
 const SKY_KEY = 'hiking-metaverse:sky'
 
@@ -221,7 +212,7 @@ function loadSky(): SkyPreset {
 export function applySky(preset: SkyPreset, now: Date = kstNow()) {
   if (preset === 'now') return applyTime(now)
   const f = FIXED_SKY[preset]
-  applyDaylight(f.elevation, f.azimuth, f.morning)
+  applyDaylight(f.elevation, f.azimuth)
 }
 
 /** 고른 하늘 (브라우저에 기억). 바꾸면 1초쯤에 걸쳐 그 하늘로 옮겨 간다 */

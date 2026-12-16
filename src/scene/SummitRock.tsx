@@ -2,9 +2,10 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { meshHeight, type Terrain, type Trail } from '../lib/data'
 import { setObstacles, type Obstacle } from '../lib/obstacles'
+import { verticalTextTexture } from '../lib/canvas-texture'
 import { seededRandom } from '../lib/random'
 import { summitVista } from '../lib/summit'
-import { FORTRESS_COLLIDERS } from '../lib/landmarks'
+import { FORTRESS_COLLIDERS, placeColliders } from '../lib/landmarks'
 import { DRAW_RANGE, FortressGate } from './Landmarks'
 import { useGame } from '../lib/store'
 import { Blobs, Flagpole, Rope, type Blob } from './NamedRocks'
@@ -12,7 +13,7 @@ import { Blobs, Flagpole, Rope, type Blob } from './NamedRocks'
 /**
  * 정상마다 실제 사진을 보고 고른 꾸밈.
  * - rock: 정상 둘레에 화강암 맨바위 판을 깐다
- * - flag: 태극기 게양대 (백운대)
+ * - flag: 태극기 게양대 (백운대, 불암산)
  * - railing: 풍경 쪽 반원에 쇠난간 (백운대, 신선대)
  * - marker: 이름을 세로로 쓴 나무 표지목 (신선대)
  * - spire: 옆에 우뚝 솟은 바위 기둥 (우이암)
@@ -67,8 +68,7 @@ export function SummitRock({ terrain, trail }: { terrain: Terrain; trail: Trail 
     }
     if (decor?.fortress) {
       const { pos, heading } = gateFrame(trail)
-      const [cos, sin] = [Math.cos(heading), Math.sin(heading)]
-      for (const c of FORTRESS_COLLIDERS) list.push({ ...c, x: pos.x + c.x * cos + c.z * sin, z: pos.z - c.x * sin + c.z * cos })
+      list.push(...placeColliders(FORTRESS_COLLIDERS, pos, heading))
     }
     return list
   }, [decor, top, side, vista, trail])
@@ -191,22 +191,10 @@ function Railing({ terrain, trail, top, vista }: { terrain: Terrain; trail: Trai
 
 /** 이름을 세로로 쓴 짙은 나무 표지목 (신선대 정상). 쇠 받침에 세운다 */
 function MarkerPost({ text }: { text: string }) {
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = 64
-    c.height = 320
-    const g = c.getContext('2d')!
-    g.fillStyle = '#2f2a25'
-    g.fillRect(0, 0, 64, 320)
-    g.fillStyle = '#f1ede6'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.font = 'bold 40px sans-serif'
-    ;[...text].slice(0, 6).forEach((ch, i) => g.fillText(ch, 32, 40 + i * 48))
-    const t = new THREE.CanvasTexture(c)
-    t.colorSpace = THREE.SRGBColorSpace
-    return t
-  }, [text])
+  const tex = useMemo(
+    () => verticalTextTexture(text, { height: 320, background: '#2f2a25', ink: '#f1ede6', fontPx: 40, firstY: 40, lineGap: 48, maxChars: 6 }),
+    [text],
+  )
   useEffect(() => () => tex.dispose(), [tex])
   return (
     <group>

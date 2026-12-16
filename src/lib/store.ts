@@ -16,6 +16,7 @@ export type ControlMode = 'easy' | 'free'
 /** 정상까지 한 번 오른 기록 */
 export type ClimbRecord = {
   trailId: string
+  /** 정상에 닿은 시각(ISO 문자열). 기록에 남기기만 하고 아직 화면에는 쓰지 않는다 */
   finishedAt: string
   durationSec: number
 }

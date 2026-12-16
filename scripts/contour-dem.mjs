@@ -193,12 +193,10 @@ export function buildContourDem({ sheets, toLocal, extent, spacing, baseSample }
       stamp(p.x, p.z, sp.z)
     }
   }
-  let stamped = 0
   for (let k = 0; k < count.length; k++)
     if (count[k]) {
       value[k] = sum[k] / count[k]
       fixed[k] = 1
-      stamped++
     }
 
   // 4) 나머지 칸은 라플라스 방정식(주변 평균)으로 채운다. SOR 로 빨리 수렴시킨다
@@ -221,5 +219,5 @@ export function buildContourDem({ sheets, toLocal, extent, spacing, baseSample }
     iterations++
   }
 
-  return { width, height, heights: value, offset, contourCount, spotCount: diffs.length, stamped, iterations, change }
+  return { width, height, heights: value, offset, contourCount, spotCount: diffs.length, iterations, change }
 }

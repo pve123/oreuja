@@ -6,7 +6,7 @@
 //   i  이름·아바타: 처음 보는 사람이거나 바뀌었을 때만  { t:'i', i:[[id, 이름, 아바타], ...] }
 //   e  감정 표현: 보낸 순간 같은 코스 사람에게 한 번  { t:'e', id, k }
 //   c  코스별 오르는 인원: 1초에 한 번, 바뀌었을 때만. 베이스캠프 사람도 받는다  { t:'c', c:{ 코스: 인원 } }
-// 실행: npm run server   (기본 포트 5200, PORT 환경변수로 바꿀 수 있다)
+// 실행: npm run server
 // 개발 중에는 Vite 가 /ws 를 이 서버로 넘겨준다(vite.config.ts).
 // 저장하는 것은 없다. 접속이 끊기면 그 사람 정보는 바로 지운다.
 //
@@ -35,6 +35,7 @@ const MAX_MESSAGE = 512 // 한 메시지 최대 크기(바이트). 위치 메시
 const MAX_MESSAGES_PER_SEC = 30
 const NAME_MAX = 12
 const EMOTE_GAP_MS = 500 // 감정 표현 사이 최소 간격
+// 클라이언트(src/lib/avatars.ts)의 AvatarKind 와 같아야 한다
 const AVATARS = new Set(['hiker', 'uncle', 'potato', 'duck', 'tofu', 'mini-beard', 'mini-girl', 'mini-kid', 'barbarian', 'ranger', 'knight'])
 // lobby 는 베이스캠프(출발 전 고르는 화면). 다른 사람 화면에 그리지 않는다
 // 순서가 곧 위치 메시지의 모드 번호다. 클라이언트(src/lib/net.ts)의 MODES 와 같아야 한다
@@ -42,6 +43,7 @@ const MODE_LIST = ['lobby', 'hiking', 'summit', 'photo', 'photoResult']
 const MODES = new Set(MODE_LIST)
 /** 산길 위에 그릴 사람인지 */
 const climbing = (p) => p.mode !== 'lobby'
+// 클라이언트(src/lib/net.ts)의 Emote 와 같아야 한다
 const EMOTES = new Set(['wave', 'thanks', 'yaho', 'cheer', 'summit', 'cheerup', 'fighting'])
 
 const ALLOWED_ORIGINS = new Set(
@@ -99,7 +101,7 @@ function sameBrowser(cid) {
 /** 내 컴퓨터에서 온 접속. 개발 중 창을 여러 개 띄워도 막히지 않게 IP 제한에서 뺀다 */
 const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'
 
-/** @type {Map<import('ws').WebSocket, { id: string, name: string, avatar: string, course: string, distance: number, offset: number, facing: number, jump: number, mode: string, budget: number, ip: string, cid: string, alive: boolean, emoteAt: number, info: number, known: Map<string, number>, sentCourse: string, sentPeers: string, sentCounts: string }>} */
+/** @type {Map<import('ws').WebSocket, { id: string, name: string, avatar: string, course: string, distance: number, offset: number, facing: number, jump: number, mode: string, budget: number, ip: string, cid: string, alive: boolean, emoteAt: number, infoVersion: number, known: Map<string, number>, sentCourse: string, sentPeers: string, sentCounts: string }>} */
 const players = new Map()
 /** IP 마다 붙어 있는 연결 수 */
 const perIp = new Map()
@@ -173,8 +175,8 @@ wss.on('connection', (ws, req) => {
     cid,
     alive: true,
     emoteAt: 0,
-    info: 0, // 이름·아바타가 바뀔 때마다 늘린다
-    known: new Map(), // 이 사람에게 보낸 다른 사람의 info 번호
+    infoVersion: 0, // 이름·아바타가 바뀔 때마다 늘린다
+    known: new Map(), // 이 사람에게 보낸 다른 사람의 infoVersion
     sentCourse: '', // 마지막으로 보낸 위치 메시지의 코스와 내용 (같으면 다시 보내지 않는다)
     sentPeers: '',
     sentCounts: '',
@@ -204,7 +206,7 @@ wss.on('connection', (ws, req) => {
       if ((name && name !== me.name) || avatar !== me.avatar) {
         me.name = name || me.name
         me.avatar = avatar
-        me.info++
+        me.infoVersion++
       }
       const course = str(msg.course, 40) // 코스 id 는 40자를 넘지 않는다
       if (course && course !== me.course) {
@@ -255,10 +257,10 @@ setInterval(() => {
     if (!dirty.has(me.course) && me.sentCourse === me.course) continue
     const others = (byCourse.get(me.course) ?? []).filter((p) => p !== me)
     // 처음 보거나 이름·아바타가 바뀐 사람만 따로 알린다
-    const info = others.filter((p) => me.known.get(p.id) !== p.info)
-    if (info.length) {
-      for (const p of info) me.known.set(p.id, p.info)
-      ws.send(JSON.stringify({ t: 'i', i: info.map((p) => [p.id, p.name, p.avatar]) }))
+    const changed = others.filter((p) => me.known.get(p.id) !== p.infoVersion)
+    if (changed.length) {
+      for (const p of changed) me.known.set(p.id, p.infoVersion)
+      ws.send(JSON.stringify({ t: 'i', i: changed.map((p) => [p.id, p.name, p.avatar]) }))
     }
     sendPeers(ws, me, me.course, others)
   }
@@ -285,7 +287,7 @@ setInterval(() => {
     me.sentCounts = out
     ws.send(out)
   }
-  // 나간 사람의 info 번호는 지운다 (오래 켜 둔 연결에서 쌓이지 않게)
+  // 나간 사람의 infoVersion 은 지운다 (오래 켜 둔 연결에서 쌓이지 않게)
   const ids = new Set([...players.values()].map((p) => p.id))
   for (const me of players.values()) for (const id of me.known.keys()) if (!ids.has(id)) me.known.delete(id)
 }, COUNT_MS)

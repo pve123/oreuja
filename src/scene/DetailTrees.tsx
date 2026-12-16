@@ -21,7 +21,7 @@ const RADIUS_MARGIN = 12 // 반경보다 이만큼 넉넉히 담아 두고, 바�
 const REBUILD_MOVE = 6 // 아바타가 이만큼 움직이면 담을 나무를 다시 고른다(m)
 const CAPACITY = 1500 // 모델 하나에 담을 수 있는 최대 그루 수
 /** 판정 중심 높이(모델 단위). 수관 가운데 */
-const CANOPY_CENTER = 4
+export const CANOPY_CENTER = 4
 
 /** 모델마다 껍질·잎 같은 부분을 하나씩 InstancedMesh 로 만든다 */
 function useModelParts() {

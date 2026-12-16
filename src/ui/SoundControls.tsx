@@ -12,12 +12,11 @@ export function SoundControls() {
   const label = muted ? '소리 켜기' : '소리 끄기'
 
   useEffect(() => {
-    const unlock = () => unlockAudio()
-    window.addEventListener('keydown', unlock)
-    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlockAudio)
+    window.addEventListener('pointerdown', unlockAudio)
     return () => {
-      window.removeEventListener('keydown', unlock)
-      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlockAudio)
+      window.removeEventListener('pointerdown', unlockAudio)
     }
   }, [])
 

@@ -233,7 +233,7 @@ export function landmarks(terrain: Terrain, trail: Trail): Landmark[] {
     const spec = SPECS[kind]
     const { position, rotation } = spec.side === 0 ? placeAcrossTrail(trail, cp.distance, kind, spec) : placeBesideTrail(terrain, trail, cp.distance, spec)
     // 그래도 등산로 가운데 줄에 걸리는 원은 뺀다. 랜드마크 때문에 길이 막히는 일은 없게
-    const colliders = place(spec.colliders, position, rotation).filter((c) => trailHits(trail, cp.distance, [c]) === 0)
+    const colliders = placeColliders(spec.colliders, position, rotation).filter((c) => trailHits(trail, cp.distance, [c]) === 0)
     // 2층짜리 대피소는 이름표를 한 층 더 높이 띄운다
     const label = spec.label + (kind === 'hut' && cp.name.includes('대피소') ? 2.6 : 0)
     return { ...cp, kind, position, rotation, label, clear: spec.clear, colliders }
@@ -257,7 +257,7 @@ function placeAcrossTrail(trail: Trail, distance: number, kind: LandmarkKind, sp
       if (range > 0 && turnAt(trail, at) > MAX_THROUGH_TURN) continue
       const q = trail.positionAt(at)
       const rotation = bestRotation(trail, at, q, trail.headingAt(at), spec.colliders)
-      const hits = trailHits(trail, at, place(spec.colliders, q, rotation))
+      const hits = trailHits(trail, at, placeColliders(spec.colliders, q, rotation))
       if (hits < best.hits) best = { hits, at, rotation }
     }
   }
@@ -304,7 +304,7 @@ function turnAt(trail: Trail, at: number) {
 }
 
 /** 랜드마크 기준 좌표의 원을 세계 좌표로 옮긴다 (+z 가 rotation 방향) */
-function place(local: Obstacle[], position: THREE.Vector3, rotation: number) {
+export function placeColliders(local: Obstacle[], position: THREE.Vector3, rotation: number) {
   const cos = Math.cos(rotation)
   const sin = Math.sin(rotation)
   return local.map((c) => ({ ...c, x: position.x + c.x * cos + c.z * sin, z: position.z - c.x * sin + c.z * cos }))
@@ -327,7 +327,7 @@ function bestRotation(trail: Trail, at: number, position: THREE.Vector3, heading
   for (let k = 0; k <= 18; k++) {
     for (const sign of k === 0 ? [1] : [1, -1]) {
       const rotation = heading + sign * THREE.MathUtils.degToRad(k * 5)
-      const hits = trailHits(trail, at, place(local, position, rotation))
+      const hits = trailHits(trail, at, placeColliders(local, position, rotation))
       if (hits < bestHits) {
         best = rotation
         bestHits = hits

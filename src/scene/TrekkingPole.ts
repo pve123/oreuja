@@ -1,10 +1,9 @@
 import * as THREE from 'three'
 
 /**
- * 등산 스틱. 원점이 손잡이 윗끝이고 -y 로 length 만큼 뻗어 끝이 땅에 닿는다.
- * unit 은 1m 가 이 좌표계에서 몇인지 (GLB 캐릭터는 크기를 맞추기 전 좌표라 1 이 아니다).
+ * 등산 스틱. 원점이 손잡이 윗끝이고 -y 로 length(m)만큼 뻗어 끝이 땅에 닿는다.
  */
-export function makeTrekkingPole(length: number, unit = 1) {
+export function makeTrekkingPole(length: number) {
   const pole = new THREE.Group()
   pole.name = 'trekking-pole'
   /** 부품 하나를 높이 y 에 붙인다. metal 이면 반들거리는 금속 */
@@ -14,16 +13,15 @@ export function makeTrekkingPole(length: number, unit = 1) {
     mesh.castShadow = true
     pole.add(mesh)
   }
-  const u = unit
   // 실제 스틱보다 두 배쯤 굵다. 꼬마 캐릭터는 손이 낮아 스틱이 짧아서, 실제 굵기로는 멀리서 보이지 않는다
-  const grip = Math.min(0.13 * u, length * 0.35)
+  const grip = Math.min(0.13, length * 0.35)
   // 손잡이(검정), 손목끈 고리(빨강), 몸통(주황), 눈막이 바구니, 끝 촉 순서로 내려간다
-  part(new THREE.CylinderGeometry(0.05 * u, 0.045 * u, grip, 10), '#222222', -grip / 2)
-  part(new THREE.TorusGeometry(0.055 * u, 0.012 * u, 6, 12), '#e63946', -0.01 * u)
-  const shaft = Math.max(0.05 * u, length - grip)
-  part(new THREE.CylinderGeometry(0.026 * u, 0.02 * u, shaft, 8), '#ff8c00', -grip - shaft / 2, true)
-  part(new THREE.CylinderGeometry(0.06 * u, 0.06 * u, 0.012 * u, 12), '#333333', -length + Math.min(0.08 * u, length * 0.2))
-  part(new THREE.ConeGeometry(0.02 * u, 0.05 * u, 6).rotateX(Math.PI), '#555555', -length + 0.025 * u, true)
+  part(new THREE.CylinderGeometry(0.05, 0.045, grip, 10), '#222222', -grip / 2)
+  part(new THREE.TorusGeometry(0.055, 0.012, 6, 12), '#e63946', -0.01)
+  const shaft = Math.max(0.05, length - grip)
+  part(new THREE.CylinderGeometry(0.026, 0.02, shaft, 8), '#ff8c00', -grip - shaft / 2, true)
+  part(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 12), '#333333', -length + Math.min(0.08, length * 0.2))
+  part(new THREE.ConeGeometry(0.02, 0.05, 6).rotateX(Math.PI), '#555555', -length + 0.025, true)
   return pole
 }
 

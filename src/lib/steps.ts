@@ -17,8 +17,8 @@ const MERGE_GAP = 2
 const MIN_RUN = 1.5
 /** 가파른 곳을 찾을 때 등산로를 따라 재는 간격(m) */
 const SLOPE_SAMPLE = 0.25
-/** 흙길 띠를 지면에서 띄운 높이(m). TrailDetails 의 PATH_LIFT 와 같게 둔다 */
-const PATH_LIFT = 0.06
+/** 흙길 띠를 지면에서 띄운 높이(m). 지면과 겹쳐 깜빡이지 않게 살짝 띄운다 */
+export const PATH_LIFT = 0.06
 /** 옆 경사를 다 따르지 못하는 곳에서 디딤판 오르막 쪽 모서리가 땅에 묻혀도 되는 깊이(m) */
 const STEP_BURY = 0.5
 /** 받침 아랫면을 가장 낮은 땅보다 이만큼 더 묻는다(m). 비탈 쪽 아래로 틈이 보이지 않게 */
@@ -222,6 +222,8 @@ export function groundAt(terrain: Terrain, trail: Trail, steps: Step[], distance
 
 /** 경사로 메시를 만들 때 등산로를 따라 자르는 간격(m) */
 const RAMP_SAMPLE = 0.2
+/** 띠의 앞뒤 끝을 땅속으로 묻는 길이(m) */
+const RAMP_END_RUN = RAMP_SAMPLE * 3
 /**
  * 경사로 가장자리와 앞뒤 끝을 지형 아래로 묻는 깊이(m).
  * 두 충돌 메시(지형·경사로)가 만나는 곳에 경사로 모서리가 몇 cm 라도 솟아 있으면 캡슐이 그 모서리에 걸려 멈춘다.
@@ -280,21 +282,24 @@ export function stairRampMesh(terrain: Terrain, trail: Trail): { vertices: Float
   }
 
   let last = -Infinity
+  /** 이어지던 띠가 있으면 조금 더 나가 땅속으로 묻고 끊는다 */
+  const closeStrip = () => {
+    if (prevRow >= 0) row(Math.min(trail.length, last + RAMP_END_RUN), null)
+    prevRow = -1
+  }
   for (let d = Math.max(0, steps[0].distance - LEAD); d <= Math.min(trail.length, steps[steps.length - 1].distance + LEAD); d += RAMP_SAMPLE) {
     const ramp = stairAt(steps, d, ground, 'ramp')
     tilt = tiltAt(steps, d)
     if (!ramp) {
-      // 띠가 끝나면 한 칸 더 나가 땅속으로 묻고 끊는다
-      if (prevRow >= 0) row(Math.min(trail.length, last + RAMP_SAMPLE * 3), null)
-      prevRow = -1
+      closeStrip()
       continue
     }
-    // 띠를 시작할 때는 한 칸 앞에서 땅속부터 올라온다
-    if (prevRow < 0) row(Math.max(0, d - RAMP_SAMPLE * 3), null)
+    // 띠를 시작할 때는 조금 앞에서 땅속부터 올라온다
+    if (prevRow < 0) row(Math.max(0, d - RAMP_END_RUN), null)
     row(d, ramp.y)
     last = d
   }
-  if (prevRow >= 0) row(Math.min(trail.length, last + RAMP_SAMPLE * 3), null)
+  closeStrip()
   return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices) }
 }
 
