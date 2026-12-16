@@ -8,6 +8,8 @@
 //  - 큰 내리막: 한 번에 60m 넘게 내려갔다 오르면 다른 능선으로 돌아가는 것이다 (망월사 다락능선 우회는 61m).
 //    일부러 돌아가는 코스는 DESCENT_ALLOWED 에 이유와 함께 적는다
 //  - 이정표·정상: 이정표는 코스 안에서 순서대로, 도착점은 코스에서 가장 높은 곳 근처여야 한다
+//  - README 표: 「오를 수 있는 산」의 산·코스 수와 표의 코스·난이도·거리가 데이터와 같아야 한다 (산을 더하고 표를 빠뜨리는 일을 막는다).
+//    다른 데이터 폴더를 줬을 때는 보지 않는다
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -28,6 +30,8 @@ const DESCENT_ALLOWED = {}
 const mountains = JSON.parse(fs.readFileSync(path.join(DATA, 'mountains.json'), 'utf8'))
 const problems = []
 const ids = new Set()
+/** README 표와 견줄 코스 목록 */
+const listed = []
 
 /** 출발에서의 거리(m). 이정표 거리와 단위를 맞추려고 prepare-data 처럼 높이까지 넣어 잰다 */
 function cumulative(pts) {
@@ -49,6 +53,7 @@ for (const m of mountains) {
     const say = (msg) => problems.push(`${name}: ${msg}`)
     if (ids.has(c.id)) say(`코스 id ${c.id} 가 겹친다`)
     ids.add(c.id)
+    listed.push({ mountain: m.name, name: c.name, level: c.level, km: (c.length / 1000).toFixed(2) })
     const pts = c.points
     const cum = cumulative(pts)
     const ys = pts.map((p) => p[1])
@@ -100,6 +105,24 @@ for (const m of mountains) {
     if (top - ys[ys.length - 1] > SUMMIT_BELOW_MAX) say(`도착점이 코스에서 가장 높은 곳보다 ${(top - ys[ys.length - 1]).toFixed(0)}m 낮다`)
     console.log(`  ${name}: ${(c.length / 1000).toFixed(2)}km, 이정표 ${c.checkpoints.length}개, 출발 방향 차이 ${diff.toFixed(0)}°, 출발 내리막 ${(ys[0] - startLow).toFixed(0)}m`)
   }
+}
+
+// README 표
+if (!process.argv[2]) {
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')
+  const say = (msg) => problems.push(`README: ${msg}`)
+  const total = readme.match(/산 (\d+)곳에 코스 (\d+)개/)
+  if (!total) say('「산 N곳에 코스 N개」 문장을 찾지 못했다')
+  else if (Number(total[1]) !== mountains.length || Number(total[2]) !== listed.length)
+    say(`「산 ${total[1]}곳에 코스 ${total[2]}개」라고 적혀 있는데 데이터는 산 ${mountains.length}곳에 코스 ${listed.length}개다`)
+  const rows = [...readme.matchAll(/^\| *([^|]+?) *\| *([^|]+?) *\| *(쉬움|보통|어려움) *\| *([\d.]+)km *\|$/gm)].map(([, mountain, name, level, km]) => ({ mountain, name, level, km }))
+  const key = (c) => `${c.mountain} ${c.name}`
+  for (const c of listed) {
+    const row = rows.find((r) => key(r) === key(c))
+    if (!row) say(`${key(c)} 가 코스 표에 없다`)
+    else if (row.level !== c.level || row.km !== c.km) say(`${key(c)} 가 표에는 ${row.level} ${row.km}km, 데이터에는 ${c.level} ${c.km}km 다`)
+  }
+  for (const r of rows) if (!listed.some((c) => key(c) === key(r))) say(`코스 표의 ${key(r)} 는 데이터에 없다`)
 }
 
 if (problems.length) {
