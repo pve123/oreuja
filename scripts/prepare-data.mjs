@@ -227,6 +227,99 @@ const SURAKSAN_COURSES = [
   },
 ]
 
+// 청계산. 가장 높은 망경대(618m)는 군부대가 있어 오르지 못해서, 등산객이 정상으로 삼는 매봉(582m)과 이수봉(558m), 옥녀봉(370m)을 도착점으로 둔다
+const CHEONGGYESAN_COURSES = [
+  // 원터골 쪽: 사람이 가장 많이 다니는 길. 원터골 입구에서 길마재와 돌문바위, 매바위를 지나 매봉에 오른다
+  {
+    id: 'cheonggyesan-wonteogol',
+    mountain: '청계산',
+    name: '원터골 코스',
+    level: '보통',
+    start: { name: '원터골 입구', lat: 37.44377, lon: 127.05532 },
+    summit: { name: '매봉', osmId: 442863958, elevation: 582 },
+    checkpoints: [
+      { name: '길마재', lat: 37.43362, lon: 127.04874, note: '원터골과 청계골이 만나는 고개. 정자에서 쉬어 간다' },
+      { name: '돌문바위', lat: 37.42905, lon: 127.04581, note: '바위 사이로 난 문. 세 바퀴 돌면 청계산 정기를 받는다고 한다' },
+      { name: '매바위', lat: 37.4287, lon: 127.04468, note: '매봉 바로 아래 전망 바위. 서울 시내가 한눈에 들어온다' },
+    ],
+  },
+  // 옛골 쪽: 옛골에서 정토사를 지나 능선을 타고 이수봉에 오른다. 계단이 적고 완만하다
+  {
+    id: 'cheonggyesan-yetgol',
+    mountain: '청계산',
+    name: '옛골 코스',
+    level: '보통',
+    start: { name: '옛골', lat: 37.4284, lon: 127.07137 },
+    summit: { name: '이수봉', osmId: 442863915, elevation: 558 },
+    checkpoints: [
+      { name: '정토사', lat: 37.42572, lon: 127.06741, note: '옛골 마을 끝의 절. 여기부터 산길이다' },
+      { name: '천수샘약수터', lat: 37.41951, lon: 127.05871, note: '이수봉 오르는 길의 약수터' },
+    ],
+  },
+  // 옥녀봉: 원터골 입구에서 약수터 두 곳을 지나 옥녀봉에 오르는 짧은 길
+  {
+    id: 'cheonggyesan-oknyeobong',
+    mountain: '청계산',
+    name: '옥녀봉 코스',
+    level: '쉬움',
+    start: { name: '원터골 입구', lat: 37.44377, lon: 127.05532 },
+    summit: { name: '옥녀봉', osmId: 442863981, elevation: 370 },
+    checkpoints: [
+      { name: '어둔골약수터', lat: 37.44204, lon: 127.0521, note: '원터골 들머리의 약수터' },
+      { name: '원터골약수터', lat: 37.4392, lon: 127.04382, note: '옥녀봉과 매봉으로 길이 갈리는 약수터' },
+    ],
+  },
+]
+
+// 불암산 정상(508m). 상계 쪽 불암산공원, 남양주 쪽 불암사, 공릉 쪽 백세문에서 오르는 세 길
+const BURAMSAN_COURSES = [
+  // 상계 쪽: 불암산공원에서 불암정과 쥐바위를 지나 정상에 오른다. 사람이 가장 많이 다니는 길이다
+  {
+    id: 'buramsan-park',
+    mountain: '불암산',
+    name: '불암산공원 코스',
+    level: '보통',
+    start: { name: '불암산공원', lat: 37.66278, lon: 127.07987 },
+    summit: { name: '불암산', lat: 37.66365, lon: 127.09524, elevation: 508 },
+    checkpoints: [
+      { name: '불암정', lat: 37.66346, lon: 127.08825, note: '능선 아래 쉼터 정자. 노원 시내가 내려다보인다' },
+      { name: '쥐바위', lat: 37.66387, lon: 127.09494, note: '정상 바로 아래 쥐를 닮은 바위' },
+    ],
+  },
+  // 남양주 쪽: 불암사에서 석천암을 지나 정상에 오르는 짧고 가파른 길
+  {
+    id: 'buramsan-buramsa',
+    mountain: '불암산',
+    name: '불암사 코스',
+    level: '보통',
+    start: { name: '불암사 입구', lat: 37.65574, lon: 127.1026 },
+    summit: { name: '불암산', lat: 37.66365, lon: 127.09524, elevation: 508 },
+    // 가장 짧은 길은 절을 지나지 않고 능선으로 곧장 올라서 불암사와 석천암을 거쳐 가게 한다
+    via: [
+      { lat: 37.65845, lon: 127.09867 }, // 불암사
+      { lat: 37.66179, lon: 127.09605 }, // 석천암
+    ],
+    checkpoints: [
+      { name: '불암사', lat: 37.65845, lon: 127.09867, note: '신라 때 세웠다는 절. 여기부터 산길이다', maxOffset: 70 },
+      { name: '석천암', lat: 37.66179, lon: 127.09605, note: '바위 아래 자리한 암자. 마애불이 있다', maxOffset: 70 },
+    ],
+  },
+  // 공릉 쪽: 백세문에서 긴 능선을 타고 노원고개와 깔딱고개를 지나 정상에 오른다
+  {
+    id: 'buramsan-baeksemun',
+    mountain: '불암산',
+    name: '백세문 코스',
+    level: '어려움',
+    start: { name: '백세문', lat: 37.62819, lon: 127.08595 },
+    summit: { name: '불암산', lat: 37.66365, lon: 127.09524, elevation: 508 },
+    checkpoints: [
+      { name: '노원고개', lat: 37.64753, lon: 127.09371, note: '공릉 능선과 불암산 본줄기가 만나는 고개' },
+      { name: '깔딱고개', lat: 37.66121, lon: 127.09277, note: '능선에 올라서는 마지막 오르막' },
+      { name: '거북바위', lat: 37.66271, lon: 127.09394, note: '거북 등을 닮은 바위. 정상이 코앞이다' },
+    ],
+  },
+]
+
 const MOUNTAINS = [
   {
     id: 'bukhansan',
@@ -261,6 +354,22 @@ const MOUNTAINS = [
     bbox: { south: 37.675, west: 127.05, north: 37.715, east: 127.1 },
     sheets: ['37705013', '37705014', '37705023', '37705024'],
     courses: SURAKSAN_COURSES,
+  },
+  {
+    id: 'cheonggyesan',
+    name: '청계산',
+    elevation: 618,
+    bbox: { south: 37.4, west: 127.02, north: 37.455, east: 127.08 },
+    sheets: ['37709022', '37709023', '37709032', '37709033'],
+    courses: CHEONGGYESAN_COURSES,
+  },
+  {
+    id: 'buramsan',
+    name: '불암산',
+    elevation: 508,
+    bbox: { south: 37.622, west: 127.06, north: 37.678, east: 127.115 },
+    sheets: ['37705033', '37705034', '37705035', '37705044'],
+    courses: BURAMSAN_COURSES,
   },
 ]
 const MAX_CHECKPOINT_OFFSET = 40 // m

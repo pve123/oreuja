@@ -24,8 +24,11 @@ const START_WINDOW = 500
 const START_DROP_MAX = 25
 const DESCENT_MAX = 60
 const SUMMIT_BELOW_MAX = 15
-/** 큰 내리막을 일부러 두는 코스와 그 한도(m). 코스 id 와 이유를 같이 적는다 (지금은 없다) */
-const DESCENT_ALLOWED = {}
+/** 큰 내리막을 일부러 두는 코스와 그 한도(m). 코스 id 와 이유를 같이 적는다 */
+const DESCENT_ALLOWED = {
+  // 공릉 능선의 420m 봉우리에서 깔딱고개(360m)로 62m 내려갔다 정상으로 오른다. 실제 주능선이 그렇게 생겼다
+  'buramsan-baeksemun': 70,
+}
 
 const mountains = JSON.parse(fs.readFileSync(path.join(DATA, 'mountains.json'), 'utf8'))
 const problems = []
