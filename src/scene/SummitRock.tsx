@@ -28,6 +28,7 @@ const SUMMITS: Record<string, Decor> = {
   우이암: { spire: true },
   연주대: { rock: true, hermitage: true },
   대동문: { fortress: true },
+  불암산: { rock: true, flag: true },
 }
 
 /** 맨바위 판 반지름(m) */

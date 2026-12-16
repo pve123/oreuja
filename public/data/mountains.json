@@ -22,5 +22,17 @@
     "name": "수락산",
     "elevation": 638,
     "courses": 3
+  },
+  {
+    "id": "cheonggyesan",
+    "name": "청계산",
+    "elevation": 618,
+    "courses": 3
+  },
+  {
+    "id": "buramsan",
+    "name": "불암산",
+    "elevation": 508,
+    "courses": 3
   }
 ]
