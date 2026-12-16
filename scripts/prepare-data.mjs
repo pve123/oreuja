@@ -1,6 +1,7 @@
 // 산마다 지형과 코스별 등산로 데이터를 받아 public/data/<산 id>/ 에 정적 파일로 만든다.
 // 실행: node scripts/prepare-data.mjs            (모든 산)
 //       node scripts/prepare-data.mjs dobongsan  (고른 산만. 산 목록 mountains.json 은 늘 새로 쓴다)
+//       node scripts/prepare-data.mjs dobongsan --without-dxf  (수치지형도 DXF 가 없어도 30m 지형으로 만든다)
 //  - 지형: AWS Terrain Tiles (Terrarium PNG, 키 불필요). scripts/raw/ngii/ 에 수치지형도 DXF 가 있으면 등고선으로 정밀 지형을 만든다
 //  - 등산로: OpenStreetMap Overpass API (scripts/raw/osm-v3-<범위>.json 이 있으면 재사용)
 import fs from 'node:fs/promises'
@@ -406,6 +407,7 @@ const MOUNTAINS = [
     elevation: 508,
     bbox: { south: 37.622, west: 127.06, north: 37.678, east: 127.115 },
     sheets: ['37705033', '37705034', '37705035', '37705044'],
+    buildings: true,
     courses: BURAMSAN_COURSES,
   },
   {
@@ -419,6 +421,8 @@ const MOUNTAINS = [
     courses: INWANGSAN_COURSES,
   },
 ]
+/** 수치지형도 DXF 가 없는 도엽을 30m 지형으로 채워도 되는지 (명령에 --without-dxf) */
+const WITHOUT_DXF = process.argv.includes('--without-dxf')
 const MAX_CHECKPOINT_OFFSET = 40 // m
 
 // ── 좌표 유틸 ───────────────────────────────────────
@@ -506,7 +510,14 @@ async function buildTerrain(sheetIds, withBuildings = false) {
     (f) => f.toLowerCase().endsWith('.dxf') && sheetIds.some((id) => f.includes(id)),
   )
   const missing = sheetIds.filter((id) => !dxfFiles.some((f) => f.includes(id)))
-  if (dxfFiles.length && missing.length) console.warn(`  ! 도엽 ${missing.join(', ')} 이 없어 그 자리는 30m 지형을 쓴다`)
+  // 도엽이 빠진 채 만들면 그 자리가 30m 지형으로 바뀌어, 커밋해 둔 정밀 지형을 덮어 버린다. 일부러 그럴 때만 --without-dxf 를 준다
+  if (missing.length && !WITHOUT_DXF) {
+    throw new Error(
+      `수치지형도 도엽 ${missing.join(', ')} 의 DXF 가 scripts/raw/ngii/ 에 없다. ` +
+        '받아서 넣거나, 30m 지형으로 만들어도 되면 --without-dxf 를 붙인다 (docs/DEVELOPMENT.md 「정밀 지형」)',
+    )
+  }
+  if (missing.length) console.warn(`  ! 도엽 ${missing.join(', ')} 이 없어 그 자리는 30m 지형을 쓴다`)
   let sheets = null
   if (dxfFiles.length) {
     sheets = []
@@ -879,7 +890,7 @@ function buildTrail(course, graph, sampleHeight) {
   }
 }
 
-const only = process.argv.slice(2)
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const unknown = only.filter((id) => !MOUNTAINS.some((m) => m.id === id))
 if (unknown.length) throw new Error(`모르는 산: ${unknown.join(', ')} (있는 산: ${MOUNTAINS.map((m) => m.id).join(', ')})`)
 

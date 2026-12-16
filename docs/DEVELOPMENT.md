@@ -206,7 +206,7 @@ npm run data -- dobongsan    # 그 산만
 
 ## 둘레 시가지 건물
 
-산 목록에 `buildings: true` 를 주면 `scripts/buildings.mjs` 가 `public/data/<산 id>/buildings.bin` 을 만들고, 앱은 `terrain.json` 의 `buildings` 를 보고 이 파일을 받는다. 지금은 인왕산만 쓴다.
+산 목록에 `buildings: true` 를 주면 `scripts/buildings.mjs` 가 `public/data/<산 id>/buildings.bin` 을 만들고, 앱은 `terrain.json` 의 `buildings` 를 보고 이 파일을 받는다. 지금은 인왕산과 불암산이 쓴다.
 
 - 윤곽은 정밀 지형에 쓰는 수치지형도 DXF 의 건물 레이어(`B0014…`)에서 읽는다. 30㎡ 미만은 빼고 굴곡은 1.2m 안에서 줄인다.
 - 수치지형도에는 층수가 없다. OpenStreetMap 에 층수(`building:levels`)나 높이가 적힌 건물은 그 값을 쓰고, 나머지는 레이어와 바닥 넓이로 어림한 층수를 건물마다 ±20% 흔든다. 레이어의 뜻은 도엽의 넓이 분포로 짐작한 것이다.
@@ -214,11 +214,13 @@ npm run data -- dobongsan    # 그 산만
 
 ## 정밀 지형 (선택)
 
-국토지리정보원 1:5,000 수치지형도의 등고선과 표고점으로 7.5m 간격 지형을 만든다. 파일이 없으면 AWS Terrain Tiles(30m 원본)만 쓴다.
+국토지리정보원 1:5,000 수치지형도의 등고선과 표고점으로 7.5m 간격 지형을 만든다. 산 목록에 도엽을 적지 않은 산은 AWS Terrain Tiles(30m 원본)만 쓴다.
 
 1. 국토정보플랫폼(map.ngii.go.kr) 자료실의 지도자료, 수치지도 탭에서 1:5,000 수치지형도를 DXF 로 신청해 받는다.
 2. 받은 DXF 를 `scripts/raw/ngii/` 에 복사한다. 파일 이름에 도엽 번호만 들어 있으면 된다.
 3. `npm run data` 를 실행한다.
+
+`scripts/raw/` 는 git 에 올라가지 않아서 DXF 는 이 컴퓨터에만 있다. 산 목록에 적힌 도엽의 DXF 가 하나라도 없으면 스크립트가 멈춘다. 없는 채로 만들면 커밋해 둔 정밀 지형이 30m 지형으로 덮이기 때문이다. 30m 지형으로 만들어도 되면 `npm run data -- <산 id> --without-dxf` 로 실행한다.
 
 | 산 | 도엽 번호 |
 |---|---|
