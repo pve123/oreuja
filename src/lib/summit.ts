@@ -1,9 +1,15 @@
 import * as THREE from 'three'
-import { sampleHeight, type Terrain, type Trail } from './data'
+import { BUILDING_UNIT, sampleHeight, type Terrain, type Trail } from './data'
 import { EARTH_RADIUS } from './satellite'
 
 /** 기념사진 카메라는 정상에서 풍경 반대쪽으로 이만큼 물러난다(m) */
-export const PHOTO_CAMERA_BACK = 6
+export const PHOTO_CAMERA_BACK = 9
+/** 기념사진 카메라를 발밑에서 이만큼 올린다(m). 높이 올려 내려다봐야 발아래 시가지와 먼 능선이 넓게 담긴다 */
+export const PHOTO_CAMERA_RISE = 6
+/** 기념사진 카메라가 바라보는 곳: 캐릭터에서 풍경 쪽으로 이만큼 나아가고(m) */
+export const PHOTO_LOOK_AHEAD = 14
+/** 발밑보다 이만큼 낮은 곳(m). 캐릭터가 사진 아래쪽에 서고 위로 풍경과 하늘이 들어온다 */
+export const PHOTO_LOOK_DROP = 1.5
 
 /**
  * 시야를 재는 거리(m). 가까운 바위부터 먼 능선까지 잰다.
@@ -14,6 +20,14 @@ const VISTA_RANGES = [5, 10, 15, 20, 30, 45, 60, 90, 120]
 const VISTA_DIRECTIONS = 24
 /** 눈높이(m). 정상에 선 사람 눈 위치에서 각도를 잰다 */
 const VISTA_EYE = 1.6
+
+/** 시가지 쪽을 고를 때 세는 건물의 거리 범위(m). 너무 가까우면 발밑에 가리고 너무 멀면 안개에 묻힌다 */
+const CITY_NEAR = 150
+const CITY_FAR = 3500
+/** 시가지 쪽이라도 가까운 지형이 이 각도(라디안)보다 높이 가리면 고르지 않는다 */
+const CITY_BLOCKED = THREE.MathUtils.degToRad(-4)
+/** 옆 방향(±15°)의 건물도 화면에 들어오므로 이 비율로 함께 센다 */
+const CITY_NEIGHBOR_WEIGHT = 0.6
 
 /**
  * 정상마다 기념사진 배경에 꼭 넣을 대표 풍경 (정상 이름 → 바라볼 봉우리 위경도).
@@ -43,10 +57,50 @@ function horizonAngle(terrain: Terrain, top: THREE.Vector3, dir: THREE.Vector3) 
   return horizon
 }
 
+/** k 번째 방향(15° 씩)의 수평 단위 벡터 */
+const directionAt = (k: number) => {
+  const a = (k / VISTA_DIRECTIONS) * Math.PI * 2
+  return new THREE.Vector3(Math.sin(a), 0, Math.cos(a))
+}
+
+/**
+ * 둘레 시가지(terrain.buildings)가 가장 많이 보이는 방향. 건물이 없는 산이거나 트인 쪽에 건물이 없으면 undefined.
+ * 방향마다 건물을 높이의 제곱근으로 세어, 낮은 주택가보다 고층 건물이 선 쪽을 조금 더 친다
+ */
+function cityVista(terrain: Terrain, top: THREE.Vector3) {
+  const records = terrain.buildings
+  if (!records) return undefined
+  const seen = new Float32Array(VISTA_DIRECTIONS)
+  // 레코드: [꼭짓점 수, 종류, 바닥 높이, 건물 높이, x0, z0, …] (길이는 0.25m 단위)
+  for (let i = 0; i < records.length; i += 4 + records[i] * 2) {
+    const dx = records[i + 4] / BUILDING_UNIT - top.x
+    const dz = records[i + 5] / BUILDING_UNIT - top.z
+    const distance = Math.hypot(dx, dz)
+    if (distance < CITY_NEAR || distance > CITY_FAR) continue
+    const k = (Math.round((Math.atan2(dx, dz) / (Math.PI * 2)) * VISTA_DIRECTIONS) + VISTA_DIRECTIONS) % VISTA_DIRECTIONS
+    seen[k] += Math.sqrt(records[i + 3] / BUILDING_UNIT)
+  }
+  let best: THREE.Vector3 | undefined
+  let most = 0
+  for (let k = 0; k < VISTA_DIRECTIONS; k++) {
+    const dir = directionAt(k)
+    if (horizonAngle(terrain, top, dir) > CITY_BLOCKED) continue
+    const left = seen[(k + VISTA_DIRECTIONS - 1) % VISTA_DIRECTIONS]
+    const right = seen[(k + 1) % VISTA_DIRECTIONS]
+    const score = seen[k] + (left + right) * CITY_NEIGHBOR_WEIGHT
+    if (score > most) {
+      most = score
+      best = dir
+    }
+  }
+  return best
+}
+
 const vistaCache = new WeakMap<Trail, THREE.Vector3>()
 
 /**
- * 기념사진 배경으로 쓸 방향(수평 단위 벡터). 정상에 대표 풍경(VIEW_TARGETS)이 있으면 그쪽, 없으면 가장 트인 쪽이다.
+ * 기념사진 배경으로 쓸 방향(수평 단위 벡터). 정상에 대표 풍경(VIEW_TARGETS)이 있으면 그쪽,
+ * 없으면 둘레 시가지가 가장 많이 보이는 쪽, 건물이 없는 산이면 가장 트인 쪽이다.
  * 카메라는 이 반대쪽에 서고, 깃발은 이쪽(아바타 뒤 배경)에 선다
  */
 export function summitVista(terrain: Terrain, trail: Trail) {
@@ -56,14 +110,14 @@ export function summitVista(terrain: Terrain, trail: Trail) {
   let best = new THREE.Vector3(1, 0, 0)
   let lowest = Infinity
   for (let k = 0; k < VISTA_DIRECTIONS; k++) {
-    const a = (k / VISTA_DIRECTIONS) * Math.PI * 2
-    const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a))
+    const dir = directionAt(k)
     const horizon = horizonAngle(terrain, top, dir)
     if (horizon < lowest) {
       lowest = horizon
       best = dir
     }
   }
+  best = cityVista(terrain, top) ?? best
   const target = VIEW_TARGETS[trail.data.summit]
   if (target) {
     const targetAt = toScene(terrain, target.lat, target.lon)
