@@ -34,5 +34,11 @@
     "name": "불암산",
     "elevation": 508,
     "courses": 3
+  },
+  {
+    "id": "inwangsan",
+    "name": "인왕산",
+    "elevation": 338,
+    "courses": 3
   }
 ]

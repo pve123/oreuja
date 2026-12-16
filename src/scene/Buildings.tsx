@@ -1,0 +1,141 @@
+import { useEffect, useMemo } from 'react'
+import * as THREE from 'three'
+import type { Terrain, Trail } from '../lib/data'
+import { samplePhoto, usePhotos } from '../lib/photo-map'
+
+/** buildings.bin 의 정수 1 이 몇 m 인지의 역수. scripts/buildings.mjs 의 UNIT 과 같아야 한다 */
+const UNIT = 4
+/** 건물을 이 크기(m)의 칸으로 나눠 메시를 따로 만든다. 화면 밖 칸은 그리지 않게 된다 */
+const TILE = 1000
+/** 등산로에서 이만큼(m) 안에 꼭짓점이 드는 건물은 세우지 않는다. 들머리 골목에서 카메라가 벽 속으로 들어가지 않게 */
+const TRAIL_CLEARANCE = 9
+/** 벽 아래쪽을 이만큼 어둡게 칠해 건물이 땅에 붙어 보이게 한다 */
+const WALL_FOOT_SHADE = 0.72
+/** 지붕에 위성사진 색을 섞는 정도 (0~1). 위에서 내려다본 동네 색이 실제와 비슷해진다 */
+const ROOF_PHOTO_MIX = 0.65
+
+/** 건물 종류별 벽 색. 순서는 scripts/buildings.mjs 의 KIND 번호다 (단독주택, 연립, 아파트, 일반 건물, 고층, 부속 건물) */
+const PALETTE = ['#d9cdbd', '#cfc6ba', '#e6e3dc', '#c7c9cc', '#aab6c4', '#b9b2a6'].map((c) => new THREE.Color(c))
+
+/** 좌표로 정하는 0~1 값. 같은 건물은 늘 같은 색이 나오게 한다 */
+const hash01 = (x: number, z: number) => {
+  const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453
+  return s - Math.floor(s)
+}
+
+type Building = { kind: number; base: number; top: number; outline: THREE.Vector2[] }
+
+/** buildings.bin 을 건물 목록으로 푼다. 한 채는 [꼭짓점 수, 종류, 바닥 높이, 건물 높이, x0, z0, …] 이다 */
+function decode(data: Int16Array) {
+  const list: Building[] = []
+  for (let i = 0; i < data.length; ) {
+    const n = data[i]
+    const base = data[i + 2] / UNIT
+    const outline: THREE.Vector2[] = []
+    for (let k = 0; k < n; k++) outline.push(new THREE.Vector2(data[i + 4 + k * 2] / UNIT, data[i + 5 + k * 2] / UNIT))
+    list.push({ kind: data[i + 1], base, top: base + data[i + 3] / UNIT, outline })
+    i += 4 + n * 2
+  }
+  return list
+}
+
+/** 건물 여러 채를 벽과 지붕으로 이뤄진 메시 하나로 합친다. 색은 꼭짓점마다 칠한다 */
+function mergeBuildings(buildings: Building[], roofColor: (b: Building) => THREE.Color | null) {
+  const positions: number[] = []
+  const normals: number[] = []
+  const colors: number[] = []
+  const indices: number[] = []
+  const wall = new THREE.Color()
+  const roof = new THREE.Color()
+  const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: THREE.Color, shade: number) => {
+    positions.push(x, y, z)
+    normals.push(nx, ny, nz)
+    colors.push(c.r * shade, c.g * shade, c.b * shade)
+  }
+  for (const b of buildings) {
+    const [first] = b.outline
+    // 같은 종류라도 조금씩 밝기를 달리해 동네가 한 덩어리로 보이지 않게 한다
+    wall.copy(PALETTE[b.kind] ?? PALETTE[3]).multiplyScalar(0.88 + hash01(first.x, first.y) * 0.2)
+    const photo = roofColor(b)
+    roof.copy(wall).multiplyScalar(0.82)
+    if (photo) roof.lerp(photo, ROOF_PHOTO_MIX)
+
+    // 벽: 변마다 네모 하나. 꼭짓점 순서가 한 방향이라 법선은 늘 바깥을 본다
+    for (let k = 0; k < b.outline.length; k++) {
+      const p = b.outline[k]
+      const q = b.outline[(k + 1) % b.outline.length]
+      const len = Math.hypot(q.x - p.x, q.y - p.y) || 1
+      const nx = -(q.y - p.y) / len
+      const nz = (q.x - p.x) / len
+      const at = positions.length / 3
+      push(p.x, b.base, p.y, nx, 0, nz, wall, WALL_FOOT_SHADE)
+      push(q.x, b.base, q.y, nx, 0, nz, wall, WALL_FOOT_SHADE)
+      push(q.x, b.top, q.y, nx, 0, nz, wall, 1)
+      push(p.x, b.top, p.y, nx, 0, nz, wall, 1)
+      indices.push(at, at + 2, at + 1, at, at + 3, at + 2)
+    }
+
+    // 지붕: 윤곽을 삼각형으로 나눈다 (오목한 ㄱ·ㄷ 자 건물도 된다)
+    const at = positions.length / 3
+    for (const p of b.outline) push(p.x, b.top, p.y, 0, 1, 0, roof, 1)
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(b.outline, [])) indices.push(at + i, at + k, at + j)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geometry.setIndex(indices)
+  geometry.computeBoundingSphere()
+  return geometry
+}
+
+/**
+ * 산 둘레 시가지의 건물 (인왕산처럼 도심에 있는 산만 데이터가 있다).
+ * 멀리서 보는 풍경이라 창문 없이 색만 칠한 상자로 세우고, 그림자는 드리우지 않는다. 부딪히지도 않는다
+ */
+export function Buildings({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
+  const photo = usePhotos((s) => s.base)
+
+  const geometries = useMemo(() => {
+    if (!terrain.buildings) return []
+    // 등산로 점을 칸에 나눠 담아, 길에 바짝 붙은 건물을 빨리 가려낸다
+    const near = new Set<string>()
+    const cell = (v: number) => Math.floor(v / TRAIL_CLEARANCE)
+    for (const [x, , z] of trail.data.points) {
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) near.add(`${cell(x) + dx},${cell(z) + dz}`)
+    }
+    const tiles = new Map<string, Building[]>()
+    for (const b of decode(terrain.buildings)) {
+      if (b.outline.some((p) => near.has(`${cell(p.x)},${cell(p.y)}`))) continue
+      const key = `${Math.floor(b.outline[0].x / TILE)},${Math.floor(b.outline[0].y / TILE)}`
+      if (!tiles.has(key)) tiles.set(key, [])
+      tiles.get(key)!.push(b)
+    }
+    const sampled = new THREE.Color()
+    const roofColor = (b: Building) => {
+      if (!photo) return null
+      // 윤곽 꼭짓점들의 가운데에서 사진 색을 읽는다
+      let [x, z] = [0, 0]
+      for (const p of b.outline) {
+        x += p.x
+        z += p.y
+      }
+      const rgb = samplePhoto([photo], x / b.outline.length, z / b.outline.length)
+      return rgb ? sampled.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace) : null
+    }
+    return [...tiles.values()].map((list) => mergeBuildings(list, roofColor))
+  }, [terrain.buildings, trail, photo])
+
+  useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
+
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), [])
+  useEffect(() => () => material.dispose(), [material])
+
+  return (
+    <>
+      {geometries.map((geometry, i) => (
+        <mesh key={i} geometry={geometry} material={material} receiveShadow />
+      ))}
+    </>
+  )
+}

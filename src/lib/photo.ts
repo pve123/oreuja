@@ -1,4 +1,4 @@
-import type { TrailData } from './data'
+import { summitTitle, type TrailData } from './data'
 
 /** 사진 속 캐릭터 머리 위에 그릴 말풍선. x, y 는 화면 비율(0~1)로 준 말풍선 꼬리 끝 자리 */
 type PhotoBubble = { text: string; x: number; y: number }
@@ -31,7 +31,7 @@ export function composePhoto(source: HTMLCanvasElement, trail: TrailData, bubble
   if (bubble) drawBubble(ctx, bubble, w, h, font)
   ctx.fillStyle = '#fff'
   ctx.font = `800 ${Math.round(bar * 0.38)}px ${font}`
-  const title = `${trail.mountain} ${trail.summit} ${trail.summitElevation}m`
+  const title = `${summitTitle(trail)} ${trail.summitElevation}m`
   const titleY = h - bar * 0.55
   ctx.fillText(title, pad, titleY)
   const titleW = ctx.measureText(title).width

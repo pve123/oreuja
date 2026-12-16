@@ -7,6 +7,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { PNG } from 'pngjs'
 import { buildContourDem, parseDxf } from './contour-dem.mjs'
+import { buildBuildings } from './buildings.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const RAW = path.join(ROOT, 'scripts/raw')
@@ -22,6 +23,7 @@ const WORLD_PX = 2 ** ZOOM * 256 // 이 확대 단계에서 세계 전체의 가
 //  - bbox: 지형으로 만들 영역 (남, 서, 북, 동). 모든 코스가 들어가게 잡는다
 //  - park: 산이 속한 국립공원. 출발점 입구 현판에 산 이름과 같이 쓴다
 //  - elevation: 산의 가장 높은 봉우리 해발(m). 베이스캠프 산 탭에 적는다
+//  - buildings: true 면 둘레 시가지의 건물도 만든다 (scripts/buildings.mjs). sheets 의 DXF 가 있어야 한다
 //  - sheets: 정밀 지형에 쓸 1:5,000 수치지형도 도엽 번호. 파일 이름에 이 번호가 든 DXF 를 scripts/raw/ngii/ 에서 찾는다
 // 코스 좌표는 OpenStreetMap 의 같은 이름 지점에서 가져왔다
 // summit 은 봉우리 노드(osmId)나 좌표(lat, lon) 중 하나로 준다. elevation 이 없으면 지형 높이를 쓴다
@@ -321,6 +323,40 @@ const BURAMSAN_COURSES = [
   },
 ]
 
+const INWANGSAN_SUMMIT = { name: '인왕산', osmId: 6505641385, elevation: 338 }
+const INWANGSAN_COURSES = [
+  // 사직단에서 한양도성 성곽을 따라 범바위를 지나 정상에 오른다. 사람이 가장 많이 다니는 길이다
+  {
+    id: 'inwangsan-sajik',
+    mountain: '인왕산',
+    name: '사직단 코스',
+    level: '쉬움',
+    start: { name: '사직단', lat: 37.57514, lon: 126.96798 },
+    summit: INWANGSAN_SUMMIT,
+    checkpoints: [{ name: '범바위', lat: 37.58123, lon: 126.95814, note: '호랑이가 웅크린 모습이라는 바위. 서울 도심이 한눈에 들어온다' }],
+  },
+  // 무악재역에서 서쪽 비탈의 가파른 계단으로 능선에 올라선다. 가장 짧다
+  {
+    id: 'inwangsan-muakjae',
+    mountain: '인왕산',
+    name: '무악재 코스',
+    level: '보통',
+    start: { name: '무악재역', lat: 37.58232, lon: 126.95035 },
+    summit: INWANGSAN_SUMMIT,
+    checkpoints: [{ name: '인왕약수', lat: 37.58265, lon: 126.95657, note: '서쪽 비탈 중턱의 약수터. 여기부터 긴 계단이다', maxOffset: 70 }],
+  },
+  // 창의문 옆 윤동주 시인의 언덕에서 성곽을 따라 북쪽 능선으로 오른다
+  {
+    id: 'inwangsan-changuimun',
+    mountain: '인왕산',
+    name: '창의문 코스',
+    level: '보통',
+    start: { name: '윤동주 시인의 언덕', lat: 37.59075, lon: 126.96504 },
+    summit: INWANGSAN_SUMMIT,
+    checkpoints: [{ name: '숲속쉼터', lat: 37.58646, lon: 126.9621, note: '옛 군 초소를 고친 숲속 책 쉼터. 여기부터 성곽을 따라 가파르게 오른다', maxOffset: 70 }],
+  },
+]
+
 const MOUNTAINS = [
   {
     id: 'bukhansan',
@@ -372,6 +408,16 @@ const MOUNTAINS = [
     sheets: ['37705033', '37705034', '37705035', '37705044'],
     courses: BURAMSAN_COURSES,
   },
+  {
+    id: 'inwangsan',
+    name: '인왕산',
+    elevation: 338,
+    // 산은 작지만 둘레 시가지가 풍경이라 동쪽 경복궁까지 넉넉히 잡는다
+    bbox: { south: 37.566, west: 126.94, north: 37.6, east: 126.985 },
+    sheets: ['37608068', '37608069', '37608070', '37608079', '37608080'],
+    buildings: true,
+    courses: INWANGSAN_COURSES,
+  },
 ]
 const MAX_CHECKPOINT_OFFSET = 40 // m
 
@@ -404,7 +450,7 @@ const lat2px = (lat) => {
 }
 
 // ── 1. 지형 ────────────────────────────────────────
-async function buildTerrain(sheetIds) {
+async function buildTerrain(sheetIds, withBuildings = false) {
   const px0 = Math.floor(lon2px(BBOX.west)), px1 = Math.ceil(lon2px(BBOX.east))
   const py0 = Math.floor(lat2px(BBOX.north)), py1 = Math.ceil(lat2px(BBOX.south))
   const tx0 = Math.floor(px0 / 256), tx1 = Math.floor(px1 / 256)
@@ -461,8 +507,9 @@ async function buildTerrain(sheetIds) {
   )
   const missing = sheetIds.filter((id) => !dxfFiles.some((f) => f.includes(id)))
   if (dxfFiles.length && missing.length) console.warn(`  ! 도엽 ${missing.join(', ')} 이 없어 그 자리는 30m 지형을 쓴다`)
+  let sheets = null
   if (dxfFiles.length) {
-    const sheets = []
+    sheets = []
     for (const f of dxfFiles) sheets.push(parseDxf((await fs.readFile(path.join(NGII, f))).toString('latin1')))
     const dem = buildContourDem({ sheets, toLocal, extent: ext, spacing: CONTOUR_SPACING, baseSample })
     grid = dem
@@ -478,6 +525,23 @@ async function buildTerrain(sheetIds) {
 
   // 높이는 min~max 를 0~65535 로 나눈 uint16 으로 담는다. float32 의 절반 크기이고 한 칸은 1~2cm 다 (src/lib/data.ts decodeHeights)
   const meta = { width: grid.width, height: grid.height, ...ext, minHeight: min, maxHeight: max, origin, encoding: 'uint16' }
+
+  // 둘레 시가지의 건물. 앱은 terrain.json 의 buildings 를 보고 buildings.bin 을 받는다
+  if (withBuildings && sheets) {
+    const built = buildBuildings({
+      sheets,
+      toLocal,
+      extent: ext,
+      sampleHeight: makeSampler(grid.heights, grid.width, grid.height, ext),
+      levels: await loadLevels(),
+    })
+    await fs.writeFile(path.join(OUT, 'buildings.bin'), Buffer.from(built.data.buffer))
+    meta.buildings = true
+    console.log(
+      `건물 ${built.count}채 (층수를 아는 것 ${built.withLevels}채), 삼각형 ${built.triangles}개, ` +
+        `${(built.data.byteLength / 1024).toFixed(0)}KB`,
+    )
+  } else if (withBuildings) console.warn('  ! 수치지형도 DXF 가 없어 건물을 만들지 못했다')
   const quantized = Uint16Array.from(grid.heights, (h) => Math.round(((h - min) / (max - min)) * 65535))
   await fs.writeFile(path.join(OUT, 'terrain.bin'), Buffer.from(quantized.buffer))
   await fs.writeFile(path.join(OUT, 'terrain.json'), JSON.stringify(meta, null, 2))
@@ -527,6 +591,42 @@ async function loadOsm() {
       await new Promise((r) => setTimeout(r, attempt * 10000))
     }
   }
+}
+
+/** 층수나 높이가 적힌 건물을 OpenStreetMap 에서 받아 [{ x, z, floors }] 로 돌려준다 (scripts/raw 에 캐시) */
+async function loadLevels() {
+  const file = path.join(RAW, `osm-levels-${BBOX.south}-${BBOX.west}-${BBOX.north}-${BBOX.east}.json`)
+  let osm
+  try {
+    osm = JSON.parse(await fs.readFile(file, 'utf8'))
+  } catch {
+    const box = `${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}`
+    const q = `[out:json][timeout:90];(way["building"]["building:levels"](${box});way["building"]["height"](${box});relation["building"]["building:levels"](${box}););out center tags;`
+    for (let attempt = 1; ; attempt++) {
+      const res = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(q),
+      })
+      const text = await res.text()
+      if (text.startsWith('{')) {
+        await fs.writeFile(file, text)
+        osm = JSON.parse(text)
+        break
+      }
+      if (attempt >= 5) throw new Error('Overpass 응답 오류 (잠시 뒤 다시 실행): ' + text.slice(0, 120))
+      console.warn(`  Overpass 응답 오류, ${attempt * 10}초 뒤 다시 시도`)
+      await new Promise((r) => setTimeout(r, attempt * 10000))
+    }
+  }
+  const out = []
+  for (const e of osm.elements) {
+    if (!e.center) continue
+    // 「5;7」처럼 여러 값이면 첫 값을 쓰고, 층수가 없으면 높이(m)를 3.2m 층으로 나눈다
+    const floors = parseFloat(e.tags?.['building:levels']) || parseFloat(e.tags?.height) / 3.2
+    if (floors > 0) out.push({ ...toLocal(e.center.lat, e.center.lon), floors })
+  }
+  return out
 }
 
 /** 코스에 allowAlpine 을 주면 암벽 구간도 길로 쓰되 이만큼 비싸게 매겨, 돌아가는 길보다 훨씬 짧을 때만 지나게 한다 */
@@ -789,7 +889,7 @@ for (const m of MOUNTAINS) {
   console.log(`\n=== ${m.name} (${m.id}) ===`)
   selectMountain(m)
   await fs.mkdir(OUT, { recursive: true })
-  const sampleHeight = await buildTerrain(m.sheets)
+  const sampleHeight = await buildTerrain(m.sheets, m.buildings)
   const osm = await loadOsm()
   const graph = buildGraph(osm)
   // 암벽 구간을 허용한 코스가 있을 때만 그 그래프를 따로 만든다
