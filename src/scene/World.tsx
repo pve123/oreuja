@@ -76,8 +76,12 @@ const STEP_VISUAL_RATE = 30
 const STAIR_UP_SPEED = 0.8
 /** 카메라 높이가 캐릭터 높이를 따라가는 빠르기. 계단에서 카메라가 덜컹거리지 않게 몸보다 느리게 */
 const CAMERA_Y_RATE = 6
-/** 카메라가 바라보는 점의 높이(발에서 m). 캐릭터 어깨쯤이라 어깨 너머로 앞길이 보인다 */
-const CAMERA_TARGET_HEIGHT = 1.5
+/**
+ * 걷는 동안 카메라가 바라보는 점의 높이(발에서 m). 머리 조금 위라 캐릭터가 화면 아래쪽에 서고 그 위로 앞길과 먼 풍경이 들어온다
+ */
+const CAMERA_TARGET_HEIGHT = 2.2
+/** 베이스캠프에서 바라보는 점의 높이(발에서 m). 캐릭터 어깨쯤이라 캐릭터가 화면 가운데에 온다 */
+const LOBBY_TARGET_HEIGHT = 1.5
 /** 아바타 가슴 높이(발에서 m). 가림 판정과 기념사진 시선의 기준이다 */
 const CHEST_HEIGHT = 1.2
 /** ←/→ 로 몸을 돌리는 빠르기(rad/s). 1초에 약 100도. 폰 조이스틱도 이 값을 쓴다 */
@@ -141,8 +145,11 @@ const CAMERA_PROBE_MARGIN = 0.3
 const CAMERA_MIN_ARM = 1.2
 /** 막힘이 풀린 뒤 원래 거리로 돌아가는 빠르기 */
 const CAMERA_RELEASE_RATE = 3
-/** 첫 화면에서 카메라가 캐릭터를 내려다보는 각도 */
-const CAMERA_PITCH = THREE.MathUtils.degToRad(22)
+/**
+ * 걷는 동안 카메라가 캐릭터를 내려다보는 각도. 낮게 잡아야 오르막에서도 화면이 발밑 땅으로 차지 않고 하늘과 능선이 보인다.
+ * 마우스·손가락으로 둘러보는 동안에는 고른 각도를 두고, 다시 걸으면 이 각도로 돌아온다
+ */
+const CAMERA_PITCH = THREE.MathUtils.degToRad(13)
 /*
  * 베이스캠프 카메라: 캐릭터 앞쪽 비스듬히(정면에서 LOBBY_ANGLE 만큼 돈 곳) LOBBY_ARM 거리에서 낮게 비추고 천천히 흔든다.
  * 왼쪽(좁은 화면은 아래쪽)에 베이스캠프 창이 있어 화면을 옮겨(view offset) 캐릭터가 남은 자리 가운데에 오게 한다.
@@ -426,6 +433,8 @@ function WorldScene({ terrain, trail }: Props) {
   const stair = useRef({ index: -1, visual: 0 })
   /** 카메라가 바라보는 높이 (계단에서 덜컹거리지 않게 따로 부드럽게 따라간다) */
   const cameraY = useRef(NaN)
+  /** 지금 카메라가 바라보는 점의 높이(발에서 m). 베이스캠프와 걷기 사이를 부드럽게 오간다 */
+  const targetHeight = useRef(LOBBY_TARGET_HEIGHT)
   const steps = useMemo(() => stoneSteps(terrain, trail), [terrain, trail])
   const groundOfTrail = useMemo(() => trailGround(terrain, trail), [terrain, trail])
 
@@ -475,7 +484,7 @@ function WorldScene({ terrain, trail }: Props) {
     const back = Math.cos(CAMERA_PITCH) * CAMERA_START_DISTANCE
     const up = Math.sin(CAMERA_PITCH) * CAMERA_START_DISTANCE
     zoom.current.arm = zoom.current.shown = CAMERA_START_DISTANCE
-    lastTarget.current.copy(start).setY(start.y + CAMERA_TARGET_HEIGHT)
+    lastTarget.current.copy(start).setY(start.y + targetHeight.current)
     camera.position.set(start.x - Math.sin(h) * back, lastTarget.current.y + up, start.z - Math.cos(h) * back)
     controls.current.target.copy(lastTarget.current)
     controls.current.update()
@@ -753,7 +762,10 @@ function WorldScene({ terrain, trail }: Props) {
     cameraY.current += (lookY - cameraY.current) * (1 - Math.exp(-CAMERA_Y_RATE * dt))
     // 오르막으로 뛰면 앞쪽 땅이 느리게 따라오는 높이보다 높아진다. 발밑 땅보다 내려가지 않게 받친다
     cameraY.current = Math.max(cameraY.current, Math.min(pos.y, meshHeight(terrain, pos.x, pos.z)) - CAMERA_GROUND_FLOOR)
-    const target = new THREE.Vector3(pos.x, cameraY.current + CAMERA_TARGET_HEIGHT, pos.z)
+    // 베이스캠프와 걷기는 바라보는 높이가 달라, 오가며 화면이 튀지 않게 천천히 바꾼다
+    const wantTargetHeight = game.mode === 'lobby' ? LOBBY_TARGET_HEIGHT : CAMERA_TARGET_HEIGHT
+    targetHeight.current += (wantTargetHeight - targetHeight.current) * (1 - Math.exp(-FOLLOW_RATE * dt))
+    const target = new THREE.Vector3(pos.x, cameraY.current + targetHeight.current, pos.z)
     // 안전망: 카메라 값이 한 번이라도 깨지면(NaN) 다음 프레임에도 계속 깨진 채로 남아 화면이 비므로, 캐릭터 등 뒤로 다시 놓는다
     if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z + lastTarget.current.x + lastTarget.current.y + lastTarget.current.z)) {
       lastTarget.current.copy(target)
@@ -783,8 +795,7 @@ function WorldScene({ terrain, trail }: Props) {
       const want = lobby ? b.yaw + LOBBY_ANGLE + Math.sin(performance.now() / 5000) * LOBBY_SWAY : b.yaw + Math.PI
       const k = 1 - Math.exp(-FOLLOW_RATE * dt)
       azimuth += Math.atan2(Math.sin(want - azimuth), Math.cos(want - azimuth)) * k // 가까운 쪽으로 돈다
-      let y = camera.position.y
-      if (lobby) y += (target.y + Math.sin(LOBBY_PITCH) * arm - y) * k
+      const y = camera.position.y + (target.y + Math.sin(lobby ? LOBBY_PITCH : CAMERA_PITCH) * arm - camera.position.y) * k
       camera.position.set(target.x + Math.sin(azimuth) * horizontal, y, target.z + Math.cos(azimuth) * horizontal)
     }
 
