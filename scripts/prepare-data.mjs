@@ -428,6 +428,7 @@ const MOUNTAINS = [
     elevation: 618,
     bbox: { south: 37.4, west: 127.02, north: 37.455, east: 127.08 },
     sheets: ['37709022', '37709023', '37709032', '37709033'],
+    far: true,
     courses: CHEONGGYESAN_COURSES,
   },
   {
