@@ -3,7 +3,8 @@
 // 규칙은 실제로 겪은 문제에서 왔다
 //  - 출발 방향: 첫 20m 와 첫 100m 방향이 크게 다르면 캐릭터가 엉뚱한 쪽을 보고 선다 (진달래능선 출발점 군더더기)
 //  - 되짚기: 지나온 자리로 3m 안까지 되돌아오는 12~150m 구간이 있으면 갔다가 되짚어 온 것이다 (출발점 군더더기).
-//    그 구간 안에 이정표가 있으면 들렀다 나오는 길이라 괜찮다 (망월사 코스는 등산로에서 절 마당으로 들어가 망월사 앞에 섰다 나온다)
+//    이정표에 들렀다 나오는 길도 안 된다. 「걷기」가 샛길 끝에서 앞뒤를 가리지 못해 멈춘다 (망월사에서 실제로 그랬다).
+//    거쳐 갈 지점(via)을 샛길 끝이 아니라 갈림길로 잡는다
 //  - 출발 내리막: 첫 500m 안에 출발보다 25m 넘게 내려가면 등산로가 아닌 길로 돌아가는 것이다 (우이암 관리 도로)
 //  - 큰 내리막: 한 번에 60m 넘게 내려갔다 오르면 다른 능선으로 돌아가는 것이다 (망월사 다락능선 우회는 61m).
 //    일부러 돌아가는 코스는 DESCENT_ALLOWED 에 이유와 함께 적는다
@@ -72,7 +73,6 @@ for (const m of mountains) {
       for (let j = i + 1; j < pts.length && cum[j] - cum[i] <= SPUR_MAX; j++) {
         if (cum[j] - cum[i] < SPUR_MIN) continue
         if (Math.hypot(pts[j][0] - pts[i][0], pts[j][2] - pts[i][2]) < SPUR_GAP) {
-          if (c.checkpoints.some((cp) => cp.distance > cum[i] && cp.distance < cum[j])) continue
           say(`${cum[i].toFixed(0)}m 에서 ${(cum[j] - cum[i]).toFixed(0)}m 갔다가 같은 자리로 되돌아온다`)
           i = pts.length
           break
