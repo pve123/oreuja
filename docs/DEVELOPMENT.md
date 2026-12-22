@@ -216,12 +216,13 @@ npm run data -- dobongsan    # 그 산만
 
 ## 먼 서울 풍경
 
-산 목록에 `far: true` 를 주면 지형 범위 밖으로 서울이 펼쳐진다(`src/scene/FarSkyline.tsx`). 지금은 관악산과 청계산이 쓴다.
+산 목록에 `far: true` 를 주면 지형 범위 밖으로 서울이 펼쳐진다(`src/scene/FarSkyline.tsx`). 관악산과 청계산, 불암산, 수락산, 도봉산이 쓴다.
 
 - 땅은 AWS Terrain Tiles 를 160m 간격으로 옮긴 `public/data/seoul-far.bin` 이고 `npm run data:far` 로 만든다. 여러 산이 같은 파일을 쓴다.
+- `ridge: true` 를 함께 주면 북한산 능선을 정밀하게 얹는다. 160m 간격으로는 백운대와 인수봉이 깎여서, 북한산 정밀 지형을 30m 간격으로 줄인 `public/data/bukhansan-far.bin` 을 쓴다. 북한산 지형을 다시 만들면 `npm run data:far` 도 다시 실행한다. 불암산과 수락산, 도봉산이 쓴다.
 - 한강은 대략 그린 물길이고 건물 11,000채는 낮고 평평한 땅에 흩뿌린 것이라 실제 자리와 높이가 아니다.
 - 롯데월드타워와 63빌딩, 남산서울타워는 실제 자리에 세우고 알아보기 쉽게 1.5배에서 2배로 키웠다. 배율은 `LANDMARK_SCALE` 과 `SEOUL_TOWER_SCALE` 에서 바꾼다.
-- 장면 안개는 6km 에서 끝까지 짙어진다. 더 먼 것을 그리는 재질에는 `src/scene/fog.ts` 의 `fogAs` 로 안개를 줄인다.
+- 장면 안개는 6km 에서 끝까지 짙어지고 `ridge` 가 있는 산에서는 12km 까지 늦춘다. 더 먼 것을 그리는 재질에는 `src/scene/fog.ts` 의 `fogAs` 로 안개를 줄인다.
 
 ## 정밀 지형 (선택)
 
