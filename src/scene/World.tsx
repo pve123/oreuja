@@ -35,6 +35,8 @@ import { STAIR_HALF_WIDTH, groundAt, stairAt, stoneSteps, trailGround } from '..
 import { emoteBubble, localPlayer, sendEmote } from '../lib/net'
 import { Peers } from './Peers'
 
+/** 북한산 능선이 보이는 산에서 안개가 끝까지 짙어지는 거리(m). 보통(6km)대로면 산 지형 끝자락이 더 먼 북한산보다 하얗게 뜬다 */
+const RIDGE_FOG_END = 12000
 /** 걷는 빠르기(m/s). 게임 속도라 실제의 약 5배다 */
 const WALK_SPEED = 6
 /** 뛰는 빠르기(m/s) */
@@ -852,7 +854,7 @@ function WorldScene({ terrain, trail }: Props) {
   return (
     <>
       <Daylight />
-      <fog attach="fog" args={['#c9d6e3', 800, 6000]} />
+      <fog attach="fog" args={['#c9d6e3', 800, terrain.ridge ? RIDGE_FOG_END : 6000]} />
       <Terrain terrain={terrain} trail={trail} />
       <Forest terrain={terrain} trail={trail} />
       <Rocks terrain={terrain} trail={trail} />

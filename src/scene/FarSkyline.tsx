@@ -10,6 +10,10 @@ import { SEOUL_TOWER } from './seoul-tower'
 
 /** public/data/seoul-far.bin 의 범위와 칸 수. 값은 해발 0.1m 단위다 (scripts/far-terrain.mjs 의 FAR 와 같아야 한다) */
 const FAR = { south: 37.36, north: 37.76, west: 126.76, east: 127.24, width: 267, height: 278 }
+/** public/data/bukhansan-far.bin 의 범위와 칸 수. 단위는 FAR 와 같다 (scripts/far-terrain.mjs 의 RIDGE 와 같아야 한다) */
+const RIDGE = { south: 37.634, north: 37.678, west: 126.943, east: 127.006, width: 186, height: 165 }
+/** 북한산 능선 밑에 깔리는 성긴 땅은 능선 위로 비어져 나오지 않게 이만큼(m) 내린다 */
+const RIDGE_SINK = 200
 /** 가까운 지형과 겹치는 곳은 이만큼(m) 안쪽까지만 그리고 아래로 내린다 */
 const OVERLAP = 200
 const SINK = 60
@@ -43,6 +47,10 @@ function buildFar(terrain: Terrain, data: Uint16Array) {
     }
     return best
   }
+  // 북한산을 따로 그리면 그 자리의 성긴 땅을 내린다. 가장자리는 틈이 없게 겹쳐 둔다
+  const [ra, rb] = [toScene(terrain, RIDGE.north, RIDGE.west), toScene(terrain, RIDGE.south, RIDGE.east)]
+  const underRidge = (x: number, z: number) =>
+    !!terrain.ridge && x > ra.x + OVERLAP && x < rb.x - OVERLAP && z > ra.z + OVERLAP && z < rb.z - OVERLAP
   const inside = (x: number, z: number, m: number) => x > terrain.minX + m && x < terrain.maxX - m && z > terrain.minZ + m && z < terrain.maxZ - m
   const at = (i: number, j: number) => data[THREE.MathUtils.clamp(j, 0, H - 1) * W + THREE.MathUtils.clamp(i, 0, W - 1)] / 10
 
@@ -55,7 +63,7 @@ function buildFar(terrain: Terrain, data: Uint16Array) {
     const h = at(i, j)
     const slope = Math.max(Math.abs(at(i + 1, j) - at(i - 1, j)), Math.abs(at(i, j + 1) - at(i, j - 1)))
     const wet = riverDistance(x, z) < RIVER_HALF
-    positions.set([x, wet ? 4 : h - (inside(x, z, 0) ? SINK : 0), z], k)
+    positions.set([x, wet ? 4 : h - (inside(x, z, 0) ? SINK : underRidge(x, z) ? RIDGE_SINK : 0), z], k)
     c.copy(city).lerp(wood, THREE.MathUtils.smoothstep(h + slope * 1.5, 70, 130))
     if (wet) c.copy(water)
     colors.set([c.r, c.g, c.b], k)
@@ -114,6 +122,35 @@ function buildFar(terrain: Terrain, data: Uint16Array) {
   return { land, glow, boxes }
 }
 
+/** 북한산 능선. 높고 가파른 곳은 화강암 색으로 칠한다. 산 지형과 겹치는 칸은 그리지 않는다 */
+function buildRidge(terrain: Terrain, data: Uint16Array) {
+  const { width: W, height: H } = RIDGE
+  const a = toScene(terrain, RIDGE.north, RIDGE.west)
+  const b = toScene(terrain, RIDGE.south, RIDGE.east)
+  const [dx, dz] = [(b.x - a.x) / (W - 1), (b.z - a.z) / (H - 1)]
+  const at = (i: number, j: number) => data[THREE.MathUtils.clamp(j, 0, H - 1) * W + THREE.MathUtils.clamp(i, 0, W - 1)] / 10
+  const inside = (x: number, z: number) => x > terrain.minX && x < terrain.maxX && z > terrain.minZ && z < terrain.maxZ
+  const positions = new Float32Array(W * H * 3)
+  const colors = new Float32Array(W * H * 3)
+  const index: number[] = []
+  const [wood, rock, c] = [new THREE.Color('#3c5733'), new THREE.Color('#b5aea2'), new THREE.Color()]
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const [x, z, v] = [a.x + i * dx, a.z + j * dz, j * W + i]
+    const h = at(i, j)
+    const slope = Math.hypot((at(i + 1, j) - at(i - 1, j)) / (2 * dx), (at(i, j + 1) - at(i, j - 1)) / (2 * dz))
+    positions.set([x, h, z], v * 3)
+    c.copy(wood).lerp(rock, THREE.MathUtils.smoothstep(slope, 0.75, 1.3) * THREE.MathUtils.smoothstep(h, 350, 550))
+    colors.set([c.r, c.g, c.b], v * 3)
+    if (i < W - 1 && j < H - 1 && !inside(x, z) && !inside(x + dx, z + dz)) index.push(v, v + W, v + 1, v + 1, v + W, v + W + 1)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
 /** 랜드마크 자리와 바닥 해발(m). 자리와 건물 높이(555m, 252m)는 OpenStreetMap 에서 읽었다 */
 const LOTTE_TOWER = { lat: 37.512549, lon: 127.102653, base: 20 }
 const BUILDING_63 = { lat: 37.519824, lon: 126.940219, base: 12, size: [62, 252, 34] as const }
@@ -125,10 +162,11 @@ const LOTTE_PROFILE = [[37, -30], [36, 60], [33, 200], [27, 350], [19, 470], [11
 
 /**
  * 산 지형 범위 밖으로 보이는 서울: 실제 고도로 만든 땅과 한강, 어림한 시가지, 롯데월드타워와 63빌딩과 남산서울타워.
- * terrain.json 에 far 가 있는 산만 세운다. 멀리서 보는 풍경이라 그림자도 충돌도 없다
+ * terrain.json 에 far 가 있는 산만 세우고, ridge 도 있으면 북한산 능선을 정밀하게 얹는다. 멀리서 보는 풍경이라 그림자도 충돌도 없다
  */
 export function FarSkyline({ terrain }: { terrain: Terrain }) {
   const far = useMemo(() => terrain.far && buildFar(terrain, terrain.far), [terrain])
+  const ridge = useMemo(() => terrain.far && terrain.ridge && buildRidge(terrain, terrain.ridge), [terrain])
   const lotteShape = useMemo(() => new THREE.LatheGeometry(LOTTE_PROFILE.map(([r, y]) => new THREE.Vector2(r, y)), 24), [])
   useEffect(
     () => () => {
@@ -142,6 +180,7 @@ export function FarSkyline({ terrain }: { terrain: Terrain }) {
     [far],
   )
   useEffect(() => () => lotteShape.dispose(), [lotteShape])
+  useEffect(() => () => ridge?.dispose(), [ridge])
   const glow = useRef<THREE.PointsMaterial>(null)
   const lotte = useRef<THREE.MeshStandardMaterial>(null)
   const gold = useRef<THREE.MeshStandardMaterial>(null)
@@ -162,6 +201,11 @@ export function FarSkyline({ terrain }: { terrain: Terrain }) {
       <mesh geometry={far.land}>
         <meshStandardMaterial {...LAND_FOG} vertexColors roughness={1} />
       </mesh>
+      {ridge && (
+        <mesh geometry={ridge}>
+          <meshStandardMaterial {...LAND_FOG} vertexColors roughness={1} />
+        </mesh>
+      )}
       <primitive object={far.boxes} />
       <points geometry={far.glow}>
         <pointsMaterial ref={glow} vertexColors size={1.6} sizeAttenuation={false} transparent opacity={0} depthWrite={false} fog={false} />

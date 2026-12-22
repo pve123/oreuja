@@ -12,5 +12,7 @@
     "lon": 127.0875
   },
   "encoding": "uint16",
-  "buildings": true
+  "buildings": true,
+  "far": true,
+  "ridge": true
 }

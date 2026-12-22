@@ -25,6 +25,7 @@ const WORLD_PX = 2 ** ZOOM * 256 // 이 확대 단계에서 세계 전체의 가
 //  - park: 산이 속한 국립공원. 출발점 입구 현판에 산 이름과 같이 쓴다
 //  - elevation: 산의 가장 높은 봉우리 해발(m). 베이스캠프 산 탭에 적는다
 //  - buildings: true 면 둘레 시가지의 건물도 만든다 (scripts/buildings.mjs). sheets 의 DXF 가 있어야 한다
+//  - far: true 면 지형 범위 밖으로 먼 서울을 그린다. ridge: true 를 더하면 북한산 능선을 정밀하게 얹는다 (scripts/far-terrain.mjs)
 //  - sheets: 정밀 지형에 쓸 1:5,000 수치지형도 도엽 번호. 파일 이름에 이 번호가 든 DXF 를 scripts/raw/ngii/ 에서 찾는다
 // 코스 좌표는 OpenStreetMap 의 같은 이름 지점에서 가져왔다
 // summit 은 봉우리 노드(osmId)나 좌표(lat, lon) 중 하나로 준다. elevation 이 없으면 지형 높이를 쓴다
@@ -409,6 +410,8 @@ const MOUNTAINS = [
     elevation: 740,
     bbox: { south: 37.668, west: 126.995, north: 37.716, east: 127.045 },
     sheets: ['37705011', '37705012', '37705021', '37705022', '37705031', '37705032', '37608020', '37608030', '37608040'],
+    far: true,
+    ridge: true,
     courses: DOBONGSAN_COURSES,
   },
   {
@@ -427,6 +430,8 @@ const MOUNTAINS = [
     elevation: 638,
     bbox: { south: 37.675, west: 127.05, north: 37.715, east: 127.1 },
     sheets: ['37705013', '37705014', '37705023', '37705024'],
+    far: true,
+    ridge: true,
     courses: SURAKSAN_COURSES,
   },
   {
@@ -445,6 +450,8 @@ const MOUNTAINS = [
     bbox: { south: 37.622, west: 127.06, north: 37.678, east: 127.115 },
     sheets: ['37705033', '37705034', '37705035', '37705044'],
     buildings: true,
+    far: true,
+    ridge: true,
     courses: BURAMSAN_COURSES,
   },
   {
@@ -492,7 +499,7 @@ const lat2px = (lat) => {
 }
 
 // ── 1. 지형 ────────────────────────────────────────
-async function buildTerrain(sheetIds, withBuildings = false, palace, far = false) {
+async function buildTerrain(sheetIds, withBuildings = false, palace, far = false, ridge = false) {
   const px0 = Math.floor(lon2px(BBOX.west)), px1 = Math.ceil(lon2px(BBOX.east))
   const py0 = Math.floor(lat2px(BBOX.north)), py1 = Math.ceil(lat2px(BBOX.south))
   const tx0 = Math.floor(px0 / 256), tx1 = Math.floor(px1 / 256)
@@ -595,6 +602,7 @@ async function buildTerrain(sheetIds, withBuildings = false, palace, far = false
   const quantized = Uint16Array.from(grid.heights, (h) => Math.round(((h - min) / (max - min)) * 65535))
   await fs.writeFile(path.join(OUT, 'terrain.bin'), Buffer.from(quantized.buffer))
   if (far) meta.far = true
+  if (ridge) meta.ridge = true
   await fs.writeFile(path.join(OUT, 'terrain.json'), JSON.stringify(meta, null, 2))
   console.log(`지형 ${grid.width}x${grid.height}, 높이 ${min.toFixed(0)}~${max.toFixed(0)}m, 크기 ${(se.x - nw.x).toFixed(0)}x${(se.z - nw.z).toFixed(0)}m`)
 
@@ -940,7 +948,7 @@ for (const m of MOUNTAINS) {
   console.log(`\n=== ${m.name} (${m.id}) ===`)
   selectMountain(m)
   await fs.mkdir(OUT, { recursive: true })
-  const sampleHeight = await buildTerrain(m.sheets, m.buildings, m.palace, m.far)
+  const sampleHeight = await buildTerrain(m.sheets, m.buildings, m.palace, m.far, m.ridge)
   const osm = await loadOsm()
   const graph = buildGraph(osm)
   // 암벽 구간을 허용한 코스가 있을 때만 그 그래프를 따로 만든다
