@@ -6,6 +6,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { AVATAR_MODELS, type AvatarKind, type AvatarModel } from '../lib/avatars'
 import { Hiker, STRIDE_RAD_PER_M, SWING_DECAY, SWING_GAIN, type HikerHandle } from './Hiker'
 import { createPoleRig } from './TrekkingPole'
+import { easing } from '../lib/motion'
 
 /** GLB 캐릭터 키를 이 높이(m)로 맞춘다. 도형 아바타(기본 등산객 약 2m)와 비슷하게 */
 const TARGET_HEIGHT = 1.9
@@ -154,7 +155,7 @@ function createAnimator(root: THREE.Object3D, clips: THREE.AnimationClip[], mode
         : m.cheering
           ? { idle: 0, walk: 0, air: 0, cheer: 1 }
           : { idle: 1 - m.swing, walk: m.swing, air: 0, cheer: 0 }
-      const k = 1 - Math.exp(-BLEND * dt)
+      const k = easing(BLEND, dt)
       for (const slot of SLOTS) {
         weights[slot] += (target[slot] - weights[slot]) * k
         actions[slot]?.setEffectiveWeight(weights[slot])

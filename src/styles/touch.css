@@ -1,0 +1,375 @@
+/* 터치 화면 조작: 왼쪽 아래 조이스틱(걷기)과 오른쪽 아래 점프 버튼. 마우스 기기에서는 숨긴다 */
+.hold-button {
+  position: fixed;
+  z-index: 20;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  font-weight: 800;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.hold-button.jump {
+  right: calc(20px + var(--sar));
+  bottom: calc(204px + var(--sab));
+  width: 76px;
+  height: 76px;
+  font-size: 16px;
+  background: var(--accent);
+  box-shadow:
+    0 8px 24px rgba(255, 138, 91, 0.4),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.25);
+}
+.hold-button:active {
+  transform: scale(0.92);
+}
+/* 조이스틱: 왼쪽 아래 넓은 영역이 조작 자리. 손을 대면 그 자리에 생기고, 떼면 제자리에 흐리게 돌아간다 */
+.stick-zone {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 50vw;
+  height: 56vh;
+  z-index: 18;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stick {
+  position: fixed;
+  left: calc(100px + var(--sal));
+  bottom: calc(136px + var(--sab));
+  width: 144px;
+  height: 144px;
+  margin: -72px 0 0 -72px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(22, 30, 52, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+.stick.on {
+  opacity: 1;
+}
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(253, 246, 236, 0.92);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hold-button,
+  .stick-zone {
+    display: none;
+  }
+}
+
+/* 터치 화면 감정 표현: 점프 버튼 위 💬 버튼과 한 줄로 펼쳐지는 일곱 가지 (src/ui/EmoteDial.tsx) */
+.emote-dial {
+  position: fixed;
+  right: calc(32px + var(--sar));
+  bottom: calc(204px + 76px + 14px + var(--sab));
+  z-index: 20;
+}
+.emote-dial-toggle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(22, 30, 52, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.emote-dial-toggle:active {
+  transform: scale(0.92);
+}
+.emote-dial-toggle.on {
+  background: var(--accent);
+  border-color: transparent;
+}
+/* 💬 위에 한 줄로 펼치는 빠른 막대. 엄지가 닿는 아래쪽에 그림만 크게 두고, 말은 보내면 말풍선에 뜬다.
+   폰 세로는 위쪽에 오른쪽 맞춤으로 펼친다. 왼쪽으로 펼치면 쉬운 조작의 「걷기」 버튼을 덮는다 */
+.emote-dial-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  grid-auto-flow: column;
+  /* 좁은 폰(아이폰 SE)에서는 화면 왼쪽 16px 안쪽까지만 펼치고 칸을 조금 줄인다 */
+  grid-auto-columns: minmax(36px, 44px);
+  gap: 4px;
+  max-width: calc(100vw - 32px - 16px - var(--sal) - var(--sar));
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(22, 30, 52, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  animation: emote-dial-in 0.16s ease-out;
+  transform-origin: right bottom;
+}
+.emote-dial-item {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  /* 오른쪽(💬 쪽)부터 하나씩 튀어나온다 (src/ui/EmoteDial.tsx 가 --i 에 순서를 넣는다) */
+  animation: emote-item-in 0.22s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 18ms);
+  transition: transform 0.1s ease;
+}
+.emote-dial-item:active {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.18);
+}
+/* 「⛰️🚩」처럼 그림 두 개짜리도 한 칸에 겹쳐 들어가게 줄바꿈 없이 붙인다 */
+.emote-dial-icon {
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -6px;
+  white-space: nowrap;
+}
+@keyframes emote-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+}
+@keyframes emote-dial-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .emote-dial {
+    bottom: calc(34px + 76px + 14px + var(--sab));
+  }
+}
+/* 가로로 눕힌 폰은 위쪽 공간이 모자라 💬 왼쪽으로 한 줄을 펼친다 (걷기 버튼과는 화면 반대편이라 겹치지 않는다) */
+@media (max-height: 500px) {
+  .emote-dial-menu {
+    right: calc(100% + 10px);
+    bottom: 4px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .emote-dial {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-dial-menu,
+  .emote-dial-item {
+    animation: none;
+  }
+}
+
+/* 쉬운 조작의 「걷기」 버튼. 폰은 조이스틱 자리(왼쪽 아래)에, 컴퓨터는 미니맵 위에 크게 둔다 */
+.walk-button {
+  position: fixed;
+  left: calc(100px - 48px + var(--sal));
+  bottom: calc(136px - 48px + var(--sab));
+  z-index: 20;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: #2fa84f;
+  color: #fff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow:
+    0 10px 26px rgba(47, 168, 79, 0.45),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    background 0.15s ease;
+}
+.walk-button:active {
+  transform: scale(0.93);
+}
+/* 걷는 중에는 멈추기 버튼: 밝은 크림색으로 바꿔 지금 걷고 있다는 걸 알린다. 주황 점프 버튼과 헷갈리지 않게 색을 나눈다 */
+.walk-button.on {
+  background: #fdf6ec;
+  color: #1c2c47;
+  border-color: rgba(28, 44, 71, 0.15);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+.walk-icon {
+  width: 30px;
+  height: 30px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .walk-button {
+    left: auto;
+    right: calc(16px + (168px - 96px) / 2 + var(--sar));
+    bottom: calc(24px + 168px + 16px + var(--sab));
+  }
+}
+.guide-finger-tap {
+  animation: guide-tap 1.2s ease-in-out infinite;
+}
+@keyframes guide-tap {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.82);
+  }
+}
+
+/* 처음 걸을 때 한 번 보여 주는 조작 안내. 터치를 막지 않는다 */
+.touch-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 70%, rgba(12, 18, 34, 0.15), rgba(12, 18, 34, 0.5));
+  animation: guide-in 0.4s ease both;
+}
+.guide-item {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.guide-item p,
+.guide-dismiss {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(22, 30, 52, 0.78);
+  color: #fdf6ec;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+/* 손가락은 조이스틱(.stick) 가운데에, 글은 조이스틱 테두리 위에 */
+.guide-stick {
+  left: calc(100px + var(--sal));
+  bottom: calc(136px + var(--sab) - 22px);
+  transform: translateX(-50%);
+  gap: 60px;
+}
+.guide-look {
+  right: calc(24px + var(--sar));
+  bottom: 46vh;
+}
+/* 점프 버튼 바로 왼쪽에 (위쪽은 감정 표현 버튼 자리) */
+.guide-jump {
+  right: calc(20px + 76px + 12px + var(--sar));
+  bottom: calc(204px + 20px + var(--sab));
+}
+.guide-dismiss {
+  position: fixed;
+  left: 50%;
+  top: 64%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+/* 손가락 끝: 반투명 동그라미가 움직이며 할 동작을 보여 준다 */
+.guide-finger {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(253, 246, 236, 0.85);
+  box-shadow:
+    0 0 0 8px rgba(253, 246, 236, 0.22),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.guide-finger-stick {
+  animation: guide-push 1.6s ease-in-out infinite;
+}
+.guide-finger-look {
+  animation: guide-swipe 1.8s ease-in-out infinite;
+}
+@keyframes guide-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes guide-push {
+  0%,
+  15% {
+    transform: translateY(0);
+  }
+  55%,
+  75% {
+    transform: translateY(-34px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes guide-swipe {
+  0%,
+  10% {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(-40px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .guide-jump {
+    bottom: calc(34px + 20px + var(--sab));
+  }
+}
+/* 가로로 눕힌 폰은 아래쪽에 진행 패널이 있어 안내 문구를 가운데로 올린다 */
+@media (max-height: 500px) {
+  .guide-dismiss {
+    top: 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-finger {
+    animation: none;
+  }
+}

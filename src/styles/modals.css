@@ -1,0 +1,143 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 18, 34, 0.45);
+  padding: 16px;
+}
+.modal {
+  position: static;
+  width: min(380px, 100%);
+  text-align: center;
+  padding: 24px 20px 20px;
+}
+.modal h2 {
+  margin: 8px 0 4px;
+  font-size: 26px;
+  font-weight: 800;
+}
+.modal-brand {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent-2);
+}
+/* 정상 도착: 배지 뒤로 해 뜨는 빛이 번진다 */
+.summit-modal {
+  width: min(400px, 100%);
+  padding-top: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 179, 107, 0.35), transparent 55%),
+    var(--panel-bg);
+}
+.badge-wrap {
+  display: grid;
+  place-items: center;
+  margin: 6px auto 0;
+  width: 160px;
+  height: 140px;
+}
+/* 정상 기록 네 칸은 두 줄로 */
+.summit-stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+.summit-stats dd {
+  font-size: 15px;
+}
+.summit-best {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 213, 138, 0.16);
+  color: var(--accent-2);
+  font-size: 15px;
+  font-weight: 800;
+}
+.modal-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+/* 다른 창이 같이하기를 넘겨받았다는 창: 제목이 길어 조금 작게 */
+.replaced-modal h2 {
+  font-size: 20px;
+  word-break: keep-all;
+}
+.replaced-modal .modal-sub {
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.badge {
+  width: 128px;
+  height: 128px;
+  filter: drop-shadow(0 8px 20px rgba(255, 170, 110, 0.45));
+  animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.3) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+/* 아이폰 기념사진 저장 안내 */
+.photo-hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+.btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.btn.primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ffb36b, var(--accent));
+  color: #2a1608;
+}
+
+.photo-modal {
+  width: min(720px, 100%);
+}
+.photo-modal img {
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 12px;
+  display: block;
+}
+
+/* 기념사진을 찍는 순간 화면이 하얗게 번쩍인다 */
+.flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: flash 0.5s ease-out forwards;
+}
+@keyframes flash {
+  to {
+    opacity: 0;
+  }
+}

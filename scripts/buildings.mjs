@@ -11,7 +11,7 @@ const MIN_AREA = 30
 const FLOOR = 3.2
 /** 윤곽을 줄일 때 이만큼(m)까지 벗어나도 된다. 멀리서 보는 풍경이라 작은 굴곡은 필요 없다 */
 const SIMPLIFY = 1.2
-/** 좌표와 높이를 정수로 담을 때 곱하는 값. 1 이 0.25m 다 (src/lib/buildings.ts 의 UNIT 과 같아야 한다) */
+/** 좌표와 높이를 정수로 담을 때 곱하는 값. 1 이 0.25m 다 (src/lib/data.ts 의 BUILDING_UNIT 과 같아야 한다) */
 const UNIT = 4
 
 /** 건물 종류. 번호가 그대로 파일에 들어가고 화면에서 색을 고르는 데 쓴다 (src/scene/Buildings.tsx 의 PALETTE 순서).

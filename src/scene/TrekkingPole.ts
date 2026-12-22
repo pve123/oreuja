@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { easing } from '../lib/motion'
 
 /**
  * 등산 스틱. 원점이 손잡이 윗끝이고 -y 로 length(m)만큼 뻗어 끝이 땅에 닿는다.
@@ -133,7 +134,7 @@ export function createPoleRig(
      * 점프·만세 중에는 walking 을 0 으로 넘긴다.
      */
     update(dt: number, phase: number, walking: number) {
-      weight += (walking - weight) * (1 - Math.exp(-WALK_BLEND * dt))
+      weight += (walking - weight) * easing(WALK_BLEND, dt)
       const forward = phase >= lastPhase ? 1 : -1
       const moved = phase !== lastPhase
       lastPhase = phase

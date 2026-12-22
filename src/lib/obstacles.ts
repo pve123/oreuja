@@ -7,6 +7,9 @@
 /** 바닥 원 하나. height 는 땅에서 꼭대기까지 높이(m) */
 export type Obstacle = { x: number; z: number; r: number; height: number }
 
+/** 캐릭터 몸 반지름(m). 이정표 모형이 등산로를 막는지 볼 때도 쓴다 */
+export const BODY_RADIUS = 0.35
+
 const groups = new Map<string, Obstacle[]>()
 const listeners = new Set<() => void>()
 

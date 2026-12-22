@@ -18,7 +18,7 @@ export type HikerHandle = {
   ready: () => boolean
 }
 
-/** 1m 걸을 때 걸음 주기가 도는 양(rad). 2π 가 두 걸음이다 (Avatar 도 같이 쓰고, World 의 발소리 주기도 같은 값이다) */
+/** 1m 걸을 때 걸음 주기가 도는 양(rad). 2π 가 두 걸음이다 (Avatar 와 발소리(player/footsteps.ts)도 같이 쓴다) */
 export const STRIDE_RAD_PER_M = 2.2
 /** 멈춘 뒤 걷기 동작이 1초에 줄어드는 양. 약 0.3초 만에 차렷 자세가 된다 */
 export const SWING_DECAY = 3

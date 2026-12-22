@@ -6,9 +6,14 @@ import { verticalTextTexture } from '../lib/canvas-texture'
 import { seededRandom } from '../lib/random'
 import { summitVista } from '../lib/summit'
 import { FORTRESS_COLLIDERS, placeColliders } from '../lib/landmarks'
-import { DRAW_RANGE, FortressGate } from './Landmarks'
+import { DRAW_RANGE } from './landmarks/Landmarks'
+import { FortressGate } from './landmarks/FortressGate'
 import { useGame } from '../lib/store'
-import { Blobs, Flagpole, Rope, type Blob } from './NamedRocks'
+import type { Blob } from './landmarks/blob-shape'
+import { Blobs } from './landmarks/Blobs'
+import { Flagpole } from './landmarks/Flagpole'
+import { Rope } from './landmarks/Rope'
+import { shortestTurn } from '../lib/motion'
 
 /**
  * 정상마다 실제 사진을 보고 고른 꾸밈.
@@ -293,7 +298,7 @@ function buildRockSlab(terrain: Terrain, trail: Trail) {
   const boulders: { pos: [number, number, number]; scale: [number, number, number]; rot: number }[] = []
   for (let s = 0; s < SEGMENTS; s += 10) {
     const a = (s / SEGMENTS) * Math.PI * 2 + rand() * 0.3
-    if (Math.abs(Math.atan2(Math.sin(a - cameraAngle), Math.cos(a - cameraAngle))) < CAMERA_CLEAR) continue
+    if (Math.abs(shortestTurn(cameraAngle, a)) < CAMERA_CLEAR) continue
     const r = RADIUS * edge[s] * 0.9
     const x = top.x + Math.cos(a) * r
     const z = top.z + Math.sin(a) * r

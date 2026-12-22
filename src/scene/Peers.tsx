@@ -8,6 +8,7 @@ import { climbersOn, emoteBubble, EMOTE_MS, useNet, type Peer } from '../lib/net
 import { occlusionUniforms } from '../lib/occlusion'
 import { Avatar } from './Avatar'
 import type { HikerHandle } from './Hiker'
+import { easing, shortestTurn } from '../lib/motion'
 
 /** 채운 위치로 따라가는 빠르기 (클수록 바로 붙는다) */
 const FOLLOW = 15
@@ -77,7 +78,7 @@ function PeerHiker({ id, terrain, trail }: { id: string; terrain: Terrain; trail
       Object.assign(seg, { fromD: targetD, fromO: targetO, toD: p.distance, toO: p.offset, at: now })
     }
     const pose = (shown.current ??= { distance: p.distance, offset: p.offset, facing: p.facing })
-    const follow = 1 - Math.exp(-FOLLOW * dt)
+    const follow = easing(FOLLOW, dt)
     if (Math.abs(p.distance - pose.distance) > SNAP) {
       Object.assign(seg, { fromD: p.distance, fromO: p.offset, toD: p.distance, toO: p.offset })
       pose.distance = p.distance
@@ -87,7 +88,7 @@ function PeerHiker({ id, terrain, trail }: { id: string; terrain: Terrain; trail
     pose.distance += (targetD - pose.distance) * follow
     pose.offset += (targetO - pose.offset) * follow
     // 방향도 짧은 쪽으로 돌며 따라간다
-    pose.facing += Math.atan2(Math.sin(p.facing - pose.facing), Math.cos(p.facing - pose.facing)) * follow
+    pose.facing += shortestTurn(pose.facing, p.facing) * follow
     const heading = trail.headingAt(pose.distance)
     const pos = trail.positionAt(pose.distance)
     pos.x += -Math.cos(heading) * pose.offset

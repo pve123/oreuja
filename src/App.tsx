@@ -12,7 +12,8 @@ import { failSplash, hideSplash, setSplash } from './lib/splash'
 import { saveCourse, useGame } from './lib/store'
 import { World } from './scene/World'
 import { AvatarThumbnails } from './ui/AvatarThumbnails'
-import { Hud, SummitModal } from './ui/Hud'
+import { Hud } from './ui/Hud'
+import { SummitModal } from './ui/SummitModal'
 import { Lobby } from './ui/Lobby'
 import { SoundControls } from './ui/SoundControls'
 
@@ -122,7 +123,7 @@ export default function App() {
       <Canvas
         shadows
         camera={{ fov: 55, near: 0.5, far: 36000 }}
-        // 기념사진 캡처를 위해 그린 화면을 유지. 톤 매핑은 후처리 맨 끝에서 한다 (scene/World 의 PostEffects)
+        // 기념사진 캡처를 위해 그린 화면을 유지. 톤 매핑은 후처리 맨 끝에서 한다 (src/scene/PostEffects.tsx)
         gl={{ preserveDrawingBuffer: true, toneMapping: THREE.NoToneMapping, powerPreference: 'high-performance' }}
         dpr={dpr}
       >

@@ -4,7 +4,7 @@ import { IS_TOUCH } from './device'
 import { haptic } from './haptics'
 import { readStored, removeStored, writeStored } from './storage'
 
-/** lobby 는 출발 전 베이스캠프(산·코스·혼자/같이·캐릭터를 고르는 화면). 걷는 중에도 Esc 로 다시 연다 */
+/** lobby 는 출발 전 베이스캠프(산·코스·캐릭터·조작·하늘을 고르는 화면). 걷는 중에도 Esc 로 다시 연다 */
 export type Mode = 'lobby' | 'hiking' | 'summit' | 'photo' | 'photoResult'
 
 /**

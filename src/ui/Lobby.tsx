@@ -212,7 +212,7 @@ function MountainTab({ mountain, selected, onPick }: { mountain: Mountain; selec
 
 /**
  * 코스 카드: 이름·난이도, 출발→도착, 거리·오르막·실제 예상 시간, 고도 그래프, 완등 횟수와 지금 오르는 사람 수.
- * 고른 카드만 다 보여 주고, 나머지는 이름·난이도·거리·시간 한 줄로 줄인다 (index.css 의 .course-card:not(.selected))
+ * 고른 카드만 다 보여 주고, 나머지는 이름·난이도·거리·시간 한 줄로 줄인다 (src/styles/lobby.css 의 .course-card:not(.selected))
  */
 function CourseCard({
   course,
@@ -340,7 +340,7 @@ function LobbyOptions() {
   )
 }
 
-/** 「지금」 타일에 보여 줄 미니 하늘. 실제 시간대마다 다른 그라데이션(index.css 의 .sky-swatch) */
+/** 「지금」 타일에 보여 줄 미니 하늘. 실제 시간대마다 다른 그라데이션(src/styles/lobby.css 의 .sky-swatch) */
 const PHASE_SWATCH: Record<Phase, string> = { 새벽: 'dawn', 아침: 'morning', 낮: 'day', 저녁: 'sunset', 밤: 'night' }
 
 /** 하늘 고르기. 「지금」은 실제 한국 시각을 따라가고 나머지는 그 시간대로 고정한다. 타일마다 미니 하늘을 보여 주고, 고르면 뒤의 장면이 1초쯤에 걸쳐 바뀐다 */
