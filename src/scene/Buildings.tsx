@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { BUILDING_UNIT, type Terrain, type Trail } from '../lib/data'
+import { addHanok } from './hanok'
 import { daylight } from '../lib/daylight'
 import { samplePhoto, usePhotos } from '../lib/photo-map'
 
@@ -68,7 +69,9 @@ if (vWindow.z > 0.0 && uCityLights > 0.001) {
   // 대부분 은은하고 몇몇만 밝아야 야경이 고르게 하얘지지 않고 반짝인다
   float strength = 0.5 + 3.0 * pow(windowHash(cell + 137.0), 4.0);
   totalEmissiveRadiance += lamp * pane * lit * strength;
-}`,
+}
+// 비율이 음수면 창이 아니라 아래에서 비추는 조명을 받는 벽과 지붕이다 (궁궐 전각)
+if (vWindow.z < 0.0) totalEmissiveRadiance += mix(diffuseColor.rgb, vec3(0.45), 0.55) * vec3(1.0, 0.62, 0.26) * uCityLights * -vWindow.z;`,
       )
   }
   return material
@@ -80,7 +83,11 @@ const hash01 = (x: number, z: number) => {
   return s - Math.floor(s)
 }
 
-type Building = { kind: number; base: number; top: number; outline: THREE.Vector2[] }
+/** 궁궐 전각과 겹지붕 전각의 종류 번호 (scripts/buildings.mjs 의 KIND) */
+const HANOK = 6
+const HANOK_DOUBLE = 7
+
+export type Building = { kind: number; base: number; top: number; outline: THREE.Vector2[] }
 
 /** buildings.bin 을 건물 목록으로 푼다. 한 채는 [꼭짓점 수, 종류, 바닥 높이, 건물 높이, x0, z0, …] 이다 */
 function decode(data: Int16Array) {
@@ -112,6 +119,14 @@ function mergeBuildings(buildings: Building[], roofColor: (b: Building) => THREE
     windows.push(column, floor, lit)
   }
   for (const b of buildings) {
+    if (b.kind >= HANOK) {
+      addHanok(b, b.kind === HANOK_DOUBLE, (corners, normal, color, glow) => {
+        const at = positions.length / 3
+        for (const p of corners) push(p.x, p.y, p.z, normal.x, normal.y, normal.z, color, 1, 0, 0, -glow)
+        for (let k = 2; k < corners.length; k++) indices.push(at, at + k - 1, at + k)
+      })
+      continue
+    }
     const [first] = b.outline
     // 같은 종류라도 조금씩 밝기를 달리해 동네가 한 덩어리로 보이지 않게 한다
     wall.copy(PALETTE[b.kind] ?? PALETTE[3]).multiplyScalar(0.88 + hash01(first.x, first.y) * 0.2)

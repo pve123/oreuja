@@ -324,6 +324,33 @@ const BURAMSAN_COURSES = [
   },
 ]
 
+/**
+ * 경복궁. 담장 안의 건물은 사무실 상자가 아니라 기와지붕 전각으로 세운다 (scripts/buildings.mjs).
+ * 자리는 OpenStreetMap 의 담장과 건물에서 읽었고, halls 는 특히 큰 전각의 용마루까지 높이(m)와 겹지붕인지다
+ */
+const GYEONGBOKGUNG = {
+  boundary: [
+    [37.575903, 126.974232],
+    [37.575948, 126.978880],
+    [37.576460, 126.979345],
+    [37.578068, 126.979413],
+    [37.579991, 126.979469],
+    [37.581033, 126.980014],
+    [37.582174, 126.980048],
+    [37.582425, 126.978359],
+    [37.583359, 126.978143],
+    [37.583629, 126.973949],
+    [37.578778, 126.973949],
+  ],
+  halls: [
+    { name: '근정전', at: [37.578544, 126.976987], height: 22, double: true },
+    { name: '경회루', at: [37.579748, 126.975967], height: 20, double: false },
+    { name: '광화문', at: [37.575930, 126.976817], height: 19, double: true },
+    { name: '근정문', at: [37.577727, 126.976942], height: 14, double: true },
+    { name: '흥례문', at: [37.576954, 126.976908], height: 14, double: true },
+  ],
+}
+
 const INWANGSAN_SUMMIT = { name: '인왕산', osmId: 6505641385, elevation: 338 }
 const INWANGSAN_COURSES = [
   // 사직단에서 한양도성 성곽을 따라 범바위를 지나 정상에 오른다. 사람이 가장 많이 다니는 길이다
@@ -419,6 +446,7 @@ const MOUNTAINS = [
     bbox: { south: 37.566, west: 126.94, north: 37.6, east: 126.985 },
     sheets: ['37608068', '37608069', '37608070', '37608079', '37608080'],
     buildings: true,
+    palace: GYEONGBOKGUNG,
     courses: INWANGSAN_COURSES,
   },
 ]
@@ -455,7 +483,7 @@ const lat2px = (lat) => {
 }
 
 // ── 1. 지형 ────────────────────────────────────────
-async function buildTerrain(sheetIds, withBuildings = false) {
+async function buildTerrain(sheetIds, withBuildings = false, palace) {
   const px0 = Math.floor(lon2px(BBOX.west)), px1 = Math.ceil(lon2px(BBOX.east))
   const py0 = Math.floor(lat2px(BBOX.north)), py1 = Math.ceil(lat2px(BBOX.south))
   const tx0 = Math.floor(px0 / 256), tx1 = Math.floor(px1 / 256)
@@ -546,6 +574,7 @@ async function buildTerrain(sheetIds, withBuildings = false) {
       extent: ext,
       sampleHeight: makeSampler(grid.heights, grid.width, grid.height, ext),
       levels: await loadLevels(),
+      palace,
     })
     await fs.writeFile(path.join(OUT, 'buildings.bin'), Buffer.from(built.data.buffer))
     meta.buildings = true
@@ -901,7 +930,7 @@ for (const m of MOUNTAINS) {
   console.log(`\n=== ${m.name} (${m.id}) ===`)
   selectMountain(m)
   await fs.mkdir(OUT, { recursive: true })
-  const sampleHeight = await buildTerrain(m.sheets, m.buildings)
+  const sampleHeight = await buildTerrain(m.sheets, m.buildings, m.palace)
   const osm = await loadOsm()
   const graph = buildGraph(osm)
   // 암벽 구간을 허용한 코스가 있을 때만 그 그래프를 따로 만든다

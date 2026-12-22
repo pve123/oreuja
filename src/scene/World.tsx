@@ -17,6 +17,7 @@ import { Landmarks } from './Landmarks'
 import { TrailDetails } from './TrailDetails'
 import { Rocks } from './Rocks'
 import { Buildings } from './Buildings'
+import { NamsanTower } from './NamsanTower'
 import { photoLight, preparePhotoLight } from './photo-light'
 import { Avatar } from './Avatar'
 import { Colliders } from './Colliders'
@@ -855,6 +856,7 @@ function WorldScene({ terrain, trail }: Props) {
       <Forest terrain={terrain} trail={trail} />
       <Rocks terrain={terrain} trail={trail} />
       <Buildings terrain={terrain} trail={trail} />
+      {trail.data.mountain === '인왕산' && <NamsanTower terrain={terrain} />}
       <TrailDetails terrain={terrain} trail={trail} />
       <SummitFlag terrain={terrain} trail={trail} />
       <SummitRock terrain={terrain} trail={trail} />
