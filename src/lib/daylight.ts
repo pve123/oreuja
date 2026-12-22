@@ -46,6 +46,8 @@ const lightState = () => ({
   photoEmissive: 0,
   /** 별이 보이는 정도 0~1 */
   stars: 0,
+  /** 시가지 건물 창에 불이 켜진 정도 0~1 */
+  cityLights: 0,
   rayleigh: 0,
   turbidity: 0,
   mie: 0,
@@ -60,7 +62,7 @@ const target = { ...lightState(), sun: new THREE.Vector3() }
 /** 하늘이 바뀔 때 자리 잡는 시간 상수(초). 1초쯤 지나면 거의 다 옮겨 간다 */
 const BLEND_TAU = 0.35
 /** settle 이 목표값 쪽으로 옮기는 값들 (숫자와 색) */
-const BLEND_NUMBERS = ['sunIntensity', 'moonIntensity', 'hemiIntensity', 'photoEmissive', 'stars', 'rayleigh', 'turbidity', 'mie'] as const
+const BLEND_NUMBERS = ['sunIntensity', 'moonIntensity', 'hemiIntensity', 'photoEmissive', 'stars', 'cityLights', 'rayleigh', 'turbidity', 'mie'] as const
 const BLEND_COLORS = ['sunColor', 'skyColor', 'groundColor', 'fogColor'] as const
 
 /** daylight 를 목표값 쪽으로 옮긴다. dt 는 지난 시간(초). Infinity 면 바로 맞춘다 (앱이 뜰 때) */
@@ -164,6 +166,8 @@ function applyDaylight(elevation: number, azimuth: number) {
   target.fogColor.copy(NIGHT_FOG).lerp(DAWN_FOG, dawn).lerp(DAY_FOG, day).lerp(GLOW_FOG, glow * 0.55)
   target.photoEmissive = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.22, 0.3, dawn), 0.45, day)
   target.stars = 1 - smooth(-9, -3, elevation)
+  // 해 질 무렵 하나둘 켜지기 시작해 해가 지면 다 켜진다
+  target.cityLights = 1 - smooth(-6, 4, elevation)
   target.rayleigh = THREE.MathUtils.lerp(2.6, 1.2, day)
   target.turbidity = THREE.MathUtils.lerp(9, 6, day)
   target.mie = THREE.MathUtils.lerp(0.004, 0.02, glow)
