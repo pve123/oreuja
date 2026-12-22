@@ -14,11 +14,12 @@ import type { Obstacle } from './obstacles'
  * - junction: 갈림길(소귀천계곡 갈림길). 화살표 판 세 장이 서로 다른 쪽을 가리키는 이정표 기둥
  * - spring: 샘터·약수터. 돌로 두른 물받이, 돌벽에서 나오는 물줄기, 기둥에 건 바가지
  * - sign: 그 밖의 이름. 나무 표지판
- * - boulder: 이름 붙은 바위(코끼리바위, 하마바위, 철모바위, 치마바위). 둥근 화강암 덩어리를 이름에 맞게 짜 맞춘다
+ * - lounge: 숲속쉼터. 나무 마루에 유리벽을 두른 책 쉼터
+ * - boulder: 이름 붙은 바위(코끼리바위, 하마바위, 철모바위, 치마바위, 범바위, 거북바위, 쥐바위, 매바위). 둥근 화강암 덩어리를 이름에 맞게 짜 맞춘다
  * - peak: 봉우리(도솔봉, 관음사 국기봉). 둥근 바위 무더기와 검은 정상석
  * - slab: 마당바위. 등산로를 따라 넓은 화강암 너럭바위를 지형 위에 깔고 표지판을 세운다
  * - ropes: 기차바위. 등산로를 따라 가파른 맨바위를 깔고, 바위 틈과 양쪽 밧줄을 놓는다
- * - rockgate: 바위 문(관악문). 바위 기둥 둘 위에 큰 바위가 얹히고 그 사이로 등산로가 지나간다
+ * - rockgate: 바위 문(관악문, 돌문바위). 바위 기둥 둘 위에 큰 바위가 얹히고 그 사이로 등산로가 지나간다
  * - ridge: 능선(포대능선). 등산로를 따라 좁은 바위 능선을 깔고 낮은 쪽에 쇠줄 난간을 놓는다
  * - pavilion: 정자(매월정). 육각 정자에 붉은 기둥, 초록 단청, 기와지붕
  * - trailhead: 출발점(탐방지원센터). 등산로를 가로지르는 나무 입구 문과 등산 안내도. 이정표가 아니라 코스마다 하나 세운다
@@ -36,6 +37,7 @@ type LandmarkKind =
   | 'slab'
   | 'ropes'
   | 'rockgate'
+  | 'lounge'
   | 'ridge'
   | 'pavilion'
   | 'junction'
@@ -68,6 +70,7 @@ export const LANDMARK_ICON: Record<LandmarkKind, string> = {
   slab: '🪨',
   ropes: '🧗',
   rockgate: '🪨',
+  lounge: '📚',
   ridge: '⛰️',
   pavilion: '⛩️',
   junction: '🧭',
@@ -82,7 +85,8 @@ export function landmarkKind(name: string): LandmarkKind {
   if (name.includes('산장') || name.includes('대피소')) return 'hut'
   if (name.includes('갈림길')) return 'junction'
   if (name.includes('샘터') || name.includes('약수')) return 'spring'
-  if (name.includes('관악문')) return 'rockgate'
+  if (name.includes('관악문') || name.includes('돌문')) return 'rockgate'
+  if (name.includes('숲속쉼터')) return 'lounge'
   if (name.includes('능선')) return 'ridge'
   if (name.includes('문터')) return 'ruins'
   // 성문은 암문·성문만. 우이암 코스의 하늘문처럼 「문」이 든 다른 지점은 표지판으로 둔다
@@ -181,6 +185,7 @@ const SPECS: Record<LandmarkKind, Spec> = {
       { x: 3.5, z: -1, r: 0.8, height: 0.6 },
     ],
   },
+  lounge: { side: 6.5, clear: 7, label: 4.6, footprint: [6, 4], colliders: circleGrid([-2.2, 0, 2.2], [-0.6, 0.8], 1.3, 3.2) },
   pavilion: { side: 7, clear: 6.5, label: 6.4, footprint: [4.6, 4.6], colliders: [{ x: 0, z: 0, r: 2.5, height: 4.5 }] },
   junction: { side: 2.2, clear: 1.6, label: 2.8, footprint: [0.3, 0.3], colliders: [{ x: 0, z: 0, r: 0.2, height: 2.3 }] },
   spring: { side: 3, clear: 2.6, label: 2.2, footprint: [2.2, 1.8], colliders: [{ x: 0, z: -0.3, r: 1, height: 1.1 }] },
