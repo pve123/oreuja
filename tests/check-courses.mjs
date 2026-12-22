@@ -37,7 +37,7 @@ const ids = new Set()
 /** README 표와 견줄 코스 목록 */
 const listed = []
 
-/** 출발에서의 거리(m). 이정표 거리와 단위를 맞추려고 prepare-data 처럼 높이까지 넣어 잰다 */
+/** 출발에서의 거리(m). 이정표 거리와 단위를 맞추려고 scripts/trails.mjs 처럼 높이까지 넣어 잰다 */
 function cumulative(pts) {
   const cum = [0]
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]))

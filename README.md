@@ -73,8 +73,12 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-조작 전체와 시험, 같이하기 서버, 배포, 지형 데이터 만드는 법은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)에 있다.
+더 자세한 내용은 문서 세 편에 나눠 적었다.
+
+- [개발 안내](docs/DEVELOPMENT.md)에는 조작 전체와 시험, 폴더 구성, 같이하기 서버를 띄우는 방법이 있다.
+- [배포 안내](docs/DEPLOY.md)는 Vercel 과 Railway 에 올릴 때 본다.
+- [데이터 안내](docs/DATA.md)는 산과 코스를 더하거나 지형을 다시 만들 때 본다.
 
 ## 데이터 출처
 
-등산로는 © OpenStreetMap contributors, 지형은 국토지리정보원 수치지형도와 AWS Terrain Tiles, 위성사진은 © 브이월드 영상지도를 쓴다. 캐릭터와 나무, 바위 모델은 Kenney와 KayKit, Quaternius의 CC0 자료다. 라이선스와 표시 의무는 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#데이터-출처)에 적었다.
+등산로는 © OpenStreetMap contributors, 지형은 국토지리정보원 수치지형도와 AWS Terrain Tiles, 위성사진은 © 브이월드 영상지도를 쓴다. 캐릭터와 나무, 바위 모델은 Kenney와 KayKit, Quaternius의 CC0 자료다. 라이선스와 표시 의무는 [데이터 안내](docs/DATA.md#데이터-출처)에 적었다.
