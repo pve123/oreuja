@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import * as THREE from 'three'
 import type { Terrain, Trail } from './data'
 import { usePhotos, type PhotoLayer } from './photo-map'
@@ -34,18 +33,14 @@ export function scatterPoint(rand: () => number, trail: Trail, terrain: Terrain,
   return { x: THREE.MathUtils.lerp(terrain.minX, terrain.maxX, rand()), z: THREE.MathUtils.lerp(terrain.minZ, terrain.maxZ, rand()) }
 }
 
+const NO_LAYERS: PhotoLayer[] = []
+
 /**
  * 숲·바위 배치에 쓸 위성사진.
- * settled 가 false 면 아직 받는 중이라 배치를 미룬다 (받은 뒤 자리가 바뀌어 튀지 않게).
+ * settled 가 false 면 아직 받는 중이라 배치를 미룬다 (받은 뒤 자리가 바뀌어 튀지 않게). 기다리는 한도는 photo-map.ts 의 PHOTO_WAIT_MS 다.
  * layers 가 비어 있으면 사진 없이(고도·경사로) 배치한다.
  */
 export function usePhotoLayers(): { settled: boolean; layers: PhotoLayer[] } {
-  const base = usePhotos((s) => s.base)
-  const detail = usePhotos((s) => s.detail)
-  const baseStatus = usePhotos((s) => s.baseStatus)
-  const detailStatus = usePhotos((s) => s.detailStatus)
-  const settled = baseStatus !== 'loading' && detailStatus !== 'loading'
-  // 사진이 바뀔 때만 새 배열을 만들어, 배치 계산이 렌더링마다 다시 돌지 않게 한다
-  const layers = useMemo(() => [detail, base].filter((l): l is PhotoLayer => l !== null), [detail, base])
-  return { settled, layers }
+  const placement = usePhotos((s) => s.placement)
+  return { settled: placement !== null, layers: placement ?? NO_LAYERS }
 }
