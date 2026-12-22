@@ -11,5 +11,6 @@
     "lat": 37.427499999999995,
     "lon": 127.05
   },
-  "encoding": "uint16"
+  "encoding": "uint16",
+  "far": true
 }

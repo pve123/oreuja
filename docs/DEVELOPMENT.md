@@ -216,7 +216,7 @@ npm run data -- dobongsan    # 그 산만
 
 ## 먼 서울 풍경
 
-산 목록에 `far: true` 를 주면 지형 범위 밖으로 서울이 펼쳐진다(`src/scene/FarSkyline.tsx`). 지금은 관악산만 쓴다.
+산 목록에 `far: true` 를 주면 지형 범위 밖으로 서울이 펼쳐진다(`src/scene/FarSkyline.tsx`). 지금은 관악산과 청계산이 쓴다.
 
 - 땅은 AWS Terrain Tiles 를 160m 간격으로 옮긴 `public/data/seoul-far.bin` 이고 `npm run data:far` 로 만든다. 여러 산이 같은 파일을 쓴다.
 - 한강은 대략 그린 물길이고 건물 11,000채는 낮고 평평한 땅에 흩뿌린 것이라 실제 자리와 높이가 아니다.
