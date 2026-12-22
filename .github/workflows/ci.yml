@@ -1,6 +1,7 @@
 # PR 과 main 에 올라갈 때 도는 시험
 #  - check: 린트, 빌드, 코스 데이터 점검, 같이하기 서버 시험. 1분 남짓
-#  - e2e: 헤드리스 크롬 화면 시험. 시험 컴퓨터에 그래픽 카드가 없어 3D 를 CPU 로 그려서 몇 분 걸린다.
+#  - e2e: 헤드리스 크롬 화면 시험. 시험 컴퓨터에 그래픽 카드가 없어 3D 를 CPU 로 그려서 하나에 1~2분 걸린다.
+#    여섯 대가 시험을 나눠 동시에 돌린다 (tests/e2e.mjs 의 E2E_SHARD). 시험을 더하면 차례로 나눠 맡는다
 #    병합을 막는 필수 검사로 걸지 않고 결과만 본다 (실패하면 tests/screenshots 화면을 내려받아 본다)
 #    .md 파일만 바뀌었으면 화면이 달라질 일이 없으니 건너뛴다
 name: CI
@@ -31,9 +32,13 @@ jobs:
       - run: npm run test:server
 
   e2e:
-    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      # 하나가 실패해도 나머지 결과를 끝까지 본다
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       # 비교할 앞 커밋: PR 이면 PR 이 갈라져 나온 main, main 에 올라간 것이면 바로 앞 main
@@ -61,9 +66,10 @@ jobs:
         run: npm run test:e2e
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          E2E_SHARD: ${{ matrix.shard }}/6
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-screenshots
+          name: e2e-screenshots-${{ matrix.shard }}
           path: tests/screenshots
           if-no-files-found: ignore

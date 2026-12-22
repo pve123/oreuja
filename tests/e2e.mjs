@@ -218,6 +218,13 @@ test('정상에 닿으면 「정상이다」가 뜨고 기념사진이 만들어
 // E2E_ONLY=걷기 처럼 주면 이름에 그 글이 든 시험만 돈다
 if (process.env.E2E_ONLY) tests.splice(0, tests.length, ...tests.filter((t) => t.name.includes(process.env.E2E_ONLY)))
 
+// E2E_SHARD=2/6 이면 시험을 여섯 묶음으로 나눈 것 가운데 두 번째만 돈다 (CI 가 여러 대로 나눠 돌릴 때)
+if (process.env.E2E_SHARD) {
+  const [part, parts] = process.env.E2E_SHARD.split('/').map(Number)
+  if (!(part >= 1 && part <= parts)) throw new Error(`E2E_SHARD 가 잘못됐다: ${process.env.E2E_SHARD}`)
+  tests.splice(0, tests.length, ...tests.filter((_, i) => i % parts === part - 1))
+}
+
 const failed = new Set()
 let current = ''
 async function snapOnFail(page, name) {
