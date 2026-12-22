@@ -13,6 +13,8 @@ type TerrainMeta = {
   origin: { lat: number; lon: number }
   /** 둘레 시가지 건물 파일(buildings.bin)이 있는지. 도심에 있는 산만 있다 */
   buildings?: boolean
+  /** 건물 파일이 지형 범위 밖까지 덮으면 그 범위(m). 먼 서울의 어림한 건물은 여기에 세우지 않는다 (scripts/city-buildings.mjs) */
+  city?: { minX: number; maxX: number; minZ: number; maxZ: number }
   /** 지형 범위 밖으로 먼 서울(seoul-far.bin)을 그리는지 */
   far?: boolean
   /** 먼 서울에 북한산 능선(bukhansan-far.bin)을 정밀하게 그리는지. far 와 함께 쓴다 */

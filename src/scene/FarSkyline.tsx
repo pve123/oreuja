@@ -81,6 +81,7 @@ function buildFar(terrain: Terrain, data: Uint16Array) {
   // 건물: 낮고 평평한 땅에 흩뿌린다. 자리와 높이는 실제가 아니다
   let seed = 7
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const { city: real } = terrain
   const centers = CENTERS.map(([lat, lon, r, top]) => ({ ...toScene(terrain, lat, lon), r, top }))
   const matrices: THREE.Matrix4[] = []
   const tints: THREE.Color[] = []
@@ -93,6 +94,8 @@ function buildFar(terrain: Terrain, data: Uint16Array) {
     const [x, z] = [Math.sin(angle) * r, Math.cos(angle) * r]
     const [i, j] = [Math.round((x - a.x) / dx), Math.round((z - a.z) / dz)]
     if (i < 1 || j < 1 || i >= W - 1 || j >= H - 1 || inside(x, z, -40)) continue
+    // 실제 건물이 선 곳에는 어림한 건물을 섞지 않는다
+    if (real && x > real.minX && x < real.maxX && z > real.minZ && z < real.maxZ) continue
     const h = at(i, j)
     if (h > 75 || Math.abs(at(i + 1, j) - at(i - 1, j)) + Math.abs(at(i, j + 1) - at(i, j - 1)) > 28) continue
     if (riverDistance(x, z) < RIVER_HALF + 170) continue

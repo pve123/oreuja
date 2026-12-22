@@ -206,13 +206,23 @@ npm run data -- dobongsan    # 그 산만
 
 ## 둘레 시가지 건물
 
-산 목록에 `buildings: true` 를 주면 `scripts/buildings.mjs` 가 `public/data/<산 id>/buildings.bin` 을 만들고, 앱은 `terrain.json` 의 `buildings` 를 보고 이 파일을 받는다. 지금은 인왕산과 불암산, 관악산이 쓴다. 북한산과 도봉산, 수락산, 청계산은 지형 범위가 거의 산뿐이라 켜도 정상에서 건물이 보이지 않아 껐다.
+산 목록에 `buildings: true` 를 주면 `scripts/buildings.mjs` 가 `public/data/<산 id>/buildings.bin` 을 만들고, 앱은 `terrain.json` 의 `buildings` 를 보고 이 파일을 받는다. 지금은 인왕산과 불암산, 관악산이 쓴다. 북한산과 청계산은 지형 범위가 거의 산뿐이라 켜도 정상에서 건물이 보이지 않아 껐다. 수락산과 도봉산은 아래의 `npm run data:city` 로 지형 범위 밖까지 건물을 세운다.
 
 - 윤곽은 정밀 지형에 쓰는 수치지형도 DXF 의 건물 레이어(`B0014…`)에서 읽는다. 30㎡ 미만은 빼고 굴곡은 1.2m 안에서 줄인다.
 - 수치지형도에는 층수가 없다. OpenStreetMap 에 층수(`building:levels`)나 높이가 적힌 건물은 그 값을 쓰고, 나머지는 레이어와 바닥 넓이로 어림한 층수를 건물마다 ±20% 흔든다. 레이어의 뜻은 도엽의 넓이 분포로 짐작한 것이다.
 - 화면(`src/scene/Buildings.tsx`)에서는 색만 칠한 상자로 세운다. 해 질 무렵부터 창에 불이 켜지는데, 창은 도형이 아니라 셰이더가 벽에 그린다. 켜진 창의 비율은 `LIT_WINDOWS` 에서 바꾼다. 지붕에는 위성사진 색을 섞고, 등산로 9m 안의 건물은 세우지 않는다. 그림자를 드리우지 않고 부딪히지도 않는다.
 - 산 목록에 `palace` 를 주면 담장 안의 건물을 기와지붕 전각으로 바꾼다. 지금은 인왕산의 경복궁만 쓴다. 담장과 큰 전각의 자리는 OpenStreetMap 에서 읽었고 높이는 어림한 값이다. 바닥이 1,700㎡ 보다 넓은 건물은 박물관 같은 현대 건물로 보고 3층 상자로 세운다. 전각 모양은 `src/scene/hanok.ts` 에서 만든다.
 - 인왕산에서는 지형 범위 밖에 있는 남산과 남산서울타워를 `src/scene/NamsanTower.tsx` 가 따로 세운다. 타워는 4.6km 떨어져 있어 폰에서도 알아보도록 실제보다 1.5배 키웠고(`TOWER_SCALE`) 남산의 능선은 어림한 모양이다. 정상 기념사진은 경복궁과 타워가 함께 들어오는 쪽을 본다(`src/lib/summit.ts` 의 `VIEW_TARGETS`).
+
+### 지형 범위 밖의 건물
+
+수락산과 도봉산은 시가지가 지형 범위 밖에 있어서 `npm run data:city`(`scripts/city-buildings.mjs`)로 건물만 따로 만든다. 지형과 코스 파일은 그대로 두고 `buildings.bin` 을 쓴 뒤 `terrain.json` 에 `buildings` 와 건물을 세운 범위 `city` 를 더한다.
+
+- 두 산의 데이터를 `npm run data` 로 다시 만들면 이 값이 지워지므로 `npm run data:city` 도 다시 실행한다. `npm run data:far` 를 실행한 뒤에도 마찬가지다.
+- 범위와 도엽은 스크립트의 `CITIES` 에 적는다.
+- 지형 범위 밖에서는 아파트와 고층 건물을 모두 세우고, 바닥이 200㎡ 보다 좁은 주택과 상가는 뺀다. 정상에서 구분되지 않는데 파일만 두 배 넘게 커진다.
+- 지형 범위 밖의 건물은 먼 서울 땅(`seoul-far.bin`) 위에 세운다. `city` 안에는 먼 서울의 어림한 건물을 세우지 않는다.
+- 층수는 `npm run data` 가 받아 둔 `scripts/raw/osm-levels-*.json` 에서 읽는다. 이 자료에 없는 건물은 층수를 어림한다.
 
 ## 먼 서울 풍경
 

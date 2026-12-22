@@ -16,7 +16,7 @@ const UNIT = 4
 
 /** 건물 종류. 번호가 그대로 파일에 들어가고 화면에서 색을 고르는 데 쓴다 (src/scene/Buildings.tsx 의 PALETTE 순서).
  * hanok 과 hanokDouble 은 색 대신 기와지붕 전각 모양을 고른다 (src/scene/hanok.ts) */
-const KIND = { house: 0, villa: 1, apartment: 2, general: 3, tower: 4, shed: 5, hanok: 6, hanokDouble: 7 }
+export const KIND = { house: 0, villa: 1, apartment: 2, general: 3, tower: 4, shed: 5, hanok: 6, hanokDouble: 7 }
 /** 궁궐 담장 안이라도 이보다 넓으면(㎡) 전각이 아니라 박물관 같은 현대 건물로 본다 */
 const HANOK_MAX_AREA = 1700
 /** 그런 현대 건물의 층수. 궁궐 둘레라 낮게 지었다 */
@@ -101,10 +101,11 @@ function simplify(pts, tolerance) {
  * @param sampleHeight (x, z) → 땅 높이(m)
  * @param levels       층수를 아는 건물 [{ x, z, floors }] (로컬 좌표). 윤곽 안에 이 점이 들면 그 층수를 쓴다
  * @param palace       궁궐 { boundary: [[lat, lon], …], halls: [{ at: [lat, lon], height, double }] } (없으면 생략). 담장 안은 전각으로 세운다
+ * @param keep         ({ x, z, kind, area }) → 세울지. 멀리 있는 작은 건물을 뺄 때 쓴다 (없으면 모두 세운다)
  * @returns { data: Int16Array, count, withLevels, triangles }
  *   data 는 건물마다 [꼭짓점 수, 종류, 바닥 높이, 건물 높이, x0, z0, x1, z1, …] 를 이어 붙인 것이고 길이는 모두 UNIT 을 곱한 정수다
  */
-export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels, palace }) {
+export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels, palace, keep }) {
   const walls = palace?.boundary.map(([lat, lon]) => toLocal(lat, lon))
   const halls = palace?.halls.map((h) => ({ ...h, ...toLocal(...h.at) })) ?? []
   // 층수 점을 50m 칸에 나눠 담아 윤곽마다 가까운 것만 본다
@@ -166,13 +167,14 @@ export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels, 
         }
       } else if (known) {
         floors = known.floors
-        withLevels++
         if (floors >= 10 && kind !== KIND.apartment) kind = KIND.tower
       } else {
         // 어림한 높이가 모두 같으면 지붕선이 자로 그은 듯해서 건물마다 ±20% 흔든다
         floors *= 0.8 + hash01(minX, minZ) * 0.4
       }
 
+      if (keep && !keep({ x: midX, z: midZ, kind, area })) continue
+      if (known) withLevels++
       pts = simplify(pts, SIMPLIFY)
       // 꼭짓점 순서를 한 방향으로 맞춰 벽이 늘 바깥을 보게 한다
       if (signedArea(pts) < 0) pts.reverse()
