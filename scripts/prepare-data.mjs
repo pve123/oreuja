@@ -460,6 +460,51 @@ const ACHASAN_COURSES = [
   },
 ]
 
+const SAPAESAN_SUMMIT = { name: '사패산', osmId: 5515194667, elevation: 551 }
+const SKULL_ROCK = { name: '해골바위', lat: 37.71988, lon: 127.01528, note: '사패산 정상으로 이어지는 능선의 바위. 정상까지 700m쯤 남았다' }
+const SAPAESAN_COURSES = [
+  // 회룡역 쪽 탐방지원센터에서 석굴암 옆을 지나 능선에 올라선다
+  {
+    id: 'sapaesan-hoeryong',
+    mountain: '사패산',
+    name: '회룡 코스',
+    level: '보통',
+    start: { name: '회룡탐방지원센터', lat: 37.72323, lon: 127.0361 },
+    summit: SAPAESAN_SUMMIT,
+    checkpoints: [
+      { name: '회룡샘', lat: 37.72134, lon: 127.03083, note: '회룡골 어귀의 샘. 여기부터 산길로 접어든다' },
+      { name: '석굴암', lat: 37.72096, lon: 127.02549, note: '회룡골 위쪽의 암자', maxOffset: 70 },
+      { name: '성불사 갈림길', lat: 37.7238, lon: 127.02194, note: '범골에서 올라온 길과 만나는 곳. 정상까지 능선을 따라 걷는다', maxOffset: 60 },
+      SKULL_ROCK,
+    ],
+  },
+  // 범골 호암사에서 바위가 많은 능선을 따라 오른다. 가장 짧다
+  {
+    id: 'sapaesan-hoamsa',
+    mountain: '사패산',
+    name: '호암사 코스',
+    level: '보통',
+    start: { name: '호암사 입구', lat: 37.72682, lon: 127.02857 },
+    summit: SAPAESAN_SUMMIT,
+    checkpoints: [
+      { name: '호암사', lat: 37.72688, lon: 127.02558, note: '범골 위쪽의 절. 여기부터 능선으로 오른다' },
+      { name: '마당바위', lat: 37.72538, lon: 127.02364, note: '호암사에서 올라온 능선의 바위' },
+      { name: '성불사 갈림길', lat: 37.7238, lon: 127.02194, note: '회룡골에서 올라온 길과 만나는 곳. 정상까지 능선을 따라 걷는다' },
+      SKULL_ROCK,
+    ],
+  },
+  // 서쪽 송추에서 원각사를 지나 오른다
+  {
+    id: 'sapaesan-wongaksa',
+    mountain: '사패산',
+    name: '원각사 코스',
+    level: '보통',
+    start: { name: '원각사 입구', lat: 37.72053, lon: 126.987 },
+    summit: SAPAESAN_SUMMIT,
+    checkpoints: [{ name: '원각사', lat: 37.72005, lon: 127.00381, note: '사패산 서쪽 골짜기의 절. 여기부터 정상까지 가파르다' }],
+  },
+]
+
 const MOUNTAINS = [
   {
     id: 'bukhansan',
@@ -542,6 +587,19 @@ const MOUNTAINS = [
     buildings: true,
     far: true,
     courses: ACHASAN_COURSES,
+  },
+  {
+    id: 'sapaesan',
+    name: '사패산',
+    park: '북한산국립공원',
+    elevation: 551,
+    // 정상에서 남쪽으로 보이는 도봉산 자운봉까지 정밀 지형에 담는다
+    bbox: { south: 37.692, west: 126.984, north: 37.742, east: 127.046 },
+    sheets: ['37608010', '37608020', '37608030', '37705001', '37705002', '37705011', '37705012', '37705021', '37705022'],
+    buildings: true,
+    far: true,
+    ridge: true,
+    courses: SAPAESAN_COURSES,
   },
 ]
 /** 수치지형도 DXF 가 없는 도엽을 30m 지형으로 채워도 되는지 (명령에 --without-dxf) */
