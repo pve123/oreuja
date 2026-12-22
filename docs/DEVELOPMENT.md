@@ -45,7 +45,7 @@ PR 과 main 에 올라가면 GitHub Actions(`.github/workflows/ci.yml`)가 시�
 | 서버 시험 | `npm run test:server` | 빈 포트에 같이하기 서버를 띄워 접속 제한을 시험한다 |
 | 화면 시험 | `npm run build && npm run test:e2e` | 헤드리스 크롬으로 걷기, 코스 바꾸기, 폰 쉬운 조작, 감정 표현, 정상 기념사진을 눌러 본다 |
 
-화면 시험은 설치된 크롬을 쓰고 위치는 `CHROME_PATH` 로 바꾼다. GitHub 시험 컴퓨터는 3D 를 CPU(SwiftShader)로 그려서 10분쯤 걸린다. 맥에서 같은 조건으로 보려면 `E2E_GL=swiftshader` 를 붙인다. `E2E_ONLY=걷기` 처럼 주면 이름에 그 글이 든 시험만 돈다. 실패하면 `tests/screenshots` 에 화면을 남긴다.
+화면 시험은 설치된 크롬을 쓰고 위치는 `CHROME_PATH` 로 바꾼다. GitHub 시험 컴퓨터는 3D 를 CPU(SwiftShader)로 그려서 시험 하나에 1~2분 걸린다. 그래서 여섯 대가 `E2E_SHARD=1/6` 부터 `6/6` 까지 시험을 나눠 동시에 돌린다. 맥에서 같은 조건으로 보려면 `E2E_GL=swiftshader` 를 붙인다. `E2E_ONLY=걷기` 처럼 주면 이름에 그 글이 든 시험만 돈다. 실패하면 `tests/screenshots` 에 화면을 남긴다.
 
 코스 점검은 OSM 원본 없이 도는 규칙만 쓴다. 이름과 다른 길로 가는 코스는 잡지 못하니 코스를 새로 만들 때는 OSM 원본으로 정식 등산로 비율을 따로 본다.
 
