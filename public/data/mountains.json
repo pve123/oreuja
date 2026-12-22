@@ -40,5 +40,11 @@
     "name": "인왕산",
     "elevation": 338,
     "courses": 3
+  },
+  {
+    "id": "achasan",
+    "name": "아차산",
+    "elevation": 348,
+    "courses": 4
   }
 ]

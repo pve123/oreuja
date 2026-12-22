@@ -393,6 +393,73 @@ const INWANGSAN_COURSES = [
   },
 ]
 
+// 아차산과 용마산은 능선 하나로 이어져 있어 산 하나로 묶는다
+// 가장 높은 3보루(296m)는 유적이라 OSM 에 출입 금지로 올라 있다. 등산로가 지나는 북쪽 봉우리 4보루를 아차산의 도착점으로 둔다
+const ACHASAN_SUMMIT = { name: '4보루', osmId: 4551691778, elevation: 284 }
+const ACHASAN_FORT3 = { name: '아차산 3보루', lat: 37.56684, lon: 127.10274, note: '아차산에서 가장 높은 곳(296m)에 있는 고구려 유적. 들어가지 않고 옆길로 지나간다' }
+const YONGMASAN_SUMMIT = { name: '용마산', osmId: 2493496155, elevation: 348 }
+const GOGURYEOJEONG = { lat: 37.55826, lon: 127.1022 }
+// via 는 정자나 고개 자체가 아니라 그 앞 갈림길이다. 막다른 샛길 끝을 거치면 같은 길로 되돌아 나와 「걷기」가 그 끝에서 멈춘다
+const GOGURYEOJEONG_FORK = { lat: 37.55828, lon: 127.10237 }
+const ACHASAN_COURSES = [
+  // 생태공원에서 고구려정을 지나 한강을 내려다보는 능선으로 오른다. 사람이 가장 많이 다니는 길이다
+  {
+    id: 'achasan-ecopark',
+    mountain: '아차산',
+    name: '생태공원 코스',
+    level: '쉬움',
+    start: { name: '아차산 생태공원', lat: 37.55206, lon: 127.10045 },
+    summit: ACHASAN_SUMMIT,
+    via: [GOGURYEOJEONG_FORK],
+    checkpoints: [
+      { name: '고구려정', ...GOGURYEOJEONG, note: '너른 바위 위에 선 정자. 롯데월드타워와 한강이 보인다' },
+      { name: '해맞이 전망대', lat: 37.55996, lon: 127.10163, note: '새해 첫 해를 보러 오는 곳. 한강 너머 동쪽이 트였다', maxOffset: 60 },
+      ACHASAN_FORT3,
+    ],
+  },
+  // 용마폭포공원에서 용마산정을 거쳐 오른다. 가장 짧지만 계속 오르막이다
+  {
+    id: 'achasan-yongmapokpo',
+    mountain: '아차산',
+    name: '용마폭포공원 코스',
+    level: '보통',
+    start: { name: '용마폭포공원', lat: 37.57305, lon: 127.08916 },
+    summit: YONGMASAN_SUMMIT,
+    via: [{ lat: 37.56897, lon: 127.09371 }],
+    checkpoints: [{ name: '용마산정', lat: 37.56886, lon: 127.09374, note: '능선 위 정자. 여기부터 정상까지 능선을 따라 오른다' }],
+  },
+  // 사가정역에서 북쪽 골짜기로 올라 깔딱고개 옆에서 능선에 올라선다
+  {
+    id: 'achasan-sagajeong',
+    mountain: '아차산',
+    name: '사가정역 코스',
+    level: '보통',
+    start: { name: '사가정역', lat: 37.58072, lon: 127.08839 },
+    summit: YONGMASAN_SUMMIT,
+    via: [{ lat: 37.5762, lon: 127.10142 }],
+    checkpoints: [
+      { name: '사가정', lat: 37.57926, lon: 127.0969, note: '조선 문인 서거정의 호를 딴 공원의 정자. 여기부터 산길이다' },
+      { name: '깔딱고개 갈림길', lat: 37.5762, lon: 127.10142, note: '북쪽 깔딱고개로 갈라지는 길. 여기부터 정상까지 능선을 따라 걷는다' },
+    ],
+  },
+  // 아차산에 먼저 오른 뒤 능선을 따라 용마산까지 걷는다
+  {
+    id: 'achasan-traverse',
+    mountain: '아차산',
+    name: '용마산 종주 코스',
+    level: '보통',
+    start: { name: '아차산 생태공원', lat: 37.55206, lon: 127.10045 },
+    summit: YONGMASAN_SUMMIT,
+    via: [GOGURYEOJEONG_FORK, { lat: 37.57112, lon: 127.1043 }],
+    checkpoints: [
+      { name: '고구려정', ...GOGURYEOJEONG, note: '너른 바위 위에 선 정자. 롯데월드타워와 한강이 보인다' },
+      { name: '해맞이 전망대', lat: 37.55996, lon: 127.10163, note: '새해 첫 해를 보러 오는 곳. 한강 너머 동쪽이 트였다', maxOffset: 60 },
+      ACHASAN_FORT3,
+      { name: '아차산 4보루', lat: 37.57112, lon: 127.1043, note: '한강과 구리 쪽이 트인 고구려 보루. 여기서 능선을 따라 용마산으로 건너간다' },
+    ],
+  },
+]
+
 const MOUNTAINS = [
   {
     id: 'bukhansan',
@@ -464,6 +531,17 @@ const MOUNTAINS = [
     buildings: true,
     palace: GYEONGBOKGUNG,
     courses: INWANGSAN_COURSES,
+  },
+  {
+    id: 'achasan',
+    name: '아차산',
+    elevation: 348,
+    // 용마산까지 함께 담는다. 서쪽 면목동 시가지와 남쪽 한강 가까이까지 잡는다
+    bbox: { south: 37.543, west: 127.08, north: 37.59, east: 127.116 },
+    sheets: ['37705064', '37705065', '37705074', '37705075', '37705084', '37705085'],
+    buildings: true,
+    far: true,
+    courses: ACHASAN_COURSES,
   },
 ]
 /** 수치지형도 DXF 가 없는 도엽을 30m 지형으로 채워도 되는지 (명령에 --without-dxf) */
