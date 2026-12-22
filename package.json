@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "data": "node scripts/prepare-data.mjs",
+    "data:far": "node scripts/far-terrain.mjs",
     "server": "node server/index.mjs",
     "test:courses": "node tests/check-courses.mjs",
     "test:e2e": "node tests/e2e.mjs",

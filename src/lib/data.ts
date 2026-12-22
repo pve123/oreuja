@@ -13,6 +13,8 @@ type TerrainMeta = {
   origin: { lat: number; lon: number }
   /** 둘레 시가지 건물 파일(buildings.bin)이 있는지. 도심에 있는 산만 있다 */
   buildings?: boolean
+  /** 지형 범위 밖으로 먼 서울(seoul-far.bin)을 그리는지 */
+  far?: boolean
   /**
    * terrain.bin 의 높이 저장 방식. uint16 은 minHeight~maxHeight 를 0~65535 로 나눠 담아 float32 의 절반 크기다
    * (높이 차 800m 산에서 한 칸 약 1.2cm). 없으면 float32
@@ -34,7 +36,7 @@ function decodeHeights(meta: TerrainMeta, buf: ArrayBuffer): Float32Array {
 /** buildings.bin 의 정수 1 이 몇 m 인지의 역수 (1 = 0.25m). scripts/buildings.mjs 의 UNIT 과 같아야 한다 */
 export const BUILDING_UNIT = 4
 
-export type Terrain = Omit<TerrainMeta, 'buildings'> & { heights: Float32Array; buildings?: Int16Array }
+export type Terrain = Omit<TerrainMeta, 'buildings' | 'far'> & { heights: Float32Array; buildings?: Int16Array; far?: Uint16Array }
 
 export type TrailData = {
   id: string
@@ -268,13 +270,22 @@ export async function loadData(
           .catch(() => undefined)
       : undefined,
   )
-  const [meta, buf, courses, buildings] = await Promise.all([
+  // 먼 서울 지형도 마찬가지다. 여러 산이 같은 파일을 쓴다 (scripts/far-terrain.mjs 가 만든다)
+  const farLoading = metaLoading.then((m) =>
+    m.far
+      ? fetchOk('/data/seoul-far.bin')
+          .then(async (res) => new Uint16Array(await res.arrayBuffer()))
+          .catch(() => undefined)
+      : undefined,
+  )
+  const [meta, buf, courses, buildings, far] = await Promise.all([
     metaLoading,
     fetchWithProgress(`/data/${mountainId}/terrain.bin`, onProgress),
     fetchJson<TrailData[]>(`/data/${mountainId}/courses.json`),
     buildingsLoading,
+    farLoading,
   ])
-  return { terrain: { ...meta, heights: decodeHeights(meta, buf), buildings }, trails: courses.map((c) => new Trail(c)) }
+  return { terrain: { ...meta, heights: decodeHeights(meta, buf), buildings, far }, trails: courses.map((c) => new Trail(c)) }
 }
 
 /** 「북한산 백운대」처럼 산과 정상 이름. 불암산·인왕산처럼 둘이 같으면 한 번만 쓴다 */
