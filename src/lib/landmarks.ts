@@ -87,7 +87,7 @@ export function landmarkKind(name: string): LandmarkKind {
   if (name.includes('폭포')) return 'waterfall'
   if (name.includes('산장') || name.includes('대피소')) return 'hut'
   if (name.includes('갈림길') || name.includes('삼거리')) return 'junction'
-  if (name.includes('샘터') || name.includes('약수')) return 'spring'
+  if (name.endsWith('샘') || name.includes('샘터') || name.includes('약수')) return 'spring'
   if (name.includes('관악문') || name.includes('돌문')) return 'rockgate'
   if (name.includes('숲속쉼터')) return 'lounge'
   if (name.includes('전망대')) return 'deck'

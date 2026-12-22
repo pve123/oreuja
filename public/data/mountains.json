@@ -46,5 +46,11 @@
     "name": "아차산",
     "elevation": 348,
     "courses": 4
+  },
+  {
+    "id": "sapaesan",
+    "name": "사패산",
+    "elevation": 551,
+    "courses": 3
   }
 ]
