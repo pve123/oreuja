@@ -1,3 +1,4 @@
+import { KOREAN_FONT } from './canvas-texture'
 import { summitTitle, type TrailData } from './data'
 
 /** 사진 속 캐릭터 머리 위에 그릴 말풍선. x, y 는 화면 비율(0~1)로 준 말풍선 꼬리 끝 자리 */
@@ -27,15 +28,14 @@ export function composePhoto(source: HTMLCanvasElement, trail: TrailData, bubble
   ctx.fillRect(0, h - shadeH, w, shadeH)
 
   const pad = Math.round(w * 0.04)
-  const font = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
-  if (bubble) drawBubble(ctx, bubble, w, h, font)
+  if (bubble) drawBubble(ctx, bubble, w, h)
   ctx.fillStyle = '#fff'
-  ctx.font = `800 ${Math.round(bar * 0.38)}px ${font}`
+  ctx.font = `800 ${Math.round(bar * 0.38)}px ${KOREAN_FONT}`
   const title = `${summitTitle(trail)} ${trail.summitElevation}m`
   const titleY = h - bar * 0.55
   ctx.fillText(title, pad, titleY)
   const titleW = ctx.measureText(title).width
-  ctx.font = `500 ${Math.round(bar * 0.2)}px ${font}`
+  ctx.font = `500 ${Math.round(bar * 0.2)}px ${KOREAN_FONT}`
   const date = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
   const subtitle = `${trail.name} 완등 · ${date}`
   const subtitleY = h - bar * 0.2
@@ -46,7 +46,7 @@ export function composePhoto(source: HTMLCanvasElement, trail: TrailData, bubble
   // 큰 제목 줄 오른쪽으로, 거기도 모자라면 사진 오른쪽 위로 옮겨 글자끼리 겹치지 않게 한다
   const brand = '오르자'
   const size = Math.round(bar * 0.2)
-  ctx.font = `800 ${size}px ${font}`
+  ctx.font = `800 ${size}px ${KOREAN_FONT}`
   const textW = ctx.measureText(brand).width
   const brandW = textW + size * 1.5 // 산 표시와 사이 간격까지
   const gap = size * 1.2
@@ -80,9 +80,9 @@ export function composePhoto(source: HTMLCanvasElement, trail: TrailData, bubble
 }
 
 /** 흰 둥근 말풍선과 아래쪽 꼬리. 화면 밖으로 나가지 않게 안쪽으로 밀어 넣는다 */
-function drawBubble(ctx: CanvasRenderingContext2D, bubble: PhotoBubble, w: number, h: number, font: string) {
+function drawBubble(ctx: CanvasRenderingContext2D, bubble: PhotoBubble, w: number, h: number) {
   const size = Math.round(Math.min(w, h) * 0.05)
-  ctx.font = `800 ${size}px ${font}`
+  ctx.font = `800 ${size}px ${KOREAN_FONT}`
   const textW = ctx.measureText(bubble.text).width
   const padX = size * 0.6
   const boxW = textW + padX * 2

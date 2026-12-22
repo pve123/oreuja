@@ -1,0 +1,80 @@
+.together {
+  left: calc(16px + var(--sal));
+  bottom: calc(76px + var(--sab));
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  width: 210px;
+}
+.together-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b0b6bd;
+}
+.dot.online {
+  background: #2fa84f;
+}
+.dot.connecting {
+  background: var(--accent-2);
+}
+.together-reclaim {
+  flex-shrink: 0;
+  margin-left: auto;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-2);
+  font: inherit;
+  cursor: pointer;
+}
+/* 컴퓨터 같이하기 패널 맨 아래 친구 부르기 */
+.together-invite {
+  justify-self: start;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.together-name {
+  justify-self: start;
+  font-size: 14px;
+  text-decoration: none;
+}
+.together-name input {
+  width: 100%;
+  font: inherit;
+  /* 16px 보다 작으면 iOS 가 입력칸을 누를 때 화면을 확대한다 */
+  font-size: 16px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent-2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+/* 감정 표현 일곱 개를 네 칸씩 두 줄로 */
+.emotes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.emote-button {
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.emote-button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}

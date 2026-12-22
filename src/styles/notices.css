@@ -1,0 +1,90 @@
+/* 등산로에서 멀어질수록 화면 가장자리가 어두워진다 (짙기는 src/ui/RoamNotice.tsx 가 opacity 로 정한다) */
+.roam-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(12, 20, 32, 0.55) 100%);
+  transition: opacity 0.4s ease;
+}
+.roam-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%);
+  z-index: 24;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: roam-hint-in 0.35s ease-out;
+  pointer-events: none;
+}
+
+/* 다른 사람이 내 코스에 들어왔다는 알림: 아래쪽 가운데에 쌓였다가 사라진다 (src/ui/JoinToast.tsx) */
+.join-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(172px + var(--sab));
+  transform: translateX(-50%);
+  z-index: 24;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.join-toast {
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: join-toast 3.2s ease both;
+}
+@keyframes join-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* 폰 세로: 아래쪽은 걷기·점프 버튼 자리라 그 위로 올린다 */
+@media (max-width: 760px) {
+  .join-toasts {
+    bottom: calc(200px + var(--sab));
+  }
+}
+/* 폰 가로: 아래쪽 가운데 진행 패널 위 */
+@media (max-height: 500px) {
+  .join-toasts {
+    bottom: calc(140px + var(--sab));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join-toast {
+    animation: none;
+  }
+}

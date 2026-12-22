@@ -4,7 +4,7 @@
  * 진행은 실제 진행만 보여 주고 뒤로 가지 않는다. 장면이 그려지면 안개가 걷히듯 사라진다.
  */
 
-/** 화면 패널이 다 들어오는 시간(ms). src/index.css 의 hud-enter 지연과 길이를 더한 값보다 길게 */
+/** 화면 패널이 다 들어오는 시간(ms). src/styles/hud-enter.css 지연과 길이를 더한 값보다 길게 */
 const HUD_ENTER_MS = 1400
 /** 정상에 닿은 모습을 잠깐 보여 준 뒤 걷기 시작하는 시간(ms) */
 const SUMMIT_PAUSE_MS = 450
@@ -49,7 +49,7 @@ export function failSplash(text: string) {
 let hudEnterTimer: ReturnType<typeof setTimeout> | undefined
 
 /**
- * 화면 패널들을 차례로 들여보낸다 (src/index.css 의 hud-enter). 첫 화면이 걷힐 때와 베이스캠프를 닫고 걷기 시작할 때 부른다.
+ * 화면 패널들을 차례로 들여보낸다 (src/styles/hud-enter.css). 첫 화면이 걷힐 때와 베이스캠프를 닫고 걷기 시작할 때 부른다.
  * 끝나면 클래스를 떼어 다시 그릴 때 또 움직이지 않게 한다
  */
 export function playHudEnter() {

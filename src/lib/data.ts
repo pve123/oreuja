@@ -36,10 +36,10 @@ function decodeHeights(meta: TerrainMeta, buf: ArrayBuffer): Float32Array {
   return out
 }
 
-/** buildings 는 둘레 시가지 건물 (scripts/buildings.mjs 가 만든 정수 배열. src/scene/Buildings.tsx 가 푼다) */
 /** buildings.bin 의 정수 1 이 몇 m 인지의 역수 (1 = 0.25m). scripts/buildings.mjs 의 UNIT 과 같아야 한다 */
 export const BUILDING_UNIT = 4
 
+/** 받아서 푼 지형. buildings 는 정수 배열 그대로 두고 src/scene/Buildings.tsx 가 푼다 */
 export type Terrain = Omit<TerrainMeta, 'buildings' | 'far' | 'ridge'> & { heights: Float32Array; buildings?: Int16Array; far?: Uint16Array; ridge?: Uint16Array }
 
 export type TrailData = {
@@ -304,6 +304,11 @@ export function estimateMinutes(lengthM: number, gainM: number) {
 export function formatDuration(sec: number) {
   const m = Math.floor(sec / 60)
   return `${m}분 ${String(sec % 60).padStart(2, '0')}초`
+}
+
+/** 거리(m)를 1km 넘으면 「1.23km」, 아니면 「850m」로 */
+export function formatDistance(m: number) {
+  return m >= 1000 ? `${(m / 1000).toFixed(2)}km` : `${Math.round(m)}m`
 }
 
 /** 분을 「1시간 20분」·「40분」으로 */

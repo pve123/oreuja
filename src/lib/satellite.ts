@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 const TILE = 256 // 타일 한 장 크기(px)
-/** 웹 메르카토르가 쓰는 지구 반지름(m). 장면 좌표와 위경도를 바꿀 때 쓴다. scripts/prepare-data.mjs 의 R 과 같다 */
+/** 웹 메르카토르가 쓰는 지구 반지름(m). 장면 좌표와 위경도를 바꿀 때 쓴다. scripts/geo.mjs 의 EARTH_RADIUS 와 같다 */
 export const EARTH_RADIUS = 6378137
 /** 사진이 너무 커도 이 확대 단계 아래로는 내리지 않는다 */
 const MIN_ZOOM = 10

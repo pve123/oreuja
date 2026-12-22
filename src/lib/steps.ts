@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { meshHeight, standHeight, type Terrain, type Trail } from './data'
+import { shortestTurn } from './motion'
 
 export const STEP_SLOPE = 0.3 // 이보다 가파르면(30%) 돌계단을 놓는다
 export const STEP_WIDTH = 1.5 // 돌계단 폭(m). 길 폭보다 조금 좁다
@@ -41,6 +42,9 @@ const stepsCache = new WeakMap<Trail, Step[]>()
 
 /** 등산로 d 지점 앞뒤 2m 로 잰 경사 (오른 높이 ÷ 간 거리) */
 export const slopeAt = (trail: Trail, d: number) => Math.abs(trail.positionAt(d + 2).y - trail.positionAt(d - 2).y) / 4
+
+/** 바위 바닥이 시작되는 거리(m). 위문을 지나지 않는 코스면 Infinity */
+export const rockyFrom = (trail: Trail) => trail.data.checkpoints.find((cp) => cp.name.includes('위문'))?.distance ?? Infinity
 
 /** 가파른 구간 [시작, 끝] 목록. 짧은 틈은 메우고 너무 짧은 구간은 버린다 */
 function steepRuns(trail: Trail): [number, number][] {
@@ -258,7 +262,7 @@ export function stairRampMesh(terrain: Terrain, trail: Trail): { vertices: Float
     // 바깥 가장자리는 멀리 둬서 옆에서 올라설 때도 완만하게 한다. 다만 급하게 꺾이는 곳에서는 줄끼리 겹쳐
     // 삼각형이 접히고 가파른 면이 생기므로, 굽은 반지름 안쪽으로 줄인다
     const dh = trail.headingAt(d + 1) - trail.headingAt(d - 1)
-    const turn = Math.abs(Math.atan2(Math.sin(dh), Math.cos(dh))) / 2
+    const turn = Math.abs(shortestTurn(0, dh)) / 2
     const radius = turn > 1e-4 ? 1 / turn : Infinity
     const outer = THREE.MathUtils.clamp(radius * 0.7, inner + 0.3, RAMP_EDGE)
     const across = [-outer, -inner, 0, inner, outer]

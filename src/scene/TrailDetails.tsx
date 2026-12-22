@@ -1,8 +1,9 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { canvasTexture } from '../lib/canvas-texture'
 import { meshHeight, type Terrain, type Trail } from '../lib/data'
 import { seededRandom } from '../lib/random'
-import { PATH_LIFT, STEP_SLOPE, STEP_WIDTH, slopeAt, stoneSteps } from '../lib/steps'
+import { PATH_LIFT, STEP_SLOPE, STEP_WIDTH, rockyFrom, slopeAt, stoneSteps } from '../lib/steps'
 import { NearModels, type NearItem } from './NearModels'
 
 const PATH_WIDTH = 1.6 // 흙길 폭(m)
@@ -62,48 +63,41 @@ const DIRT = new THREE.Color('#9a8670') // 흙길 색. 질감(밝기 0.75~1)이 
 const GRANITE = new THREE.Color('#b7b1a6')
 const SURFACE_BLEND = 30 // 흙길에서 바위 바닥으로 바뀌는 구간 길이(m)
 
-/** 위문 이정표 거리. 위문을 지나지 않는 코스면 Infinity (바위 바닥·난간 없음) */
-const gateDistance = (trail: Trail) => trail.data.checkpoints.find((cp) => cp.name.includes('위문'))?.distance ?? Infinity
-
 /**
  * 밟아 다진 흙길 질감 (그림 파일 없이 만든다): 흙 얼룩과 잔자갈.
  * 밝기만 담고 색은 길 띠의 꼭짓점 색(흙·화강암)이 정한다.
  */
 function dirtTexture() {
   const size = 256
-  const c = document.createElement('canvas')
-  c.width = c.height = size
-  const g = c.getContext('2d')!
-  g.fillStyle = '#dcdcdc'
-  g.fillRect(0, 0, size, size)
-  const rand = seededRandom(31)
-  // 큰 얼룩
-  for (let i = 0; i < 70; i++) {
-    const v = 190 + Math.floor(rand() * 60)
-    g.fillStyle = `rgba(${v},${v},${v},0.35)`
-    g.beginPath()
-    g.ellipse(rand() * size, rand() * size, 8 + rand() * 26, 6 + rand() * 18, rand() * Math.PI, 0, Math.PI * 2)
-    g.fill()
-  }
-  // 잔자갈: 밝은 알갱이와 그 아래 그늘
-  for (let i = 0; i < 520; i++) {
-    const x = rand() * size
-    const y = rand() * size
-    const r = 0.6 + rand() * rand() * 3.2
-    g.fillStyle = 'rgba(90,90,90,0.35)'
-    g.beginPath()
-    g.arc(x + 0.6, y + 0.8, r, 0, Math.PI * 2)
-    g.fill()
-    const v = 215 + Math.floor(rand() * 40)
-    g.fillStyle = `rgb(${v},${v},${v})`
-    g.beginPath()
-    g.arc(x, y, r, 0, Math.PI * 2)
-    g.fill()
-  }
-  const tex = new THREE.CanvasTexture(c)
+  const tex = canvasTexture(size, size, (g) => {
+    g.fillStyle = '#dcdcdc'
+    g.fillRect(0, 0, size, size)
+    const rand = seededRandom(31)
+    // 큰 얼룩
+    for (let i = 0; i < 70; i++) {
+      const v = 190 + Math.floor(rand() * 60)
+      g.fillStyle = `rgba(${v},${v},${v},0.35)`
+      g.beginPath()
+      g.ellipse(rand() * size, rand() * size, 8 + rand() * 26, 6 + rand() * 18, rand() * Math.PI, 0, Math.PI * 2)
+      g.fill()
+    }
+    // 잔자갈: 밝은 알갱이와 그 아래 그늘
+    for (let i = 0; i < 520; i++) {
+      const x = rand() * size
+      const y = rand() * size
+      const r = 0.6 + rand() * rand() * 3.2
+      g.fillStyle = 'rgba(90,90,90,0.35)'
+      g.beginPath()
+      g.arc(x + 0.6, y + 0.8, r, 0, Math.PI * 2)
+      g.fill()
+      const v = 215 + Math.floor(rand() * 40)
+      g.fillStyle = `rgb(${v},${v},${v})`
+      g.beginPath()
+      g.arc(x, y, r, 0, Math.PI * 2)
+      g.fill()
+    }
+  })
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-  tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 8
   return tex
 }
 
@@ -117,7 +111,7 @@ function PathSurface({ terrain, trail }: Props) {
     const colors: number[] = []
     const uvs: number[] = []
     const indices: number[] = []
-    const gate = gateDistance(trail)
+    const gate = rockyFrom(trail)
     const color = new THREE.Color()
     const rand = seededRandom(17)
     const half = PATH_WIDTH / 2
@@ -294,7 +288,7 @@ function Railings({ terrain, trail }: Props) {
   const rails = useRef<THREE.InstancedMesh>(null!)
 
   const { postMatrices, railMatrices } = useMemo(() => {
-    const from = gateDistance(trail)
+    const from = rockyFrom(trail)
     const postMatrices: THREE.Matrix4[] = []
     const railMatrices: THREE.Matrix4[] = []
     const one = new THREE.Vector3(1, 1, 1)

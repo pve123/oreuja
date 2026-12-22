@@ -1,0 +1,126 @@
+/* 산 고르기: 코스 목록 위에 산 이름 칩을 늘어놓고, 넘치면 다음 줄로 넘겨 모든 산이 한눈에 보이게 한다 */
+.mountain-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.mountain-tab {
+  font: inherit;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  cursor: pointer;
+}
+.mountain-tab:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.mountain-tab.selected {
+  border-color: var(--accent-2);
+  background: rgba(255, 213, 138, 0.14);
+  cursor: default;
+}
+.mountain-tab-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+/* 고른 산의 높이와 코스 수 한 줄 */
+.mountain-summary {
+  margin: -6px 2px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.level {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(140, 214, 128, 0.18);
+  color: #b9eaa9;
+}
+.level-보통 {
+  background: rgba(255, 213, 138, 0.18);
+  color: var(--accent-2);
+}
+.level-어려움 {
+  background: rgba(255, 120, 120, 0.2);
+  color: #ffadad;
+}
+.course h1 {
+  margin: 2px 0 2px;
+  font-size: 20px;
+}
+.course-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.stats div {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.stats dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.stats dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* 구간별 실제 거리와 예상 시간 */
+.sections {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 13px;
+}
+.sections li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0 5px 18px;
+  color: var(--muted);
+}
+.sections li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+}
+.sections li.done {
+  color: rgba(253, 246, 236, 0.4);
+}
+.sections li.done::before {
+  border-color: rgba(253, 246, 236, 0.55);
+  background: rgba(253, 246, 236, 0.55);
+}
+.sections li.now {
+  color: var(--text);
+  font-weight: 700;
+}
+.sections li.now::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.sec-meta {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

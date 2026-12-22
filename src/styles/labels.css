@@ -1,0 +1,58 @@
+/* 다른 사람 이름표. 크기와 흐림은 src/scene/Peers.tsx 가 거리에 맞춰 매 프레임 바꾼다 (아래쪽 끝 기준으로 줄어든다) */
+.peer-label {
+  position: relative;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(22, 30, 52, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: opacity 0.2s ease;
+}
+.emote-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1c2c47;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  animation: emote-pop 0.3s ease-out;
+}
+.emote-bubble.mine {
+  position: static;
+  transform: none;
+  animation: none;
+}
+@keyframes emote-pop {
+  from {
+    transform: translateX(-50%) scale(0.4);
+  }
+  to {
+    transform: translateX(-50%) scale(1);
+  }
+}
+.attribution {
+  position: fixed;
+  right: calc(8px + var(--sar));
+  bottom: calc(4px + var(--sab));
+  z-index: 19;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.attribution a {
+  color: inherit;
+  pointer-events: auto;
+}

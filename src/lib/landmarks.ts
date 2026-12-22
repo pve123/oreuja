@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { meshHeight, type Checkpoint, type Terrain, type Trail } from './data'
-import type { Obstacle } from './obstacles'
+import { shortestTurn } from './motion'
+import { BODY_RADIUS, type Obstacle } from './obstacles'
 
 /**
  * 이정표 이름에 맞춰 세우는 랜드마크 종류.
@@ -47,7 +48,7 @@ type LandmarkKind =
   | 'sign'
   | 'trailhead'
 
-/** 산성 대문(북한산성 대동문) 크기(m): 문구멍 반폭, 홍예가 시작하는 높이, 성벽 반길이·높이·두께 (src/scene/Landmarks.tsx 의 FortressGate) */
+/** 산성 대문(북한산성 대동문) 크기(m): 문구멍 반폭, 홍예가 시작하는 높이, 성벽 반길이·높이·두께 (src/scene/landmarks/FortressGate.tsx) */
 export const FORTRESS = { half: 1.5, spring: 2.4, wall: 10, top: 5.2, depth: 3 }
 
 /** 산성 대문 충돌 원 (+z 가 진행 방향). 문구멍 양옆 벽을 1.15m 간격 원으로 막는다 */
@@ -143,7 +144,7 @@ const SPECS: Record<LandmarkKind, Spec> = {
     clear: 7,
     label: 6.2,
     footprint: [7, 2.6],
-    // 벽 양쪽과 벽이 기댄 바위 (src/scene/Landmarks.tsx 의 GATE_ROCKS)
+    // 벽 양쪽과 벽이 기댄 바위 (src/scene/landmarks/Gate.tsx 의 GATE_ROCKS)
     colliders: [
       ...circleGrid([-2.95, -1.9, 1.9, 2.95], [-0.6, 0.6], 0.7, 5.5),
       { x: -4.7, z: 0.2, r: 1.6, height: 4.5 },
@@ -158,7 +159,7 @@ const SPECS: Record<LandmarkKind, Spec> = {
     clear: 9,
     label: 8.4,
     footprint: [3.6, 3.6],
-    // 비스듬한 너럭바위와 둘레 바위(src/scene/Landmarks.tsx 의 FALL_ROCKS), 물웅덩이
+    // 비스듬한 너럭바위와 둘레 바위(src/scene/landmarks/Waterfall.tsx 의 FALL_ROCKS), 물웅덩이
     colliders: [...circleGrid([-2.8, -0.9, 0.9, 2.8], [-2.6, -5], 1.3, 5), { x: 0, z: 0.6, r: 2.2, height: 1 }],
   },
   boulder: { side: 7.5, clear: 7, label: 5.4, footprint: [4, 3], colliders: [{ x: 0, z: 0, r: 2.6, height: 4 }] },
@@ -177,7 +178,7 @@ const SPECS: Record<LandmarkKind, Spec> = {
   slab: { side: 0, clear: 9, label: 2.8, footprint: [0.3, 0.3], colliders: [] },
   ropes: { side: 0, clear: 9, label: 3, footprint: [0.3, 0.3], colliders: [] },
   ridge: { side: 0, clear: 4, label: 2.8, footprint: [0.3, 0.3], colliders: [] },
-  // 바위 기둥 둘 사이로 길이 지나간다 (src/scene/NamedRocks.tsx 의 RockGate)
+  // 바위 기둥 둘 사이로 길이 지나간다 (src/scene/landmarks/RockGate.tsx)
   rockgate: {
     side: 0,
     clear: 7,
@@ -226,8 +227,6 @@ const SHIFT_RANGE = 12
 const SHIFT_STEP = 0.5
 /** 길 위에 걸치는 랜드마크 앞뒤 3m 에서 길이 꺾여도 되는 각도. 더 꺾이면 문에 들어갔다가 벽 끝을 돌아 나가게 된다 */
 const MAX_THROUGH_TURN = THREE.MathUtils.degToRad(20)
-/** 몸 반지름(m). World 의 BODY_RADIUS 와 같게 */
-const BODY = 0.35
 /** 랜드마크 앞뒤로 등산로가 걸리는지 살피는 거리(m) */
 const CHECK_RANGE = 30
 
@@ -310,8 +309,7 @@ function highestCorner(terrain: Terrain, position: THREE.Vector3, rotation: numb
 /** at 앞 3m 와 뒤 3m 의 진행 방향 차이(라디안) */
 function turnAt(trail: Trail, at: number) {
   const [a, b, c] = [at - 3, at, at + 3].map((d) => trail.positionAt(d))
-  const d = Math.atan2(c.x - b.x, c.z - b.z) - Math.atan2(b.x - a.x, b.z - a.z)
-  return Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))
+  return Math.abs(shortestTurn(Math.atan2(b.x - a.x, b.z - a.z), Math.atan2(c.x - b.x, c.z - b.z)))
 }
 
 /** 랜드마크 기준 좌표의 원을 세계 좌표로 옮긴다 (+z 가 rotation 방향) */
@@ -326,7 +324,7 @@ function trailHits(trail: Trail, at: number, circles: Obstacle[]) {
   let hits = 0
   for (let d = Math.max(0, at - CHECK_RANGE); d <= Math.min(trail.length, at + CHECK_RANGE); d += 0.25) {
     const p = trail.positionAt(d)
-    if (circles.some((c) => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + BODY) ** 2)) hits++
+    if (circles.some((c) => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + BODY_RADIUS) ** 2)) hits++
   }
   return hits
 }

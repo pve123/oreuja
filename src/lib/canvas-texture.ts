@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 
-/** 캔버스에 그린 그림을 텍스처로 만든다 */
+/** 캔버스에 한글을 쓸 때의 글꼴. 앞에서부터 기기에 있는 것을 쓴다 */
+export const KOREAN_FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
+
+/** 캔버스에 그린 그림을 텍스처로 만든다. 비스듬히 보아도 흐려지지 않게 anisotropy 를 올린다 */
 export function canvasTexture(width: number, height: number, draw: (g: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -8,6 +11,7 @@ export function canvasTexture(width: number, height: number, draw: (g: CanvasRen
   draw(canvas.getContext('2d')!)
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
   return tex
 }
 

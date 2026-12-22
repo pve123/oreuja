@@ -1,0 +1,91 @@
+.progress {
+  left: 50%;
+  bottom: calc(16px + var(--sab));
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 32px));
+  padding: 12px 18px 12px;
+}
+/* 진행 패널은 .hud-top 안에 두지만(폰에서는 코스 패널 아래로 쌓인다) 넓은 화면에서는 아래 가운데에 고정한다 */
+.hud-top .progress {
+  position: fixed;
+}
+/* 걷는 동안 보는 두 가지: 지금 해발 고도와 다음 이정표 */
+.progress-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.progress-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.progress-alt {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.progress-alt small {
+  margin-left: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.progress-next {
+  min-width: 0;
+  text-align: right;
+}
+.progress-next-name {
+  display: block;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progress-next-dist {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  box-shadow: 0 0 10px rgba(255, 170, 110, 0.6);
+}
+/* 이정표 위치 눈금 */
+.tick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  margin-left: -1px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.tick.passed {
+  background: rgba(28, 44, 71, 0.7);
+}
