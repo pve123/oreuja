@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { daylight } from '../lib/daylight'
 import type { Terrain } from '../lib/data'
 import { toScene } from '../lib/summit'
+import { fogAs, type FogProps } from './fog'
+import { SEOUL_TOWER } from './seoul-tower'
 
-/** 남산서울타워 자리와 바닥 해발(m). 꼭대기 해발 479.7m 에서 탑 높이 236.7m 를 뺐다 (OpenStreetMap) */
-const TOWER = { lat: 37.551176, lon: 126.988227, base: 243 }
 /** 실제보다 키운 배율. 4.6km 떨어져 있어 실제 크기로는 폰에서 가는 선으로만 보인다 */
 const TOWER_SCALE = 1.5
 /** 남산 자락이 끝나는 반지름(m). 그 밖은 도시 뒤로 가라앉힌다 */
@@ -19,17 +19,8 @@ const POD = [[3.8, 92], [8, 96], [10.8, 100], [10.8, 111], [9.4, 112], [9.4, 121
 const ANTENNA_BANDS = 6
 const ANTENNA = { from: 137, to: 236.7 }
 
-/**
- * 안개를 덜 받게 한다. 장면의 안개를 그대로 받으면 4km 넘게 떨어진 남산이 안개색 한 가지로 칠해져,
- * 노을 때는 하늘보다 허옇게 뜨고 낮에는 탑이 하늘에 묻힌다
- */
-const FOG_SHARE = 0.55
-function thinFog(shader: THREE.WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <fog_fragment>',
-    THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor', `fogColor, fogFactor * ${FOG_SHARE}`),
-  )
-}
+/** 노을 때 하늘보다 허옇게 뜨거나 낮에 탑이 하늘에 묻히지 않을 만큼만 안개를 받는다 */
+const THIN_FOG = fogAs('fogFactor * 0.55')
 
 const lathe = (profile: readonly (readonly [number, number])[]) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 20)
 
@@ -68,13 +59,12 @@ function hillGeometry() {
   return hill
 }
 
-/** 인왕산에서 남쪽 도심 너머로 보이는 남산과 서울타워. 밤에는 몸통에 푸른 조명이, 전망대에 불이 켜진다 */
-export function NamsanTower({ terrain }: { terrain: Terrain }) {
+/** 서울타워 몸통. 원점이 탑 바닥이고 단위는 m 다. 밤에는 몸통에 푸른 조명이, 전망대에 불이 켜진다 */
+export function SeoulTower({ fog = THIN_FOG }: { fog?: FogProps }) {
   const shaft = useRef<THREE.MeshStandardMaterial>(null!)
   const pod = useRef<THREE.MeshStandardMaterial>(null!)
   const beacon = useRef<THREE.MeshStandardMaterial>(null!)
-  const { x, z } = useMemo(() => toScene(terrain, TOWER.lat, TOWER.lon), [terrain])
-  const geometry = useMemo(() => ({ hill: hillGeometry(), shaft: lathe(SHAFT), pod: lathe(POD) }), [])
+  const geometry = useMemo(() => ({ shaft: lathe(SHAFT), pod: lathe(POD) }), [])
   useEffect(() => () => Object.values(geometry).forEach((g) => g.dispose()), [geometry])
   const bands = Array.from({ length: ANTENNA_BANDS }, (_, i) => i)
   const bandHeight = (ANTENNA.to - ANTENNA.from) / ANTENNA_BANDS
@@ -86,27 +76,40 @@ export function NamsanTower({ terrain }: { terrain: Terrain }) {
   })
 
   return (
-    <group position={[x, 0, z]}>
-      <mesh geometry={geometry.hill}>
-        <meshStandardMaterial onBeforeCompile={thinFog} vertexColors roughness={1} />
+    <>
+      <mesh geometry={geometry.shaft}>
+        <meshStandardMaterial {...fog} ref={shaft} color="#e9e7e1" emissive="#2f8cff" side={THREE.DoubleSide} />
       </mesh>
-      <group position={[0, TOWER.base - 2, 0]} scale={TOWER_SCALE}>
-        <mesh geometry={geometry.shaft}>
-          <meshStandardMaterial onBeforeCompile={thinFog} ref={shaft} color="#e9e7e1" emissive="#2f8cff" side={THREE.DoubleSide} />
+      <mesh geometry={geometry.pod}>
+        <meshStandardMaterial {...fog} ref={pod} color="#d5d8da" emissive="#ffc27a" side={THREE.DoubleSide} />
+      </mesh>
+      {bands.map((i) => (
+        <mesh key={i} position={[0, ANTENNA.from + bandHeight * (i + 0.5), 0]}>
+          <cylinderGeometry args={[1.9 - (i + 1) * 0.22, 1.9 - i * 0.22, bandHeight, 8]} />
+          <meshStandardMaterial {...fog} color={i % 2 ? '#f2f2f2' : '#d0342c'} />
         </mesh>
-        <mesh geometry={geometry.pod}>
-          <meshStandardMaterial onBeforeCompile={thinFog} ref={pod} color="#d5d8da" emissive="#ffc27a" side={THREE.DoubleSide} />
-        </mesh>
-        {bands.map((i) => (
-          <mesh key={i} position={[0, ANTENNA.from + bandHeight * (i + 0.5), 0]}>
-            <cylinderGeometry args={[1.9 - (i + 1) * 0.22, 1.9 - i * 0.22, bandHeight, 8]} />
-            <meshStandardMaterial onBeforeCompile={thinFog} color={i % 2 ? '#f2f2f2' : '#d0342c'} />
-          </mesh>
-        ))}
-        <mesh position={[0, ANTENNA.to, 0]}>
-          <sphereGeometry args={[2.2, 10, 8]} />
-          <meshStandardMaterial onBeforeCompile={thinFog} ref={beacon} color="#d0342c" emissive="#ff2a1a" />
-        </mesh>
+      ))}
+      <mesh position={[0, ANTENNA.to, 0]}>
+        <sphereGeometry args={[2.2, 10, 8]} />
+        <meshStandardMaterial {...fog} ref={beacon} color="#d0342c" emissive="#ff2a1a" />
+      </mesh>
+    </>
+  )
+}
+
+/** 인왕산에서 남쪽 도심 너머로 보이는 남산과 서울타워 */
+export function NamsanTower({ terrain }: { terrain: Terrain }) {
+  const { x, z } = useMemo(() => toScene(terrain, SEOUL_TOWER.lat, SEOUL_TOWER.lon), [terrain])
+  const hill = useMemo(() => hillGeometry(), [])
+  useEffect(() => () => hill.dispose(), [hill])
+
+  return (
+    <group position={[x, 0, z]}>
+      <mesh geometry={hill}>
+        <meshStandardMaterial {...THIN_FOG} vertexColors roughness={1} />
+      </mesh>
+      <group position={[0, SEOUL_TOWER.base - 2, 0]} scale={TOWER_SCALE}>
+        <SeoulTower />
       </group>
     </group>
   )

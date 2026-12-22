@@ -411,6 +411,7 @@ const MOUNTAINS = [
     bbox: { south: 37.425, west: 126.945, north: 37.475, east: 127.0 },
     sheets: ['37612018', '37612019', '37612020', '37612028', '37612029', '37612030'],
     buildings: true,
+    far: true,
     courses: GWANAKSAN_COURSES,
   },
   {
@@ -483,7 +484,7 @@ const lat2px = (lat) => {
 }
 
 // ── 1. 지형 ────────────────────────────────────────
-async function buildTerrain(sheetIds, withBuildings = false, palace) {
+async function buildTerrain(sheetIds, withBuildings = false, palace, far = false) {
   const px0 = Math.floor(lon2px(BBOX.west)), px1 = Math.ceil(lon2px(BBOX.east))
   const py0 = Math.floor(lat2px(BBOX.north)), py1 = Math.ceil(lat2px(BBOX.south))
   const tx0 = Math.floor(px0 / 256), tx1 = Math.floor(px1 / 256)
@@ -585,6 +586,7 @@ async function buildTerrain(sheetIds, withBuildings = false, palace) {
   } else if (withBuildings) console.warn('  ! 수치지형도 DXF 가 없어 건물을 만들지 못했다')
   const quantized = Uint16Array.from(grid.heights, (h) => Math.round(((h - min) / (max - min)) * 65535))
   await fs.writeFile(path.join(OUT, 'terrain.bin'), Buffer.from(quantized.buffer))
+  if (far) meta.far = true
   await fs.writeFile(path.join(OUT, 'terrain.json'), JSON.stringify(meta, null, 2))
   console.log(`지형 ${grid.width}x${grid.height}, 높이 ${min.toFixed(0)}~${max.toFixed(0)}m, 크기 ${(se.x - nw.x).toFixed(0)}x${(se.z - nw.z).toFixed(0)}m`)
 
@@ -930,7 +932,7 @@ for (const m of MOUNTAINS) {
   console.log(`\n=== ${m.name} (${m.id}) ===`)
   selectMountain(m)
   await fs.mkdir(OUT, { recursive: true })
-  const sampleHeight = await buildTerrain(m.sheets, m.buildings, m.palace)
+  const sampleHeight = await buildTerrain(m.sheets, m.buildings, m.palace, m.far)
   const osm = await loadOsm()
   const graph = buildGraph(osm)
   // 암벽 구간을 허용한 코스가 있을 때만 그 그래프를 따로 만든다
