@@ -38,12 +38,13 @@ const VIEW_TARGETS: Record<string, { lat: number; lon: number }> = {
   영봉: { lat: 37.6602237, lon: 126.9801803 }, // 인수봉
   백운대: { lat: 37.6602237, lon: 126.9801803 }, // 인수봉
   신선대: { lat: 37.6586301, lon: 126.9780032 }, // 북한산 백운대
+  인왕산: { lat: 37.564972, lon: 126.980641 }, // 왼쪽에 경복궁, 오른쪽에 남산서울타워가 함께 드는 명동 쪽
 }
 /** 대표 풍경 쪽을 가까운 지형이 이 각도(라디안)보다 높이 가리면 쓰지 않는다. 사진에 비탈만 찍히지 않게 */
 const VIEW_BLOCKED = THREE.MathUtils.degToRad(12)
 
 /** 위경도를 이 산 지형의 장면 좌표(x 동쪽, z 남쪽)로 바꾼다 */
-function toScene(terrain: Terrain, lat: number, lon: number) {
+export function toScene(terrain: Terrain, lat: number, lon: number) {
   const { origin } = terrain
   const cosLat = Math.cos((origin.lat * Math.PI) / 180)
   return { x: (((lon - origin.lon) * Math.PI) / 180) * EARTH_RADIUS * cosLat, z: -(((lat - origin.lat) * Math.PI) / 180) * EARTH_RADIUS }

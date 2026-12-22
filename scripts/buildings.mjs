@@ -14,8 +14,13 @@ const SIMPLIFY = 1.2
 /** 좌표와 높이를 정수로 담을 때 곱하는 값. 1 이 0.25m 다 (src/lib/buildings.ts 의 UNIT 과 같아야 한다) */
 const UNIT = 4
 
-/** 건물 종류. 번호가 그대로 파일에 들어가고 화면에서 색을 고르는 데 쓴다 (src/scene/Buildings.tsx 의 PALETTE 순서) */
-const KIND = { house: 0, villa: 1, apartment: 2, general: 3, tower: 4, shed: 5 }
+/** 건물 종류. 번호가 그대로 파일에 들어가고 화면에서 색을 고르는 데 쓴다 (src/scene/Buildings.tsx 의 PALETTE 순서).
+ * hanok 과 hanokDouble 은 색 대신 기와지붕 전각 모양을 고른다 (src/scene/hanok.ts) */
+const KIND = { house: 0, villa: 1, apartment: 2, general: 3, tower: 4, shed: 5, hanok: 6, hanokDouble: 7 }
+/** 궁궐 담장 안이라도 이보다 넓으면(㎡) 전각이 아니라 박물관 같은 현대 건물로 본다 */
+const HANOK_MAX_AREA = 1700
+/** 그런 현대 건물의 층수. 궁궐 둘레라 낮게 지었다 */
+const PALACE_MODERN_FLOORS = 3
 
 /**
  * 수치지형도 레이어별 어림 층수. 레이어 뜻은 도엽의 넓이 분포로 짐작했다.
@@ -95,10 +100,13 @@ function simplify(pts, tolerance) {
  * @param extent       { minX, maxX, minZ, maxZ } 지형 범위(로컬 m). 밖의 건물은 뺀다
  * @param sampleHeight (x, z) → 땅 높이(m)
  * @param levels       층수를 아는 건물 [{ x, z, floors }] (로컬 좌표). 윤곽 안에 이 점이 들면 그 층수를 쓴다
+ * @param palace       궁궐 { boundary: [[lat, lon], …], halls: [{ at: [lat, lon], height, double }] } (없으면 생략). 담장 안은 전각으로 세운다
  * @returns { data: Int16Array, count, withLevels, triangles }
  *   data 는 건물마다 [꼭짓점 수, 종류, 바닥 높이, 건물 높이, x0, z0, x1, z1, …] 를 이어 붙인 것이고 길이는 모두 UNIT 을 곱한 정수다
  */
-export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels }) {
+export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels, palace }) {
+  const walls = palace?.boundary.map(([lat, lon]) => toLocal(lat, lon))
+  const halls = palace?.halls.map((h) => ({ ...h, ...toLocal(...h.at) })) ?? []
   // 층수 점을 50m 칸에 나눠 담아 윤곽마다 가까운 것만 본다
   const CELL = 50
   const cells = new Map()
@@ -146,7 +154,17 @@ export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels }
           known = cells.get(`${cx},${cz}`)?.find((p) => pointInPolygon(p.x, p.z, pts)) ?? null
         }
       }
-      if (known) {
+      /** 전각이면 용마루까지의 높이(m) */
+      let hallHeight = 0
+      const [midX, midZ] = [(minX + maxX) / 2, (minZ + maxZ) / 2]
+      if (walls && pointInPolygon(midX, midZ, walls)) {
+        if (area > HANOK_MAX_AREA) floors = PALACE_MODERN_FLOORS
+        else {
+          const hall = halls.find((h) => h.x > minX && h.x < maxX && h.z > minZ && h.z < maxZ)
+          kind = hall?.double ? KIND.hanokDouble : KIND.hanok
+          hallHeight = hall?.height ?? 5 + Math.min(4, Math.sqrt(area) * 0.15)
+        }
+      } else if (known) {
         floors = known.floors
         withLevels++
         if (floors >= 10 && kind !== KIND.apartment) kind = KIND.tower
@@ -168,7 +186,7 @@ export function buildBuildings({ sheets, toLocal, extent, sampleHeight, levels }
         high = Math.max(high, h)
       }
       const base = low - 0.5
-      const height = high - base + floors * FLOOR
+      const height = high - base + (hallHeight || floors * FLOOR)
 
       out.push(pts.length, kind, Math.round(base * UNIT), Math.round(height * UNIT))
       for (const p of pts) out.push(Math.round(p.x * UNIT), Math.round(p.z * UNIT))
