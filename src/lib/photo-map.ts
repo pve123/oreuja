@@ -7,6 +7,12 @@ export type PhotoLayer = { rect: LocalRect; width: number; height: number; data:
 /** 'none' 인증키 없음, 'loading' 받는 중, 'ready' 받음, 'failed' 실패 */
 type PhotoStatus = 'none' | 'loading' | 'ready' | 'failed'
 
+/**
+ * 숲·바위 배치가 위성사진을 기다리는 한도(ms). 브이월드가 느리거나 멈추면 이만큼만 기다리고 그때까지 받은 사진으로 심는다.
+ * 한도가 없으면 요청이 모두 실패할 때까지 나무 없는 산이 보인다
+ */
+const PHOTO_WAIT_MS = 5000
+
 type State = {
   /** 지형 전체를 덮는 흐린 사진 */
   base: PhotoLayer | null
@@ -14,17 +20,37 @@ type State = {
   detail: PhotoLayer | null
   baseStatus: PhotoStatus
   detailStatus: PhotoStatus
+  /**
+   * 숲·바위 배치에 쓸 사진. null 이면 아직 기다리는 중이다.
+   * 한 번 정하면 코스를 바꿀 때까지 그대로 둬서, 늦게 온 사진 때문에 심어 둔 나무 자리가 바뀌지 않는다
+   */
+  placement: PhotoLayer[] | null
   setLayer: (key: 'base' | 'detail', status: PhotoStatus, layer?: PhotoLayer) => void
 }
 
-export const usePhotos = create<State>((set) => ({
+let waitTimer: ReturnType<typeof setTimeout> | undefined
+
+export const usePhotos = create<State>((set, get) => ({
   base: null,
   detail: null,
   // 인증키가 있으면 처음부터 받는 중으로 둬서, 숲·바위가 사진 없이 한 번 놓였다가 다시 놓이며 튀지 않게 한다
   baseStatus: VWORLD_KEY ? 'loading' : 'none',
   detailStatus: VWORLD_KEY ? 'loading' : 'none',
-  setLayer: (key, status, layer) =>
-    set(key === 'base' ? { baseStatus: status, base: layer ?? null } : { detailStatus: status, detail: layer ?? null }),
+  placement: VWORLD_KEY ? null : [],
+  setLayer: (key, status, layer) => {
+    set(key === 'base' ? { baseStatus: status, base: layer ?? null } : { detailStatus: status, detail: layer ?? null })
+    const settle = () => {
+      clearTimeout(waitTimer)
+      const { placement, detail, base } = get()
+      // 선명한 사진을 먼저 넣는다 (samplePhoto 가 앞에서부터 찾는다)
+      if (!placement) set({ placement: [detail, base].filter((l): l is PhotoLayer => l !== null) })
+    }
+    if (status === 'loading') {
+      set({ placement: null })
+      clearTimeout(waitTimer)
+      waitTimer = setTimeout(settle, PHOTO_WAIT_MS)
+    } else if (get().baseStatus !== 'loading' && get().detailStatus !== 'loading') settle()
+  },
 }))
 
 /** 캔버스에 그린 위성사진에서 픽셀을 꺼낸다 */
