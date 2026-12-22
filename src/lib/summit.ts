@@ -45,6 +45,7 @@ const VIEW_TARGETS: Record<string, { lat: number; lon: number }> = {
   옥녀봉: { lat: 37.5125, lon: 127.087 },
   불암산: { lat: 37.6525, lon: 126.982 }, // 노원 시가지 너머 북한산 능선
   주봉: { lat: 37.6525, lon: 126.982 }, // 수락산에서도 북한산 능선
+  우이암: { lat: 37.6637, lon: 127.0952 }, // 도봉과 노원 시가지 너머 불암산
 }
 /** 대표 풍경 쪽을 가까운 지형이 이 각도(라디안)보다 높이 가리면 쓰지 않는다. 사진에 비탈만 찍히지 않게 */
 const VIEW_BLOCKED = THREE.MathUtils.degToRad(12)

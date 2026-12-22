@@ -13,5 +13,12 @@
   },
   "encoding": "uint16",
   "far": true,
-  "ridge": true
+  "ridge": true,
+  "buildings": true,
+  "city": {
+    "minX": -4404,
+    "maxX": 2202,
+    "minZ": -2338,
+    "maxZ": 5009
+  }
 }
