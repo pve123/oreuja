@@ -17,12 +17,14 @@ import { Landmarks } from './Landmarks'
 import { TrailDetails } from './TrailDetails'
 import { Rocks } from './Rocks'
 import { Buildings } from './Buildings'
+import { photoLight, preparePhotoLight } from './photo-light'
 import { Avatar } from './Avatar'
 import { Colliders } from './Colliders'
 import { cameraBlockers } from '../lib/obstacles'
 import type { HikerHandle } from './Hiker'
 import { composePhoto } from '../lib/photo'
 import { occlusionUniforms } from '../lib/occlusion'
+import { daylight } from '../lib/daylight'
 import { PHOTO_CAMERA_BACK, PHOTO_CAMERA_RISE, PHOTO_LOOK_AHEAD, PHOTO_LOOK_DROP, summitVista } from '../lib/summit'
 import { Daylight } from './Daylight'
 import { AVATARS, type AvatarKind } from '../lib/avatars'
@@ -184,6 +186,8 @@ const AUTO_TURN_FIRST_PACE = 0.15
 const AUTO_RECENTER_MS = 2500
 /** 기념사진 말풍선 꼬리 끝을 둘 높이(발에서 m). 만세 동작으로 든 스틱 끝보다 조금 위 */
 const PHOTO_BUBBLE_HEIGHT = 2.6
+/** 한밤 기념사진에서 캐릭터를 비추는 빛의 세기. 낮에는 켜지 않고 해 질 무렵부터 건물 불빛과 함께 세진다 */
+const PHOTO_LIGHT = 0.45
 /** 뛰어오르는 빠르기(m/s). 약 1m 높이까지 뛴다 */
 const JUMP_SPEED = 5.5
 /** 중력(m/s²). 실제(9.8)보다 세게 해서 경쾌하게 */
@@ -735,6 +739,8 @@ function WorldScene({ terrain, trail }: Props) {
     if (game.mode === 'photo') {
       // 카메라는 오르막 쪽, 아바타는 카메라를 바라봄 → 트인 풍경이 배경
       hiker.current.group.rotation.y = Math.atan2(-vista.x, -vista.z)
+      preparePhotoLight(hiker.current.group)
+      photoLight.value = PHOTO_LIGHT * daylight.cityLights
       // 정상부 바위 둔덕이 아바타 발끝을 가리면 몸 전체가 보일 때까지 카메라를 0.5m 씩 (최대 10m) 올린다
       const feet = new THREE.Vector3(pos.x, pos.y + 0.2, pos.z)
       const shot = pos.clone().addScaledVector(vista, -PHOTO_CAMERA_BACK).setY(pos.y + PHOTO_CAMERA_RISE)
@@ -754,6 +760,7 @@ function WorldScene({ terrain, trail }: Props) {
       return
     }
     photoFrames.current = 0
+    photoLight.value = 0
 
     // 바라보는 높이는 몸보다 느리게 따라가, 계단을 오르거나 점프할 때 화면이 덜컹거리지 않게 한다 (점프는 더 느리게)
     // 처음·다시 오르기·코스 바꾸기로 자리를 옮겼거나 3m 넘게 어긋나면 바로 맞춘다. 공중 높이 계산보다 먼저 해야 NaN 이 카메라에 섞이지 않는다
