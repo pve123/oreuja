@@ -2,6 +2,9 @@ import { BrightnessContrast, EffectComposer, HueSaturation, SSAO, ToneMapping, V
 import { ToneMappingMode } from 'postprocessing'
 import { IS_TOUCH } from '../lib/device'
 
+/** 앰비언트 오클루전을 계산하는 해상도 비율. 그늘은 흐릿해서 절반으로 줄여도 티가 나지 않는데, 화면 크기 그대로면 GPU 시간의 약 40%를 쓴다 */
+const AO_RESOLUTION = 0.5
+
 /**
  * 화면 후처리. 잘 만든 게임처럼 물체가 땅·서로 닿는 곳에 그늘을 넣어(앰비언트 오클루전) 돌·계단·나무가 떠 보이지 않게 하고,
  * 톤 매핑한 뒤 색을 조금 다듬고 가장자리를 살짝 어둡게 한다. 톤 매핑은 렌더러 대신 후처리에서 한 번 한다 (App 의 Canvas 는 NoToneMapping).
@@ -20,7 +23,7 @@ export function PostEffects() {
   if (IS_TOUCH) return <EffectComposer multisampling={0}>{grade}</EffectComposer>
   return (
     // SSAO 는 법선 버퍼가 필요하다. (N8AO 2.0.1 은 three 0.187 에서 렌더 타깃 오류가 나서 postprocessing 의 SSAO 를 쓴다)
-    <EffectComposer multisampling={4} enableNormalPass>
+    <EffectComposer multisampling={4} enableNormalPass resolutionScale={AO_RESOLUTION}>
       <SSAO
         samples={16}
         rings={4}

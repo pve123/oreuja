@@ -125,4 +125,4 @@ cp .env.example .env.local   # VITE_VWORLD_KEY=... 를 채운다
 
 터치 조작은 `src/ui/TouchControls.tsx` 와 `src/scene/player/steering.ts` 에 있다. 걷는 동안에는 Screen Wake Lock API 로 화면이 꺼지지 않게 한다(`src/lib/wakeLock.ts`).
 
-터치 기기는 그림자 지도를 절반으로 줄이고 앰비언트 오클루전과 멀티샘플링을 끈다. 화소 배율은 폰 1.5배, 컴퓨터 2배에서 시작해 초당 프레임이 40 아래로 떨어지면 0.25 씩 내리고 여유가 생기면 다시 올린다(`src/App.tsx`).
+터치 기기는 그림자 지도를 절반으로 줄이고 앰비언트 오클루전과 멀티샘플링을 끈다. 화소 배율은 폰 1.5배, 컴퓨터 2배에서 시작한다. 25ms 넘게 걸린 장이 1.5초 동안 4%를 넘으면 한 단계(0.25) 내린다(`src/scene/AdaptiveQuality.tsx`). 초당 평균이 55장이어도 몇 장씩 늦으면 버벅여 보여서 평균 대신 늦은 장의 비율을 본다.

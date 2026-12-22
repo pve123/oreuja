@@ -38,6 +38,7 @@ import { SummitFlag } from './SummitFlag'
 import { SummitRock } from './SummitRock'
 import { Terrain } from './Terrain'
 import { TrailDetails } from './TrailDetails'
+import { WarmUp } from './WarmUp'
 
 /** 북한산 능선이 보이는 산에서 안개가 끝까지 짙어지는 거리(m). 보통(6km)대로면 산 지형 끝자락이 더 먼 북한산보다 하얗게 뜬다 */
 const RIDGE_FOG_END = 12000
@@ -235,6 +236,7 @@ function WorldScene({ terrain, trail }: Props) {
       <Landmarks terrain={terrain} trail={trail} />
       <Avatar ref={hiker} kind={avatar} />
       <Peers terrain={terrain} trail={trail} />
+      <WarmUp trail={trail} />
       <PostEffects />
       <OrbitControls
         ref={controls}
