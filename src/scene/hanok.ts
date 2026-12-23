@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Building } from './Buildings'
+import type { Building } from '../lib/buildings'
 
 const WALL = new THREE.Color('#9c5140')
 const ROOF = new THREE.Color('#47525a')

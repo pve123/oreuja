@@ -33,5 +33,5 @@ export function subscribeObstacles(fn: () => void) {
   }
 }
 
-/** 카메라 스프링 암이 부딪히는 충돌체 번호 (지형·계단 경사로·랜드마크). 나무와 바위는 가림 셰이더가 줄여 주므로 카메라를 당기지 않는다 */
+/** 카메라 스프링 암이 부딪히는 충돌체 번호 (지형·계단 경사로·건물·랜드마크). 나무와 바위는 가림 셰이더가 줄여 주므로 카메라를 당기지 않는다 */
 export const cameraBlockers = new Set<number>()
