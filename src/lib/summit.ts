@@ -39,6 +39,7 @@ const VIEW_TARGETS: Record<string, { lat: number; lon: number }> = {
   백운대: { lat: 37.6602237, lon: 126.9801803 }, // 인수봉
   신선대: { lat: 37.6586301, lon: 126.9780032 }, // 북한산 백운대
   인왕산: { lat: 37.564972, lon: 126.980641 }, // 왼쪽에 경복궁, 오른쪽에 남산서울타워가 함께 드는 명동 쪽
+  북악산: { lat: 37.5645, lon: 126.9795 }, // 경복궁과 세종로 너머 남산서울타워
   연주대: { lat: 37.505249, lon: 127.048328 }, // 폰 세로 사진에도 롯데월드타워가 드는 강남 쪽
   매봉: { lat: 37.5125, lon: 127.087 }, // 롯데월드타워가 가운데에서 조금 오른쪽에 드는 잠실 쪽
   이수봉: { lat: 37.5125, lon: 127.087 },
@@ -50,6 +51,23 @@ const VIEW_TARGETS: Record<string, { lat: number; lon: number }> = {
   주봉: { lat: 37.6525, lon: 126.982 }, // 수락산에서도 북한산 능선
   우이암: { lat: 37.6637, lon: 127.0952 }, // 도봉과 노원 시가지 너머 불암산
 }
+/** 정상이 숲에 덮여 풍경을 가리는 산에서 사진 앞쪽 나무를 비울 거리(m). 정상 이름으로 찾는다 */
+const OPEN_VIEW: Record<string, number> = { 북악산: 60 }
+/** 그때 풍경 쪽 가운데에서 양옆으로 비우는 각도의 코사인 (약 32°) */
+const OPEN_VIEW_COS = Math.cos(THREE.MathUtils.degToRad(32))
+
+/** (x, z) 의 나무가 정상 기념사진의 풍경을 가리는지 판정하는 함수 */
+export function makeBlocksView(terrain: Terrain, trail: Trail) {
+  const range = OPEN_VIEW[trail.data.summit] ?? 0
+  const top = trail.positionAt(trail.length)
+  const vista = summitVista(terrain, trail)
+  return (x: number, z: number) => {
+    const [dx, dz] = [x - top.x, z - top.z]
+    const away = Math.hypot(dx, dz)
+    return away < range && dx * vista.x + dz * vista.z > away * OPEN_VIEW_COS
+  }
+}
+
 /** 대표 풍경 쪽을 가까운 지형이 이 각도(라디안)보다 높이 가리면 쓰지 않는다. 사진에 비탈만 찍히지 않게 */
 const VIEW_BLOCKED = THREE.MathUtils.degToRad(12)
 

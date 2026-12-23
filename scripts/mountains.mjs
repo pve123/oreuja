@@ -390,6 +390,77 @@ const INWANGSAN_COURSES = [
   },
 ]
 
+const BUGAKSAN_SUMMIT = { name: '북악산', osmId: 2668271331, elevation: 342 }
+// 청와대 뒤쪽(춘추관, 백악정)에서 오르는 길은 OSM 에 폐쇄로 표시된 구간이 섞여 있고 지금 열려 있는지 확인하지 못해 코스를 내지 않는다
+const BUGAKSAN_COURSES = [
+  // 창의문에서 한양도성 성벽을 따라 계단으로 곧장 오른다. 가장 짧고 가파르다
+  {
+    id: 'bugaksan-changuimun',
+    mountain: '북악산',
+    name: '창의문 코스',
+    level: '보통',
+    start: { name: '창의문', lat: 37.59257, lon: 126.96674 },
+    summit: BUGAKSAN_SUMMIT,
+    checkpoints: [
+      { name: '돌고래쉼터', lat: 37.5936, lon: 126.97043, note: '창의문에서 계단을 오르면 처음 만나는 쉼터. 여기서 남서자락 길이 갈라진다' },
+      { name: '백악쉼터', lat: 37.59365, lon: 126.97283, note: '정상 바로 아래 쉼터. 마지막 계단이 남았다' },
+    ],
+  },
+  // 돌고래쉼터에서 산 남서쪽 비탈을 돌아 만세동방으로 간다. 2026년 10월 17일에 열린 길이다
+  {
+    id: 'bugaksan-namseo',
+    mountain: '북악산',
+    name: '남서자락 코스',
+    level: '보통',
+    start: { name: '창의문', lat: 37.59257, lon: 126.96674 },
+    summit: BUGAKSAN_SUMMIT,
+    via: [
+      { lat: 37.59092, lon: 126.97207 },
+      { lat: 37.59254, lon: 126.97535 },
+      { lat: 37.59305, lon: 126.97513 },
+      { lat: 37.59383, lon: 126.97455 },
+    ],
+    checkpoints: [
+      { name: '돌고래쉼터', lat: 37.5936, lon: 126.97043, note: '여기서 성벽을 벗어나 2026년에 열린 남서자락 길로 들어선다' },
+      { name: '만세동방 약수', lat: 37.5923, lon: 126.97543, note: '바위에 만세동방 글귀가 새겨진 약수터. 물은 마실 수 없다' },
+      { name: '1·21 사태 소나무', lat: 37.59383, lon: 126.97409, note: '1968년 총격전의 탄흔이 남은 소나무. 정상이 코앞이다' },
+    ],
+  },
+  // 삼청공원 골짜기로 올라 청운대쉼터에서 성벽을 만난다
+  {
+    id: 'bugaksan-samcheong',
+    mountain: '북악산',
+    name: '삼청공원 코스',
+    level: '보통',
+    start: { name: '삼청공원', lat: 37.5893, lon: 126.9845 },
+    summit: BUGAKSAN_SUMMIT,
+    checkpoints: [
+      { name: '청운대쉼터', lat: 37.59564, lon: 126.97534, note: '골짜기를 벗어나 한양도성을 만나는 쉼터' },
+      { name: '청운대', lat: 37.59486, lon: 126.97535, note: '해발 293m. 남쪽으로 경복궁과 세종로가, 북쪽으로 북한산이 보인다' },
+      { name: '1·21 사태 소나무', lat: 37.59383, lon: 126.97409, note: '1968년 총격전의 탄흔이 남은 소나무. 정상이 코앞이다' },
+    ],
+  },
+  // 와룡공원에서 한양도성을 따라 숙정문을 지나 오른다
+  {
+    id: 'bugaksan-sukjeongmun',
+    mountain: '북악산',
+    name: '숙정문 코스',
+    level: '보통',
+    start: { name: '와룡공원', lat: 37.5914, lon: 126.9914 },
+    summit: BUGAKSAN_SUMMIT,
+    // 첫 지점은 말바위 옆 바깥 계단을 내려간 곳. 가장 짧은 길은 말바위 옆 계단에서 좁게 되꺾여 「걷기」가 앞뒤를 가리지 못한다
+    via: [{ lat: 37.59464, lon: 126.98522 }],
+    checkpoints: [
+      { name: '말바위', lat: 37.59342, lon: 126.98598, note: '삼청공원 위 능선의 바위. 옆 전망대에서 시내가 내려다보인다', maxOffset: 60 },
+      { name: '숙정문', lat: 37.5956, lon: 126.9811, note: '한양도성 사대문의 북문' },
+      { name: '촛대바위', lat: 37.59683, lon: 126.97822, note: '숙정문을 지나 길 옆 능선에 선 바위', maxOffset: 60 },
+      { name: '청운대쉼터', lat: 37.59564, lon: 126.97534, note: '삼청공원에서 올라온 길과 만나는 쉼터' },
+      { name: '청운대', lat: 37.59486, lon: 126.97535, note: '해발 293m. 남쪽으로 경복궁과 세종로가, 북쪽으로 북한산이 보인다' },
+      { name: '1·21 사태 소나무', lat: 37.59383, lon: 126.97409, note: '1968년 총격전의 탄흔이 남은 소나무. 정상이 코앞이다' },
+    ],
+  },
+]
+
 // 아차산과 용마산은 능선 하나로 이어져 있어 산 하나로 묶는다
 // 가장 높은 3보루(296m)는 유적이라 OSM 에 출입 금지로 올라 있다. 등산로가 지나는 북쪽 봉우리 4보루를 아차산의 도착점으로 둔다
 const ACHASAN_SUMMIT = { name: '4보루', osmId: 4551691778, elevation: 284 }
@@ -597,5 +668,18 @@ export const MOUNTAINS = [
     far: true,
     ridge: true,
     courses: SAPAESAN_COURSES,
+  },
+  {
+    id: 'bugaksan',
+    name: '북악산',
+    elevation: 342,
+    // 서쪽 인왕산 정상과 남쪽 경복궁, 동쪽 와룡공원까지 담는다
+    bbox: { south: 37.572, west: 126.955, north: 37.612, east: 126.998 },
+    sheets: ['37608059', '37608060', '37608069', '37608070', '37608079', '37608080'],
+    buildings: true,
+    palace: GYEONGBOKGUNG,
+    far: true,
+    ridge: true,
+    courses: BUGAKSAN_COURSES,
   },
 ]

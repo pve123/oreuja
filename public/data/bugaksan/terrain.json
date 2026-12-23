@@ -1,0 +1,18 @@
+{
+  "width": 508,
+  "height": 597,
+  "minX": -1903.686485575538,
+  "maxX": 1896.878779824982,
+  "minZ": -2232.591581971514,
+  "maxZ": 2234.208468341446,
+  "minHeight": 16.401216506958008,
+  "maxHeight": 342.22198486328125,
+  "origin": {
+    "lat": 37.592,
+    "lon": 126.9765
+  },
+  "encoding": "uint16",
+  "buildings": true,
+  "far": true,
+  "ridge": true
+}

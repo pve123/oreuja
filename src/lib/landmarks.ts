@@ -10,6 +10,7 @@ import { BODY_RADIUS, type Obstacle } from './obstacles'
  * - temple: 절·암자(인수암, 보리사, 대동사). 붉은 기둥, 기와지붕, 연등
  * - hut: 산장(백운산장)·대피소(도봉산대피소). 막돌 벽에 처마가 넓은 낮은 지붕을 얹은 돌 산장. 대피소는 연두색 2층을 더 얹는다
  * - gate: 성문(백운봉암문). 이름에 암문·성문이 든 곳. 등산로가 위가 평평한 네모 문 사이로 지나간다
+ * - fortress: 도성 대문(숙정문). 산성 대문과 같은 모형을 등산로 옆 성벽 자리에 세운다
  * - ruins: 문터(수문터). 무너진 성벽 터
  * - waterfall: 폭포(개연폭포). 비스듬한 너럭바위를 타고 미끄러져 내리는 물줄기와 얕은 물웅덩이
  * - junction: 갈림길(소귀천계곡 갈림길, 철탑삼거리). 화살표 판 세 장이 서로 다른 쪽을 가리키는 이정표 기둥
@@ -32,6 +33,7 @@ type LandmarkKind =
   | 'temple'
   | 'hut'
   | 'gate'
+  | 'fortress'
   | 'ruins'
   | 'waterfall'
   | 'boulder'
@@ -48,7 +50,7 @@ type LandmarkKind =
   | 'sign'
   | 'trailhead'
 
-/** 산성 대문(북한산성 대동문) 크기(m): 문구멍 반폭, 홍예가 시작하는 높이, 성벽 반길이·높이·두께 (src/scene/landmarks/FortressGate.tsx) */
+/** 산성 대문(북한산성 대동문, 한양도성 숙정문) 크기(m): 문구멍 반폭, 홍예가 시작하는 높이, 성벽 반길이·높이·두께 (src/scene/landmarks/FortressGate.tsx) */
 export const FORTRESS = { half: 1.5, spring: 2.4, wall: 10, top: 5.2, depth: 3 }
 
 /** 산성 대문 충돌 원 (+z 가 진행 방향). 문구멍 양옆 벽을 1.15m 간격 원으로 막는다 */
@@ -66,6 +68,7 @@ export const LANDMARK_ICON: Record<LandmarkKind, string> = {
   temple: '🏮',
   hut: '🏠',
   gate: '🏯',
+  fortress: '🏯',
   ruins: '🧱',
   waterfall: '💧',
   boulder: '🪨',
@@ -97,6 +100,7 @@ export function landmarkKind(name: string): LandmarkKind {
   if (name.includes('문터')) return 'ruins'
   // 성문은 암문·성문만. 우이암 코스의 하늘문처럼 「문」이 든 다른 지점은 표지판으로 둔다
   if (name.includes('암문') || name.includes('성문')) return 'gate'
+  if (name.includes('숙정문')) return 'fortress'
   if (name.includes('깔딱')) return 'pass'
   if (name.endsWith('재') || name.includes('고개')) return 'cairn'
   if (name.endsWith('암') || name.endsWith('사')) return 'temple'
@@ -153,6 +157,7 @@ const SPECS: Record<LandmarkKind, Spec> = {
       { x: 4, z: 2, r: 1, height: 2.2 },
     ],
   },
+  fortress: { side: 9, clear: 11, label: 10.5, footprint: [8, 3], colliders: FORTRESS_COLLIDERS },
   ruins: { side: 0, clear: 5, label: 2.4, footprint: [8, 1.4], colliders: circleGrid([-3.7, -2.8, -1.9, 1.9, 2.8, 3.7], [0], 0.5, 1.1) },
   waterfall: {
     side: 11,

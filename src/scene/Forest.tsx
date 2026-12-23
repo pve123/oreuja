@@ -11,7 +11,7 @@ import { makeLandmarkClear } from '../lib/landmarks'
 import { setObstacles } from '../lib/obstacles'
 import { CANOPY_CENTER, DETAIL_VARIANTS, DetailTrees } from './DetailTrees'
 import { IS_TOUCH } from '../lib/device'
-import { PHOTO_CAMERA_BACK, distanceToSegmentXZ, summitVista } from '../lib/summit'
+import { PHOTO_CAMERA_BACK, distanceToSegmentXZ, makeBlocksView, summitVista } from '../lib/summit'
 
 const TREE_COUNT = 30000
 const NEAR_TRAIL_SHARE = 0.45 // 절반 가까이는 등산로 250m 안에 심어 걸으며 보이게 한다
@@ -113,6 +113,7 @@ export function Forest({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
     const start = trail.points[0]
     const top = trail.points[trail.points.length - 1]
     const photoCamera = top.clone().addScaledVector(summitVista(terrain, trail), -(PHOTO_CAMERA_BACK + 3))
+    const blocksView = makeBlocksView(terrain, trail)
     const usePhoto = layers.length > 0
     const out: Tree[] = []
     const q = new THREE.Quaternion()
@@ -145,7 +146,7 @@ export function Forest({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
       const scale = new THREE.Vector3(s * (0.85 + rand() * 0.3), s * (0.85 + rand() * 0.4), s * (0.85 + rand() * 0.3))
       const variant = Math.floor(rand() * DETAIL_VARIANTS)
       // 기념사진 시야는 나무를 다 만든 뒤에 거른다. 앞에서 건너뛰면 난수 순서가 밀려 다른 산 숲의 나무 자리가 모두 바뀐다
-      if (distanceToSegmentXZ(x, z, top, photoCamera) < PHOTO_VIEW_CLEARANCE) continue
+      if (distanceToSegmentXZ(x, z, top, photoCamera) < PHOTO_VIEW_CLEARANCE || blocksView(x, z)) continue
       // 밑동을 30cm 묻어 비탈에서 뿌리가 뜨지 않게 한다
       out.push({ matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y - 0.3, z), q, scale), color, pine, variant })
     }

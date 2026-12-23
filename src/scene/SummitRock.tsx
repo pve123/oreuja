@@ -131,7 +131,7 @@ export function SummitRock({ terrain, trail }: { terrain: Terrain; trail: Trail 
       {decor.hermitage && <Hermitage base={at(16, -3)} top={top} facing={facing} />}
       {gate && (
         <group position={gate.pos} rotation={[0, gate.heading, 0]}>
-          <FortressGate />
+          <FortressGate title="大東門" />
         </group>
       )}
     </group>

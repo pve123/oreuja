@@ -8,6 +8,7 @@ import { useGame } from '../../lib/store'
 import { BookLounge } from './BookLounge'
 import { Boulder } from './Boulder'
 import { Cairn } from './Cairn'
+import { FortressGate } from './FortressGate'
 import { Gate } from './Gate'
 import { Hut } from './Hut'
 import { Junction } from './Junction'
@@ -97,6 +98,8 @@ function LandmarkBody({ landmark, trail }: { landmark: Landmark; trail: Trail })
       return <Hut twoStory={landmark.name.includes('대피소')} />
     case 'gate':
       return <Gate />
+    case 'fortress':
+      return <FortressGate title="肅靖門" />
     case 'ruins':
       return <Ruins seed={landmark.distance} />
     case 'waterfall':
