@@ -50,11 +50,59 @@ function pineCanopy() {
   return mergeGeometries(layers)!
 }
 
+/** 숲을 나누는 구역 한 변(m). 구역마다 따로 그려 카메라 뒤쪽 나무는 GPU 로 보내지 않는다 */
+const BLOCK_SIZE = 400
+
+type Shapes = { broadleaf: THREE.BufferGeometry; pine: THREE.BufferGeometry; trunk: THREE.BufferGeometry }
+type Materials = { canopy: THREE.Material; trunk: THREE.Material; depth: THREE.Material }
+
+/** 나무를 구역별로 묶는다 */
+function groupByBlock(trees: Tree[]) {
+  const blocks = new Map<string, Tree[]>()
+  for (const tree of trees) {
+    const e = tree.matrix.elements // 12, 14 번이 위치 x, z
+    const key = `${Math.floor(e[12] / BLOCK_SIZE)},${Math.floor(e[14] / BLOCK_SIZE)}`
+    const block = blocks.get(key)
+    if (block) block.push(tree)
+    else blocks.set(key, [tree])
+  }
+  return [...blocks]
+}
+
+/** 같은 도형 나무들을 한 번에 그린다. depth 를 주면 그림자도 드리운다 */
+function TreeInstances({ trees, geometry, material, depth, tinted }: { trees: Tree[]; geometry: THREE.BufferGeometry; material: THREE.Material; depth?: THREE.Material; tinted?: boolean }) {
+  const ref = useRef<THREE.InstancedMesh>(null!)
+  useLayoutEffect(() => {
+    const mesh = ref.current
+    trees.forEach((t, i) => {
+      mesh.setMatrixAt(i, t.matrix)
+      if (tinted) mesh.setColorAt(i, t.color)
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    // 화면 밖 판정 범위를 이 구역 나무 위치로 잰다
+    mesh.computeBoundingSphere()
+  }, [trees, tinted])
+  return <instancedMesh ref={ref} args={[geometry, material, trees.length]} castShadow={depth !== undefined} customDepthMaterial={depth} />
+}
+
+/** 숲 한 구역: 활엽수 수관, 소나무 수관, 줄기 */
+function ForestBlock({ trees, shapes, materials }: { trees: Tree[]; shapes: Shapes; materials: Materials }) {
+  const broadleaf = useMemo(() => trees.filter((t) => !t.pine), [trees])
+  const pines = useMemo(() => trees.filter((t) => t.pine), [trees])
+  // 그림자는 캐릭터 둘레 60m 에만 생기고 그 안은 정밀 나무가 그림자를 만든다. 폰에서는 도형 나무를 그림자용으로 한 번 더 그리지 않는다
+  const depth = IS_TOUCH ? undefined : materials.depth
+  return (
+    <>
+      {broadleaf.length > 0 && <TreeInstances trees={broadleaf} geometry={shapes.broadleaf} material={materials.canopy} depth={depth} tinted />}
+      {pines.length > 0 && <TreeInstances trees={pines} geometry={shapes.pine} material={materials.canopy} depth={depth} tinted />}
+      <TreeInstances trees={trees} geometry={shapes.trunk} material={materials.trunk} />
+    </>
+  )
+}
+
 /** 지형 위에 나무를 심는다. 위성사진이 있으면 사진에서 숲인 곳에만, 사진 색으로 심는다 */
 export function Forest({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
-  const broadleaf = useRef<THREE.InstancedMesh>(null!)
-  const pines = useRef<THREE.InstancedMesh>(null!)
-  const trunks = useRef<THREE.InstancedMesh>(null!)
   const { settled, layers } = usePhotoLayers()
 
   const trees = useMemo<Tree[]>(() => {
@@ -138,34 +186,13 @@ export function Forest({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
     [],
   )
 
-  useLayoutEffect(() => {
-    let broadleafCount = 0
-    let pineCount = 0
-    trees.forEach((t, i) => {
-      const mesh = t.pine ? pines.current : broadleaf.current
-      const k = t.pine ? pineCount++ : broadleafCount++
-      mesh.setMatrixAt(k, t.matrix)
-      mesh.setColorAt(k, t.color)
-      trunks.current.setMatrixAt(i, t.matrix)
-    })
-    broadleaf.current.count = broadleafCount
-    pines.current.count = pineCount
-    trunks.current.count = trees.length
-    for (const mesh of [broadleaf.current, pines.current, trunks.current]) {
-      mesh.instanceMatrix.needsUpdate = true
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-      // 화면 밖 판정 범위를 새 나무 위치로 다시 잰다 (처음 0그루일 때 잰 범위가 남아 숲이 통째로 안 보이는 것을 막는다)
-      mesh.computeBoundingSphere()
-    }
-  }, [trees])
+  const blocks = useMemo(() => groupByBlock(trees), [trees])
 
   return (
     <group>
-      {/* 그림자는 캐릭터 둘레 60m 에만 생기고 그 안은 정밀 나무가 그림자를 만든다. 폰에서는 도형 나무 2만여 그루를
-          그림자용으로 한 번 더 그리지 않는다 (폰 화면 삼각형의 약 30%) */}
-      <instancedMesh ref={broadleaf} args={[shapes.broadleaf, materials.canopy, TREE_COUNT]} castShadow={!IS_TOUCH} customDepthMaterial={materials.depth} />
-      <instancedMesh ref={pines} args={[shapes.pine, materials.canopy, TREE_COUNT]} castShadow={!IS_TOUCH} customDepthMaterial={materials.depth} />
-      <instancedMesh ref={trunks} args={[shapes.trunk, materials.trunk, TREE_COUNT]} />
+      {blocks.map(([key, blockTrees]) => (
+        <ForestBlock key={key} trees={blockTrees} shapes={shapes} materials={materials} />
+      ))}
       {/* 정밀 모델은 받는 동안 도형 나무가 그대로 보인다 */}
       <Suspense fallback={null}>
         <DetailTrees trees={trees} />
