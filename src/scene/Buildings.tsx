@@ -1,15 +1,14 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { BUILDING_UNIT, type Terrain, type Trail } from '../lib/data'
+import { roofTriangles, standingBuildings, type Building } from '../lib/buildings'
+import type { Terrain, Trail } from '../lib/data'
 import { addHanok } from './hanok'
 import { daylight } from '../lib/daylight'
 import { samplePhoto, usePhotos } from '../lib/photo-map'
 
 /** 건물을 이 크기(m)의 칸으로 나눠 메시를 따로 만든다. 화면 밖 칸은 그리지 않게 된다 */
 const TILE = 1000
-/** 등산로에서 이만큼(m) 안에 꼭짓점이 드는 건물은 세우지 않는다. 들머리 골목에서 카메라가 벽 속으로 들어가지 않게 */
-const TRAIL_CLEARANCE = 9
 /** 벽 아래쪽을 이만큼 어둡게 칠해 건물이 땅에 붙어 보이게 한다 */
 const WALL_FOOT_SHADE = 0.72
 /** 지붕에 위성사진 색을 섞는 정도 (0~1). 위에서 내려다본 동네 색이 실제와 비슷해진다 */
@@ -87,22 +86,6 @@ const hash01 = (x: number, z: number) => {
 const HANOK = 6
 const HANOK_DOUBLE = 7
 
-export type Building = { kind: number; base: number; top: number; outline: THREE.Vector2[] }
-
-/** buildings.bin 을 건물 목록으로 푼다. 한 채는 [꼭짓점 수, 종류, 바닥 높이, 건물 높이, x0, z0, …] 이다 */
-function decode(data: Int16Array) {
-  const list: Building[] = []
-  for (let i = 0; i < data.length; ) {
-    const n = data[i]
-    const base = data[i + 2] / BUILDING_UNIT
-    const outline: THREE.Vector2[] = []
-    for (let k = 0; k < n; k++) outline.push(new THREE.Vector2(data[i + 4 + k * 2] / BUILDING_UNIT, data[i + 5 + k * 2] / BUILDING_UNIT))
-    list.push({ kind: data[i + 1], base, top: base + data[i + 3] / BUILDING_UNIT, outline })
-    i += 4 + n * 2
-  }
-  return list
-}
-
 /** 건물 여러 채를 벽과 지붕으로 이뤄진 메시 하나로 합친다. 색은 꼭짓점마다 칠한다 */
 function mergeBuildings(buildings: Building[], roofColor: (b: Building) => THREE.Color | null) {
   const positions: number[] = []
@@ -156,10 +139,10 @@ function mergeBuildings(buildings: Building[], roofColor: (b: Building) => THREE
       indices.push(at, at + 2, at + 1, at, at + 3, at + 2)
     }
 
-    // 지붕: 윤곽을 삼각형으로 나눈다 (오목한 ㄱ·ㄷ 자 건물도 된다)
+    // 지붕
     const at = positions.length / 3
     for (const p of b.outline) push(p.x, b.top, p.y, 0, 1, 0, roof, 1)
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(b.outline, [])) indices.push(at + i, at + k, at + j)
+    for (const [i, j, k] of roofTriangles(b)) indices.push(at + i, at + k, at + j)
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
@@ -173,22 +156,15 @@ function mergeBuildings(buildings: Building[], roofColor: (b: Building) => THREE
 
 /**
  * 산 둘레 시가지의 건물 (인왕산처럼 도심에 있는 산만 데이터가 있다).
- * 멀리서 보는 풍경이라 색만 칠한 상자로 세우고 해가 지면 창에 불을 켠다. 그림자는 드리우지 않는다. 부딪히지도 않는다
+ * 멀리서 보는 풍경이라 색만 칠한 상자로 세우고 해가 지면 창에 불을 켠다. 그림자는 드리우지 않는다.
+ * 걸어서 닿는 건물의 충돌체는 Colliders 가 만든다
  */
 export function Buildings({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
   const photo = usePhotos((s) => s.base)
 
   const geometries = useMemo(() => {
-    if (!terrain.buildings) return []
-    // 등산로 점을 칸에 나눠 담아, 길에 바짝 붙은 건물을 빨리 가려낸다
-    const near = new Set<string>()
-    const cell = (v: number) => Math.floor(v / TRAIL_CLEARANCE)
-    for (const [x, , z] of trail.data.points) {
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) near.add(`${cell(x) + dx},${cell(z) + dz}`)
-    }
     const tiles = new Map<string, Building[]>()
-    for (const b of decode(terrain.buildings)) {
-      if (b.outline.some((p) => near.has(`${cell(p.x)},${cell(p.y)}`))) continue
+    for (const b of standingBuildings(terrain, trail)) {
       const key = `${Math.floor(b.outline[0].x / TILE)},${Math.floor(b.outline[0].y / TILE)}`
       if (!tiles.has(key)) tiles.set(key, [])
       tiles.get(key)!.push(b)
@@ -206,7 +182,7 @@ export function Buildings({ terrain, trail }: { terrain: Terrain; trail: Trail }
       return rgb ? sampled.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace) : null
     }
     return [...tiles.values()].map((list) => mergeBuildings(list, roofColor))
-  }, [terrain.buildings, trail, photo])
+  }, [terrain, trail, photo])
 
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
 
