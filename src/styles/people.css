@@ -47,9 +47,16 @@
   text-align: center;
   box-shadow: 0 0 0 2px var(--navy);
 }
+/* 소리와 음악 버튼 사이에 이 버튼 자리를 비운다 */
+.sound-controls {
+  gap: calc(10px + 40px + 10px);
+}
 @media (hover: hover) and (pointer: fine) {
   .people-button {
     display: none;
+  }
+  .sound-controls {
+    gap: 8px;
   }
 }
 @media (max-width: 760px) {

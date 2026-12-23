@@ -68,7 +68,7 @@ PR 과 main 에 올라가면 GitHub Actions(`.github/workflows/ci.yml`)가 시�
 | `src/scene/landmarks/` | 이정표 모형. 절, 성문, 이름난 바위, 폭포가 한 파일씩이고 `Landmarks.tsx` 가 골라 세운다 |
 | `src/ui/` | 화면 패널. 베이스캠프(`Lobby.tsx`), 걷는 동안의 화면(`Hud.tsx`), 정상 도착 창(`SummitModal.tsx`), 같이하기, 미니맵, 터치 조작 |
 | `src/styles/` | 화면 모양. `index.css` 가 정한 순서로 읽는다 |
-| `src/lib/` | 계산과 데이터. 산과 코스 불러오기, 같이하기 연결(`net.ts`), 해 위치, 위성사진, 소리, 기념사진 |
+| `src/lib/` | 계산과 데이터. 산과 코스 불러오기, 같이하기 연결(`net.ts`), 해 위치, 위성사진, 소리(`sound/`), 기념사진 |
 | `server/` | 같이하기 서버 |
 | `scripts/` | 지형, 등산로, 모델 데이터를 만드는 스크립트. 산과 코스 목록은 `mountains.mjs` 다 |
 | `tests/` | 코스 점검, 서버 시험, 화면 시험 |

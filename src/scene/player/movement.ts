@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { meshHeight, standHeight, type Terrain, type Trail } from '../../lib/data'
 import { easing } from '../../lib/motion'
-import { playJump } from '../../lib/sound'
+import { playJump, playLand } from '../../lib/sound/effects'
 import { groundAt, type stoneSteps } from '../../lib/steps'
 import { input } from '../../lib/store'
 import { BODY_CENTER, ROAM_LIMIT, ROAM_SOFT, type Body, type Character } from './body'
@@ -30,6 +30,8 @@ const JUMP_SPEED = 5.5
 const GRAVITY = 15
 /** 땅에 서 있을 때도 아래로 살짝 눌러 비탈에서 뜨지 않게 (m/s) */
 const GROUND_STICK = 2
+/** 이보다 오래(초) 떠 있다가 땅에 닿으면 착지 소리를 낸다. 낮은 턱과 계단을 내려올 때는 내지 않는다 */
+const LAND_SOUND_AFTER = 0.35
 /** 발이 땅보다 이만큼 아래로 내려가면 바닥을 뚫은 것으로 보고 땅 위로 올린다(m) */
 const FALL_RESCUE = 0.5
 /** 몸을 새 자리에 놓을 때 땅보다 띄우는 높이(m). 땅에 살짝 묻힌 채 시작하지 않게 */
@@ -118,6 +120,7 @@ export function moveBody(b: Body, { collider, controller }: Character, step: { x
   if (b.grounded && b.vy < 0) b.vy = -GROUND_STICK
   // 머리를 부딪히면 위로 가던 힘을 없앤다
   if (b.vy > 0 && travel.y < b.vy * dt * 0.5) b.vy = 0
+  if (b.grounded && b.airTime > LAND_SOUND_AFTER) playLand()
   b.airTime = b.grounded ? 0 : b.airTime + dt
   return Math.hypot(travel.x, travel.z)
 }

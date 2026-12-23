@@ -109,6 +109,24 @@ npx @gltf-transform/cli meshopt public/models/trees/Pine_2.glb public/models/tre
 
 Kenney 캐릭터는 압축할 때 텍스처가 GLB 안에 들어가므로 압축한 뒤 `public/models/avatars/kenney/Textures/` 는 지운다. 압축하면 좌표를 정수로 담아서 모양을 월드 좌표로 굽는 곳은 `src/lib/geometry.ts` 의 `bakeGeometry` 를 쓴다.
 
+## 소리
+
+새와 바람, 물, 풀벌레, 발소리는 CC0 녹음을 다듬어 쓴다. 종과 풍경, 소쩍새, 점프, 배경음악은 파일 없이 `src/lib/sound/` 에서 만든다. 녹음을 다시 준비하려면 아래 표의 파일을 한 폴더에 모아 압축을 풀고 스크립트를 돌린다.
+
+```bash
+node scripts/prepare-sounds.mjs "<받은 파일을 모은 폴더>"
+```
+
+| 소리 | 받는 곳 (OpenGameArt) | 파일 |
+|---|---|---|
+| 새 | https://opengameart.org/content/ambient-bird-sounds | `birds-isaiah658.ogg` |
+| 바람과 물 | https://opengameart.org/content/park-ambiences | `park_ambience_wind.wav`, `park_ambience_river.wav` |
+| 풀벌레 | https://opengameart.org/content/crickets-ambient-noise-loopable | `crickets_1.mp3` |
+| 낙엽 | https://opengameart.org/content/20-rustles-dry-leaves | `qubodup-rustle.7z` |
+| 자갈과 돌 | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | `[kdd]DifferentSteps_0.zip` |
+
+물소리는 이름에 폭포나 계곡, 약수, 샘이 든 이정표 가까이에서, 풍경 소리는 절 가까이에서 난다.
+
 ## 데이터 출처
 
 | 데이터 | 출처 | 비고 |
@@ -120,3 +138,4 @@ Kenney 캐릭터는 압축할 때 텍스처가 GLB 안에 들어가므로 압축
 | 캐릭터 모델 | Kenney Mini Characters, KayKit Adventurers (Kay Lousberg) | CC0 1.0. `public/models/avatars/` |
 | 나무 모델 | Quaternius Stylized Nature MegaKit (무료판) | CC0 1.0. 출처 표시 의무는 없지만 화면에 적는다. `public/models/trees/` |
 | 바위, 판석, 자갈 모델 | Quaternius Stylized Nature MegaKit (무료판) | CC0 1.0. `node scripts/prepare-nature.mjs "<팩 폴더>"` 로 `public/models/nature/` 에 넣는다 |
+| 자연 소리와 발소리 | OpenGameArt 의 녹음 다섯 묶음 | CC0 1.0. 출처 표시 의무는 없다. 받는 곳은 [소리](#소리)에 적었다. `public/sounds/` |
