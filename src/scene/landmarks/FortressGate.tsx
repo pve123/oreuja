@@ -23,10 +23,10 @@ function fortressShape() {
 }
 
 /**
- * 산성 대문 (북한산성 대동문). 마름돌 성벽에 홍예 문이 뚫리고, 성벽 위에는 흰 여장이 늘어서며,
- * 문 위에는 붉은 기둥과 단청 띠, 우진각 기와지붕을 얹은 문루가 선다. 문루 앞에 「大東門」 현판을 단다
+ * 산성 대문 (북한산성 대동문, 한양도성 숙정문). 마름돌 성벽에 홍예 문이 뚫리고, 성벽 위에는 흰 여장이 늘어서며,
+ * 문 위에는 붉은 기둥과 단청 띠, 우진각 기와지붕을 얹은 문루가 선다. 문루 앞에 title 을 쓴 현판을 단다
  */
-export function FortressGate() {
+export function FortressGate({ title }: { title: string }) {
   const wall = useMemo(() => fortressShape(), [])
   const ashlar = useMemo(() => ashlarTexture(), [])
   useEffect(() => () => ashlar.dispose(), [ashlar])
@@ -40,9 +40,9 @@ export function FortressGate() {
         g.font = 'bold 40px serif'
         g.textAlign = 'center'
         g.textBaseline = 'middle'
-        g.fillText('大東門', 96, 34)
+        g.fillText(title, 96, 34)
       }),
-    [],
+    [title],
   )
   useEffect(() => () => board.dispose(), [board])
   const red = '#a8322c'

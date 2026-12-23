@@ -52,5 +52,11 @@
     "name": "사패산",
     "elevation": 551,
     "courses": 3
+  },
+  {
+    "id": "bugaksan",
+    "name": "북악산",
+    "elevation": 342,
+    "courses": 4
   }
 ]
