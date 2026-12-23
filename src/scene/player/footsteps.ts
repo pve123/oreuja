@@ -1,6 +1,6 @@
 import type { Trail } from '../../lib/data'
 import { easing } from '../../lib/motion'
-import { playStep, type Surface } from '../../lib/sound'
+import { playStep, type Surface } from '../../lib/sound/effects'
 import { STAIR_HALF_WIDTH, STEP_SLOPE, slopeAt, stairAt, type stoneSteps, type trailGround } from '../../lib/steps'
 import { STRIDE_RAD_PER_M } from '../Hiker'
 

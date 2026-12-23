@@ -11,7 +11,7 @@
 .hud-enter .hud-top > *,
 .hud-enter .minimap,
 .hud-enter .together,
-.hud-enter .sound-toggle,
+.hud-enter .sound-controls,
 .hud-enter .attribution {
   animation: hud-enter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -29,7 +29,7 @@
   animation-delay: 0.36s;
 }
 .hud-enter .together,
-.hud-enter .sound-toggle {
+.hud-enter .sound-controls {
   --enter-from: -16px 0;
   animation-delay: 0.36s;
 }

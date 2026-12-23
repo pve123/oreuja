@@ -21,11 +21,17 @@
   color: #fff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
-.sound-toggle {
+.sound-controls {
   position: fixed;
   left: calc(16px + var(--sal));
   bottom: calc(24px + var(--sab));
   z-index: 20;
+  display: flex;
+  /* 폰에서 두 버튼 사이에 놓이는 사람 목록 버튼을 가리지 않게 */
+  pointer-events: none;
+}
+.sound-controls button {
+  pointer-events: auto;
   width: 40px;
   height: 40px;
   display: grid;
@@ -39,7 +45,7 @@
   color: var(--text);
   cursor: pointer;
 }
-.sound-toggle[aria-pressed='false'] {
+.sound-controls button[aria-pressed='false'] {
   color: var(--muted);
 }
 /* 창이 좁아지면 미니맵을 줄이고, 진행 패널이 위로 올라가는 좁은 화면에서는 숨긴다 */

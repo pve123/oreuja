@@ -112,6 +112,30 @@ test('컴퓨터: 베이스캠프에 산이 모두 뜨고 방향키로 걷는다'
   }
 })
 
+test('출발하면 소리 파일을 받고 배경음악을 켜고 끈다', async () => {
+  const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP)
+  try {
+    const files = new Set()
+    page.on('response', (r) => r.url().includes('/sounds/') && r.ok() && files.add(r.url()))
+    await page.click('.lobby-start')
+    const want = fs.readdirSync(path.join(ROOT, 'public/sounds')).length
+    for (let i = 0; i < 40 && files.size < want; i++) await wait(500)
+    assert(files.size === want, `소리 파일을 ${files.size}개만 받았다 (모두 ${want}개)`)
+    // 단추를 누른 뒤의 눌림 상태로 켜짐과 꺼짐을 본다
+    const music = '.sound-controls button:last-child'
+    const pressed = () => page.$eval(music, (b) => b.getAttribute('aria-pressed'))
+    assert((await pressed()) === 'false', '배경음악이 처음부터 켜져 있다')
+    await page.click(music)
+    assert((await pressed()) === 'true', '배경음악이 켜지지 않았다')
+    await page.click(music)
+    assert((await pressed()) === 'false', '배경음악이 꺼지지 않았다')
+    assert(!errors.length, errors.join(' | '))
+  } finally {
+    await snapOnFail(page, 'sounds')
+    await ctx.close()
+  }
+})
+
 test('코스를 바꾸면 새 코스 출발점에서 시작한다', async () => {
   const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP, { 'hiking-metaverse:control': 'free', 'hiking-metaverse:course': 'bukhansan-baegundae' })
   try {

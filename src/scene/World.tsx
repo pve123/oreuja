@@ -9,7 +9,8 @@ import { daylight } from '../lib/daylight'
 import { IS_TOUCH } from '../lib/device'
 import { localPlayer, sendEmote } from '../lib/net'
 import { occlusionUniforms } from '../lib/occlusion'
-import { setAmbience } from '../lib/sound'
+import { landmarks } from '../lib/landmarks'
+import { setAmbience } from '../lib/sound/ambience'
 import { rockyFrom, stoneSteps, trailGround } from '../lib/steps'
 import { useGame } from '../lib/store'
 import { summitVista } from '../lib/summit'
@@ -197,10 +198,11 @@ function WorldScene({ terrain, trail }: Props) {
     Object.assign(localPlayer, { course: trail.data.id, avatar: game.avatar, distance, offset, jump, mode: game.mode })
     if (hiking) localPlayer.facing = b.yaw - heading
 
-    // 산속 소리: 1초에 한 번, 높이 올라갈수록 바람이 세지고 새소리는 줄어든다
+    // 산속 소리: 1초에 한 번, 높이와 밤낮, 가까운 물과 절에 맞춘다
     if (performance.now() - ambienceAt.current > 1000) {
       ambienceAt.current = performance.now()
-      setAmbience((feet.y - terrain.minHeight) / (terrain.maxHeight - terrain.minHeight))
+      const height = (feet.y - terrain.minHeight) / (terrain.maxHeight - terrain.minHeight)
+      setAmbience({ height, night: daylight.stars, x: b.x, z: b.z, marks: landmarks(terrain, trail) })
     }
 
     // 4) 카메라
