@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { readStored, writeStored } from '../storage'
 
 /**
- * 소리 장치와 음원 파일. 자연 소리와 발소리는 CC0 녹음(public/sounds, scripts/prepare-sounds.mjs)을 틀고, 종과 음악은 Web Audio 로 만든다.
+ * 소리 장치와 음원 파일. 자연 소리와 발소리는 준비해 둔 파일(public/sounds, scripts/prepare-sounds.mjs)을 틀고, 종과 음악은 Web Audio 로 만든다.
  * 브라우저는 사용자가 한 번 누르기 전에는 소리를 막으므로, 첫 키·클릭에서 장치를 연다(unlockAudio).
  */
 

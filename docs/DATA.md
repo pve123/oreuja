@@ -111,7 +111,7 @@ Kenney 캐릭터는 압축할 때 텍스처가 GLB 안에 들어가므로 압축
 
 ## 소리
 
-새와 바람, 물, 풀벌레, 발소리는 CC0 녹음을 다듬어 쓴다. 종과 풍경, 소쩍새, 점프, 배경음악은 파일 없이 `src/lib/sound/` 에서 만든다. 녹음을 다시 준비하려면 아래 표의 파일을 한 폴더에 모아 압축을 풀고 스크립트를 돌린다.
+새와 물, 풀벌레, 발소리는 CC0 녹음을 다듬어 쓴다. 바람은 스크립트가 만든다. 야외 바람 녹음에는 지나가는 사람 목소리가 섞이기 쉽다. 종과 풍경, 소쩍새, 점프, 배경음악은 파일 없이 `src/lib/sound/` 에서 만든다. 녹음을 다시 준비하려면 아래 표의 파일을 한 폴더에 모아 압축을 풀고 스크립트를 돌린다.
 
 ```bash
 node scripts/prepare-sounds.mjs "<받은 파일을 모은 폴더>"
@@ -120,7 +120,7 @@ node scripts/prepare-sounds.mjs "<받은 파일을 모은 폴더>"
 | 소리 | 받는 곳 (OpenGameArt) | 파일 |
 |---|---|---|
 | 새 | https://opengameart.org/content/ambient-bird-sounds | `birds-isaiah658.ogg` |
-| 바람과 물 | https://opengameart.org/content/park-ambiences | `park_ambience_wind.wav`, `park_ambience_river.wav` |
+| 물 | https://opengameart.org/content/park-ambiences | `park_ambience_river.wav` |
 | 풀벌레 | https://opengameart.org/content/crickets-ambient-noise-loopable | `crickets_1.mp3` |
 | 낙엽 | https://opengameart.org/content/20-rustles-dry-leaves | `qubodup-rustle.7z` |
 | 자갈과 돌 | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | `[kdd]DifferentSteps_0.zip` |

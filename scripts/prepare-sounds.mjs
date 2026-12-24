@@ -2,6 +2,7 @@
 //
 //   node scripts/prepare-sounds.mjs "<받은 파일을 모은 폴더>"
 //
+// 바람은 녹음하지 않고 만든다. 야외 바람 녹음에는 지나가는 사람 목소리가 섞이기 쉽다.
 // 배경 소리는 끝을 처음에 겹쳐 이음매 없이 돌게 만들어 m4a 로, 발소리는 앞의 빈 곳을 잘라 wav 로 넣는다.
 // 해독과 거르기는 크롬의 Web Audio 로, m4a 변환은 macOS 의 afconvert 로 한다. CHROME_PATH 로 크롬 위치를 바꿀 수 있다.
 import fs from 'node:fs'
@@ -20,7 +21,7 @@ const RATE = 44100
 /** 배경 소리: 원본의 from 초부터 length 초를 쓴다. low~high(Hz) 밖의 소리는 거른다 (녹음기 웅웅거림과 치찰음) */
 const LOOPS = {
   birds: { file: 'birds-isaiah658.ogg', from: 0, length: 26, channels: 2, low: 900, high: 14000 },
-  wind: { file: 'park_ambience_wind.wav', from: 2, length: 30, channels: 1, low: 140, high: 3500 },
+  wind: { made: true, length: 30, channels: 1, low: 140, high: 3500 },
   water: { file: 'park_ambience_river.wav', from: 10, length: 18, channels: 1, low: 150, high: 14000 },
   crickets: { file: 'crickets_1.mp3', from: 0, length: 9.5, channels: 1, low: 1000, high: 14000 },
 }
@@ -41,7 +42,7 @@ function find(name) {
   if (!hit) throw new Error(`${name} 이 ${dir} 에 없다`)
   return path.join(dir, hit)
 }
-const sources = Object.fromEntries(Object.entries({ ...LOOPS, ...STEPS }).map(([id, s]) => [id, find(s.file)]))
+const sources = Object.fromEntries(Object.entries({ ...LOOPS, ...STEPS }).flatMap(([id, s]) => (s.file ? [[id, find(s.file)]] : [])))
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -80,7 +81,30 @@ async function render(id, spec, loop, rate) {
   /** 겹쳐 잇는 길이(초)와, 반복 구간 앞뒤에 더 붙이는 길이(초). src/lib/sound/engine.ts 의 LOOP_PAD 와 맞춘다 */
   const FADE = 1.5
   const PAD = 0.1
-  const decoded = await new OfflineAudioContext(2, rate, rate).decodeAudioData(await (await fetch(`/${id}`)).arrayBuffer())
+  /**
+   * 바람 소리. 낮게 부는 바람과 잎이 스치는 높은 소리를 따로 세졌다 약해지게 섞는다.
+   * 주기가 서로 다른 느린 물결을 겹쳐 돌풍이 규칙적으로 들리지 않게 한다
+   */
+  const makeWind = (seconds) => {
+    const buffer = new AudioBuffer({ length: Math.ceil(seconds * rate), numberOfChannels: 1, sampleRate: rate })
+    const d = buffer.getChannelData(0)
+    const wave = (t, period, phase) => 0.5 + 0.5 * Math.sin((t / period) * 2 * Math.PI + phase)
+    let deep = 0
+    let mid = 0
+    let hiss = 0
+    for (let i = 0; i < d.length; i++) {
+      const t = i / rate
+      const white = Math.random() * 2 - 1
+      deep += (white - deep) * 0.035 // 약 250Hz 아래
+      mid += (white - mid) * 0.13 // 약 1kHz 아래
+      hiss += (white - hiss) * 0.4
+      const gust = 0.35 + 0.4 * wave(t, 11.3, 0) + 0.25 * wave(t, 4.7, 1.3)
+      const leaves = wave(t, 7.9, 2.1) * wave(t, 13.7, 0.6)
+      d[i] = deep * 2.2 * gust + (mid - deep) * 0.7 * gust * gust + (hiss - mid) * 0.22 * leaves
+    }
+    return buffer
+  }
+  const decoded = spec.made ? makeWind(spec.length + FADE) : await new OfflineAudioContext(2, rate, rate).decodeAudioData(await (await fetch(`/${id}`)).arrayBuffer())
   const channels = spec.channels ?? 1
   const rms = (d) => Math.sqrt(d.reduce((s, v) => s + v * v, 0) / d.length)
   const peak = (d) => d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
