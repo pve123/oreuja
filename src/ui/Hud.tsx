@@ -14,6 +14,7 @@ import { ProgressPanel } from './ProgressPanel'
 import { ReplacedModal } from './ReplacedModal'
 import { RoamNotice } from './RoamNotice'
 import { AvatarPanel, HelpPanel } from './SidePanels'
+import { SummitPanel } from './SummitPanel'
 import { TogetherPanel } from './TogetherPanel'
 import { TouchControls, TouchGuide } from './TouchControls'
 import { useCourseFold } from './useFold'
@@ -26,6 +27,7 @@ export function Hud({ trail, trails }: { trail: Trail; trails: Trail[] }) {
   const distance = useGame((s) => s.distance)
   const mode = useGame((s) => s.mode)
   const controlMode = useGame((s) => s.controlMode)
+  const finished = useGame((s) => s.finishedAt !== null)
   const sections = useMemo(() => trail.sections(), [trail])
   // 폰에서 걷는 동안은 화면이 꺼지지 않게 한다
   useWakeLock(IS_TOUCH && mode === 'hiking')
@@ -45,7 +47,7 @@ export function Hud({ trail, trails }: { trail: Trail; trails: Trail[] }) {
           <AvatarPanel />
           <HelpPanel />
         </div>
-        <ProgressPanel trail={trail} distance={distance} next={next} />
+        {finished ? <SummitPanel trail={trail} distance={distance} /> : <ProgressPanel trail={trail} distance={distance} next={next} />}
       </div>
 
       <ArrivalTitle trail={trail} />
@@ -56,8 +58,8 @@ export function Hud({ trail, trails }: { trail: Trail; trails: Trail[] }) {
       <PeopleButton trail={trail} />
       <ReplacedModal />
       {/* 터치 화면: 왼쪽 아래 조이스틱으로 걷고 오른쪽 아래 버튼으로 뛴다. 마우스 기기에서는 CSS 가 숨긴다 */}
-      {/* 쉬운 조작은 조이스틱 대신 큰 「걷기」 버튼 하나로 등산로를 따라 걷는다 */}
-      {controlMode === 'free' ? <TouchControls /> : <WalkButton />}
+      {/* 쉬운 조작은 조이스틱 대신 큰 「걷기」 버튼 하나로 등산로를 따라 걷는다. 완등한 뒤에는 따라갈 길이 끝나서 조이스틱으로 바꾼다 */}
+      {controlMode === 'free' || finished ? <TouchControls /> : <WalkButton />}
       <TouchGuide />
       <EmoteDial />
       <JumpButton />

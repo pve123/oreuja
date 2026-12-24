@@ -89,3 +89,25 @@
 .tick.passed {
   background: rgba(28, 44, 71, 0.7);
 }
+/* 완등한 뒤 정상을 둘러보는 동안의 패널 (src/ui/SummitPanel.tsx) */
+.summit-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.summit-panel .actions {
+  margin-top: 10px;
+}
+.summit-panel .btn {
+  padding: 9px 12px;
+  font-size: 14px;
+}
+/* 폰 가로는 세로가 짧아, 조이스틱이 보이니 안내 글을 빼서 캐릭터를 가리지 않게 한다 */
+@media (max-height: 500px) {
+  .summit-hint {
+    display: none;
+  }
+  .summit-panel .actions {
+    margin-top: 0;
+  }
+}

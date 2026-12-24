@@ -225,13 +225,25 @@ test('삼성 인터넷처럼 hover 를 알리는 폰에서도 컴퓨터용 패�
   }
 })
 
-test('정상에 닿으면 「정상이다」가 뜨고 기념사진이 만들어진다', async () => {
+test('정상에 닿으면 기념사진이 만들어지고 창을 닫고 둘러본다', async () => {
   const total = courses['bukhansan-baegundae'].length
   const { ctx, page, errors } = await open(browser, `${DEV}/?course=bukhansan-baegundae&d=${total}&photo`, DESKTOP)
   try {
     await page.waitForFunction(() => document.querySelector('.photo-modal img'), { timeout: LOAD_MS })
     const size = await page.$eval('.photo-modal img', (i) => [i.naturalWidth, i.naturalHeight])
     assert(size[0] > 0 && size[1] > 0, '기념사진이 비어 있다')
+    // 사진 창을 닫으면 다시 오르지 않고 정상을 걸어 다닌다. 완등 기록은 한 번만 남는다
+    await page.evaluate(() => [...document.querySelectorAll('.photo-modal .btn')].find((b) => b.textContent.includes('둘러보기')).click())
+    await page.waitForSelector('.summit-panel')
+    await page.keyboard.down('ArrowDown')
+    const walked = await page
+      .waitForFunction(() => document.querySelector('.summit-panel .progress-next-dist'), { timeout: 30000 * SLOW })
+      .then(() => true)
+      .catch(() => false)
+    await page.keyboard.up('ArrowDown')
+    assert(walked, '사진 창을 닫은 뒤 걷지 못했다')
+    const climbs = await page.evaluate(() => JSON.parse(localStorage.getItem('hiking-metaverse:climbs')).length)
+    assert(climbs === 1, `완등 기록이 ${climbs}개 남았다`)
     assert(!errors.length, errors.join(' | '))
   } finally {
     await snapOnFail(page, 'summit-photo')

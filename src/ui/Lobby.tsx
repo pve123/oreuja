@@ -24,13 +24,14 @@ export function Lobby(props: LobbyProps) {
   const mode = useGame((s) => s.mode)
   const open = mode === 'lobby'
 
-  // Esc 로 열고 닫는다. 정상 도착 창·사진 중에는 열지 않는다
+  // Esc 로 열고 닫는다. 정상 도착 창이나 사진 창이 떠 있으면 그 창을 닫고 둘러본다
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.repeat || e.target instanceof HTMLInputElement) return
       const g = useGame.getState()
       if (g.mode === 'hiking') g.openLobby()
       else if (g.mode === 'lobby') g.resume()
+      else if (g.mode === 'summit' || g.mode === 'photoResult') g.lookAround()
     }
     window.addEventListener('keydown', down)
     return () => window.removeEventListener('keydown', down)
@@ -81,6 +82,7 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
   // 오르다 만 코스. 그 코스를 고르면 이어서 오를 수 있다
   const unfinishedId = onOpenMountain && distance > 0 ? trail.data.id : null
   const midway = courseId === unfinishedId
+  const finished = useGame((s) => s.finishedAt !== null)
 
   const shownDone = doneIn(records, shownMountain)
 
@@ -142,7 +144,7 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
                 key={c.id}
                 course={c}
                 selected={c.id === courseId}
-                unfinished={c.id === unfinishedId}
+                unfinished={c.id === unfinishedId && !finished}
                 climbs={records.filter((r) => r.trailId === c.id).length}
                 best={bestOf(records, c.id)}
                 onPick={() => setCourseId(c.id)}
@@ -161,7 +163,7 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
             </button>
           )}
           <button className="btn primary lobby-start" disabled={!picked} onClick={() => start()}>
-            {midway ? '이어서 오르기' : onOpenMountain ? '출발' : `${shownMountain.name}으로 출발`}
+            {midway ? (finished ? '이어서 둘러보기' : '이어서 오르기') : onOpenMountain ? '출발' : `${shownMountain.name}으로 출발`}
             <span className="lobby-key" aria-hidden>
               Enter
             </span>
