@@ -21,7 +21,7 @@ export function applyDevUrlOptions(trailLength: number) {
     const off = useGame.subscribe((s) => {
       if (s.mode === 'summit') {
         off()
-        setTimeout(() => useGame.getState().takePhoto(), 500)
+        setTimeout(() => useGame.getState().takePhoto(trailLength), 500)
       }
     })
   }

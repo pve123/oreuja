@@ -10,12 +10,13 @@ function formatSeconds(sec: number) {
   return sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`
 }
 
-/** 정상 도착 창: 배지, 걸린 시간과 최고 기록, 완등 횟수, 기념사진·다시 오르기 버튼 */
+/** 정상 도착 창: 배지, 걸린 시간과 최고 기록, 완등 횟수, 기념사진·둘러보기·다시 오르기 버튼 */
 function SummitResult({ trail }: { trail: Trail }) {
   const startedAt = useGame((s) => s.startedAt)
   const finishedAt = useGame((s) => s.finishedAt)
   const records = useGame((s) => s.records)
   const takePhoto = useGame((s) => s.takePhoto)
+  const lookAround = useGame((s) => s.lookAround)
   const restart = useGame((s) => s.restart)
 
   const mine = records.filter((r) => r.trailId === trail.data.id)
@@ -61,13 +62,17 @@ function SummitResult({ trail }: { trail: Trail }) {
           </p>
         )}
         <div className="actions">
-          <button className="btn primary" onClick={takePhoto}>
+          <button className="btn primary" onClick={() => takePhoto(trail.length)}>
             기념사진 찍기
           </button>
-          <button className="btn" onClick={restart}>
-            다시 오르기
+          <button className="btn" onClick={lookAround}>
+            정상 둘러보기
           </button>
         </div>
+        {/* 잘못 누르면 출발점으로 돌아가므로 작게 떼어 둔다 */}
+        <button className="summit-restart" onClick={restart}>
+          출발점부터 다시 오르기
+        </button>
       </div>
     </div>
   )

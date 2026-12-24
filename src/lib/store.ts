@@ -36,7 +36,7 @@ type State = {
   mode: Mode
   /** 처음 걸음을 뗀 시각(ms). 출발점에 서 있기만 하면 null 이다 */
   startedAt: number | null
-  /** 정상에 닿은 시각(ms) */
+  /** 정상에 닿은 시각(ms). 값이 있으면 완등한 뒤라, 걷고 있어도(hiking) 기록을 다시 남기지 않는다 */
   finishedAt: number | null
   /** 정상 기념사진 (이미지 주소) */
   photo: string | null
@@ -55,9 +55,13 @@ type State = {
   setOffset: (m: number) => void
   reachCheckpoint: (index: number) => void
   reachSummit: (record: ClimbRecord) => void
-  takePhoto: () => void
+  /** 정상 기념사진을 찍는다. 둘러보다 멀어졌어도 정상(summitDistance)에 서서 찍는다 */
+  takePhoto: (summitDistance: number) => void
   setPhoto: (url: string) => void
-  closePhoto: () => void
+  /** 완등 창이나 사진 창을 닫고 정상을 자유롭게 둘러본다 */
+  lookAround: () => void
+  /** 둘러보다가 완등 창을 다시 연다 */
+  openSummit: () => void
   restart: () => void
   /** 베이스캠프를 연다 (걷던 자리와 시간은 그대로 둔다) */
   openLobby: () => void
@@ -145,9 +149,11 @@ export const useGame = create<State>((set, get) => ({
     set({ mode: 'summit', finishedAt: Date.now(), records, autoWalk: false })
     haptic('summit')
   },
-  takePhoto: () => set({ mode: 'photo' }),
+  takePhoto: (summitDistance) => set({ mode: 'photo', distance: summitDistance, offset: 0, roam: 0 }),
   setPhoto: (photo) => set({ photo, mode: 'photoResult' }),
-  closePhoto: () => set({ mode: 'summit' }),
+  // 마지막 이정표 알림이 다시 뜨지 않게 지운다
+  lookAround: () => set({ mode: 'hiking', arrival: null }),
+  openSummit: () => set({ mode: 'summit' }),
   restart: () => set(freshClimb),
   // 베이스캠프를 열면 저절로 걷기를 멈춘다 (닫았을 때 모르는 새 걸어가 있지 않게)
   openLobby: () => set({ mode: 'lobby', autoWalk: false }),

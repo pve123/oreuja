@@ -89,6 +89,19 @@
   gap: 8px;
   margin-top: 16px;
 }
+/* 완등 창 맨 아래의 작은 글자 버튼 */
+.summit-restart {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 /* 아이폰 기념사진 저장 안내 */
 .photo-hint {
   margin: 10px 0 0;
@@ -139,5 +152,46 @@
 @keyframes flash {
   to {
     opacity: 0;
+  }
+}
+
+/* 폰 가로: 세로가 짧아 창이 잘리지 않게 배지를 줄이고 기록을 한 줄로 놓는다. 사진은 버튼이 보일 만큼만 키운다 */
+@media (max-height: 500px) {
+  .summit-modal {
+    width: min(520px, 100%);
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+  .summit-modal .badge-wrap {
+    height: 84px;
+    margin-top: 0;
+  }
+  .summit-modal .badge {
+    width: 80px;
+    height: 80px;
+  }
+  .summit-modal h2 {
+    margin-top: 2px;
+    font-size: 21px;
+  }
+  .summit-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .summit-modal .actions {
+    margin-top: 10px;
+  }
+  .summit-restart {
+    margin-top: 2px;
+  }
+  .photo-modal {
+    width: fit-content;
+    max-width: 100%;
+    padding: 12px 16px;
+  }
+  .photo-modal img {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 150px);
+    margin-inline: auto;
   }
 }

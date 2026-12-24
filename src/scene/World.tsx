@@ -72,9 +72,10 @@ export function World(props: Props) {
   )
 }
 
-/** 앞으로 걸어서 이정표를 처음 지나면 도착을 알리고, 정상에 닿으면 기록을 남긴다 */
+/** 앞으로 걸어서 이정표를 처음 지나면 도착을 알리고, 정상에 닿으면 기록을 남긴다. 완등한 뒤 둘러보는 동안에는 아무것도 하지 않는다 */
 function celebrateArrivals(trail: Trail, distance: number) {
   const game = useGame.getState()
+  if (game.finishedAt !== null) return
   const { id, checkpoints } = trail.data
   let reached = game.reachedCheckpoint
   while (reached + 1 < checkpoints.length && distance >= checkpoints[reached + 1].distance) reached++

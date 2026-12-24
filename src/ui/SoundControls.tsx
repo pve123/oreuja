@@ -37,7 +37,7 @@ export function SoundControls() {
     () =>
       useGame.subscribe((s, prev) => {
         if (s.arrival && s.arrival.at !== prev.arrival?.at) playChime()
-        if (s.mode === 'summit' && prev.mode === 'hiking') playSummit()
+        if (s.finishedAt !== null && prev.finishedAt === null) playSummit()
         if (s.mode === 'photo' && prev.mode !== 'photo') playShutter()
       }),
     [],

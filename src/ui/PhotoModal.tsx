@@ -7,9 +7,9 @@ function shareQuietly(data: ShareData) {
   navigator.share(data).catch(() => {})
 }
 
-/** 찍은 기념사진과 공유·저장·닫기 버튼 */
+/** 찍은 기념사진과 공유·저장·둘러보기 버튼 */
 export function PhotoModal({ trail, photo, photoName, shareFile }: { trail: Trail; photo: string; photoName: string; shareFile: File | null }) {
-  const closePhoto = useGame((s) => s.closePhoto)
+  const lookAround = useGame((s) => s.lookAround)
   const saveViaShare = IS_IOS && shareFile !== null
 
   const share = () => {
@@ -41,8 +41,8 @@ export function PhotoModal({ trail, photo, photoName, shareFile }: { trail: Trai
               사진 저장
             </a>
           )}
-          <button className="btn" onClick={closePhoto}>
-            닫기
+          <button className="btn" onClick={lookAround}>
+            둘러보기
           </button>
         </div>
         {saveViaShare && <p className="photo-hint">공유 창에서 「이미지 저장」을 누르면 사진 앱에 들어가요.</p>}
