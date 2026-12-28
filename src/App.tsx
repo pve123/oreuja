@@ -8,6 +8,7 @@ import { takeInvitedCourse } from './lib/invite'
 import { startNet } from './lib/net'
 import { VWORLD_KEY } from './lib/satellite'
 import { failSplash, hideSplash, setSplash } from './lib/splash'
+import { rememberInvited, startStats } from './lib/stats'
 import { saveCourse, useGame } from './lib/store'
 import { AdaptiveQuality } from './scene/AdaptiveQuality'
 import { World } from './scene/World'
@@ -34,6 +35,7 @@ type LoadedData = { terrain: Terrain; trails: Trail[]; mountains: Mountain[]; mo
 function openInvitedCourse(d: LoadedData): 'reloading' | 'ready' {
   const invited = takeInvitedCourse()
   if (!invited) return 'ready'
+  rememberInvited(invited)
   const invitedMountain = d.mountains.find((m) => m.id === mountainOf(invited))
   if (invitedMountain && invitedMountain.id !== d.mountain.id) {
     switchMountain(invitedMountain, invited, false)
@@ -72,6 +74,7 @@ export default function App() {
       .then((d) => {
         // 친구 부르기 링크로 온 코스가 다른 산이면 그 산으로 새로 불러온다
         if (openInvitedCourse(d) === 'reloading') return
+        startStats(() => (d.trails.find((t) => t.data.id === useGame.getState().courseId) ?? d.trails[0]).data.id)
         // 개발용 코스 지정이면 베이스캠프를 건너뛰고 바로 걷는다
         if (debugCourse && d.trails.some((t) => t.data.id === debugCourse)) useGame.setState({ courseId: debugCourse, mode: 'hiking' })
         setSplash('숲과 길을 그리는 중', DATA_END)
@@ -110,7 +113,10 @@ export default function App() {
       <SoundControls />
       <SummitModal trail={trail} mountains={data.mountains} mountain={data.mountain} />
       <div className="attribution">
-        지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · 지형 국토지리정보원 수치지형도, AWS Terrain Tiles · 나무{' '}
+        <a href="/privacy.html" target="_blank" rel="noreferrer">
+          통계 안내
+        </a>{' '}
+        · 지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · 지형 국토지리정보원 수치지형도, AWS Terrain Tiles · 나무{' '}
         <a href="https://quaternius.com">Quaternius</a>
         {VWORLD_KEY && (
           <>

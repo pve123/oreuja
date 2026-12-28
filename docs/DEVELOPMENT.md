@@ -70,6 +70,7 @@ PR 과 main 에 올라가면 GitHub Actions(`.github/workflows/ci.yml`)가 시�
 | `src/styles/` | 화면 모양. `index.css` 가 정한 순서로 읽는다 |
 | `src/lib/` | 계산과 데이터. 산과 코스 불러오기, 같이하기 연결(`net.ts`), 해 위치, 위성사진, 소리(`sound/`), 기념사진 |
 | `server/` | 같이하기 서버 |
+| `src/lib/stats.ts` | 방문 통계. 운영 주소에서만 화면 이름으로 센다. 세는 것을 바꾸면 `public/privacy.html` 도 고친다 |
 | `scripts/` | 지형, 등산로, 모델 데이터를 만드는 스크립트. 산과 코스 목록은 `mountains.mjs` 다 |
 | `tests/` | 코스 점검, 서버 시험, 화면 시험 |
 | `public/data/<산 id>/` | 산마다 만든 지형과 코스 |

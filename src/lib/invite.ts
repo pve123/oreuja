@@ -1,5 +1,6 @@
 import type { TrailData } from './data'
 import { IS_TOUCH } from './device'
+import { countShare } from './stats'
 
 /**
  * 친구 부르기: 지금 코스로 바로 들어오는 링크(예: https://www.oreuja.com/?c=bukhansan-baegundae)를 공유하고,
@@ -36,6 +37,7 @@ export function takeInvitedCourse(): string | null {
  * 컴퓨터 크롬·사파리에도 공유창이 있지만 메신저로 이어지지 않아 복사가 더 쓸모 있다. 공유창을 닫은 것은 실패로 치지 않는다
  */
 export async function shareInvite(course: TrailData): Promise<'shared' | 'copied' | 'failed'> {
+  countShare('invite')
   const url = inviteUrl(course.id)
   const text = `${course.mountain} ${course.name} 같이 오르자! ⛰️`
   if (IS_TOUCH && navigator.share) {

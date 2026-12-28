@@ -12,7 +12,7 @@ export function PhotoModal({ trail, photo, photoName }: { trail: Trail; photo: s
       <div className="panel modal photo-modal">
         <div className="modal-brand">오르자 · 정상 기념사진</div>
         <img src={photo} alt="정상 기념사진" />
-        <ShareButtons image={photo} fileName={photoName} text={`${mountain} ${summit} ${summitElevation}m 완등! ⛰️🚩 같이 오르자! ${inviteUrl(id)}`}>
+        <ShareButtons what="photo" image={photo} fileName={photoName} text={`${mountain} ${summit} ${summitElevation}m 완등! ⛰️🚩 같이 오르자! ${inviteUrl(id)}`}>
           <button className="btn" onClick={lookAround}>
             둘러보기
           </button>
