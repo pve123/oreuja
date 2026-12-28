@@ -3,7 +3,10 @@
   inset: 0;
   z-index: 30;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  /* 창이 화면보다 길면 위가 잘리지 않고 스크롤된다 */
+  align-items: safe center;
+  overflow-y: auto;
   background: rgba(12, 18, 34, 0.45);
   padding: 16px;
 }
@@ -155,7 +158,7 @@
   }
 }
 
-/* 폰 가로: 세로가 짧아 창이 잘리지 않게 배지를 줄이고 기록을 한 줄로 놓는다. 사진은 버튼이 보일 만큼만 키운다 */
+/* 폰 가로: 세로가 짧아 창이 잘리지 않게 배지를 빼고 기록을 한 줄로 놓는다. 사진은 버튼이 보일 만큼만 키운다 */
 @media (max-height: 500px) {
   .summit-modal {
     width: min(520px, 100%);
@@ -163,12 +166,7 @@
     padding-bottom: 8px;
   }
   .summit-modal .badge-wrap {
-    height: 84px;
-    margin-top: 0;
-  }
-  .summit-modal .badge {
-    width: 80px;
-    height: 80px;
+    display: none;
   }
   .summit-modal h2 {
     margin-top: 2px;

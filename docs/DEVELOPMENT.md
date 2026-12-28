@@ -43,7 +43,7 @@ PR 과 main 에 올라가면 GitHub Actions(`.github/workflows/ci.yml`)가 시�
 | 린트와 빌드 | `npm run lint`, `npm run build` | 코드 검사와 타입 검사 |
 | 코스 점검 | `npm run test:courses` | 코스 파일의 출발 방향, 되짚어 오는 길, 큰 내리막, 이정표 순서, 도착점 높이를 본다. README 코스 표가 데이터와 같은지도 본다 |
 | 서버 시험 | `npm run test:server` | 빈 포트에 같이하기 서버를 띄워 접속 제한을 시험한다 |
-| 화면 시험 | `npm run build && npm run test:e2e` | 헤드리스 크롬으로 걷기, 코스 바꾸기, 폰 쉬운 조작, 감정 표현, 정상 기념사진을 눌러 본다 |
+| 화면 시험 | `npm run build && npm run test:e2e` | 헤드리스 크롬으로 걷기, 소리, 코스 바꾸기, 도장판, 폰 쉬운 조작, 감정 표현, 정상 기념사진과 둘러보기를 눌러 본다 |
 
 화면 시험은 설치된 크롬을 쓰고 위치는 `CHROME_PATH` 로 바꾼다. GitHub 시험 컴퓨터는 3D 를 CPU(SwiftShader)로 그려서 시험 하나에 1~2분 걸린다. 그래서 여섯 대가 `E2E_SHARD=1/6` 부터 `6/6` 까지 시험을 나눠 동시에 돌린다. 맥에서 같은 조건으로 보려면 `E2E_GL=swiftshader` 를 붙인다. `E2E_ONLY=걷기` 처럼 주면 이름에 그 글이 든 시험만 돈다. 실패하면 `tests/screenshots` 에 화면을 남긴다.
 

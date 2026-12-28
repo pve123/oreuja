@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { estimateMinutes, formatDuration, formatMinutes, type Trail, type TrailData } from '../lib/data'
 import { useGame, type ClimbRecord, type ControlMode } from '../lib/store'
-import { loadCourses, mountainOf, switchMountain, type Mountain } from '../lib/mountains'
+import { loadCourses, switchMountain, type Mountain } from '../lib/mountains'
 import { othersClimbing, othersClimbingOnMountain, useNet } from '../lib/net'
 import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { AvatarChips } from './AvatarChips'
+import { StampBookButton } from './StampBook'
+import { stampsOf } from '../lib/stamps'
 import { playHudEnter } from '../lib/splash'
 import { SKY_PRESETS, currentPhase, useSky, type Phase } from '../lib/daylight'
 
@@ -84,7 +86,7 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
   const midway = courseId === unfinishedId
   const finished = useGame((s) => s.finishedAt !== null)
 
-  const shownDone = doneIn(records, shownMountain)
+  const shownDone = stampsOf(records, [shownMountain])[0].done
 
   const pickMountain = (m: Mountain) => {
     setShownMountain(m)
@@ -120,8 +122,11 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
     <div className="lobby" role="dialog" aria-label="베이스캠프">
       <section className="panel lobby-panel">
         <header className="lobby-head">
-          <div className="eyebrow">베이스캠프</div>
-          <h2>어디로 오를까요?</h2>
+          <div>
+            <div className="eyebrow">베이스캠프</div>
+            <h2>어디로 오를까요?</h2>
+          </div>
+          <StampBookButton mountains={mountains} onPick={pickMountain} />
         </header>
 
         {mountains.length > 1 && (
@@ -178,12 +183,6 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
 function bestOf(records: ClimbRecord[], courseId: string) {
   const times = records.filter((r) => r.trailId === courseId).map((r) => r.durationSec)
   return times.length ? Math.min(...times) : null
-}
-
-/** 그 산에서 한 번이라도 오른 코스 수 */
-function doneIn(records: ClimbRecord[], m: Mountain) {
-  const ids = new Set(records.filter((r) => mountainOf(r.trailId) === m.id).map((r) => r.trailId))
-  return Math.min(ids.size, m.courses)
 }
 
 /** 산 탭: 이름만 적는다. 지금 그 산을 오르는 사람이 있으면 초록 숫자. 높이와 코스 수는 고른 산만 탭 아래 한 줄로 보여 준다 */

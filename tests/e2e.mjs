@@ -161,6 +161,31 @@ test('코스를 바꾸면 새 코스 출발점에서 시작한다', async () => 
   }
 })
 
+test('도장판에 완등한 코스가 찍히고, 산을 누르면 그 산을 고른다', async () => {
+  // 같은 코스를 두 번 오른 기록은 도장 하나로 센다
+  const climbs = ['bukhansan-yeongbong', 'bukhansan-yeongbong', 'inwangsan-sajik'].map((trailId) => ({ trailId, finishedAt: '2026-01-01T00:00:00.000Z', durationSec: 60 }))
+  const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP, { 'hiking-metaverse:climbs': JSON.stringify(climbs) })
+  try {
+    const total = mountains.reduce((n, m) => n + m.courses, 0)
+    const label = await page.$eval('.stamp-open', (e) => e.textContent)
+    assert(label.includes(`2/${total}`), `도장 수가 다르다: ${label}`)
+    await page.click('.stamp-open')
+    const inked = await page.$$eval('.stamp.inked .stamp-name', (e) => e.map((x) => x.textContent))
+    assert(inked.join() === '북한산,인왕산', `도장이 찍힌 산: ${inked.join()}`)
+    // 도장판의 Esc 는 도장판만 닫고 베이스캠프는 그대로 둔다
+    await page.keyboard.press('Escape')
+    assert(!(await page.$('.stamp-book')) && (await page.$('.lobby')), 'Esc 가 도장판만 닫지 않았다')
+    await page.click('.stamp-open')
+    await page.evaluate(() => [...document.querySelectorAll('.stamp')].find((e) => e.textContent.includes('인왕산')).click())
+    const picked = await page.$eval('.mountain-tab.selected', (e) => e.textContent)
+    assert(!(await page.$('.stamp-book')) && picked.includes('인왕산'), `고른 산: ${picked}`)
+    assert(!errors.length, errors.join(' | '))
+  } finally {
+    await snapOnFail(page, 'stamp-book')
+    await ctx.close()
+  }
+})
+
 test('폰: 쉬운 조작 걷기 버튼으로 등산로를 따라 걷고 멈춘다', async () => {
   const { ctx, page, errors } = await open(browser, PREVIEW + '/', PHONE)
   try {
@@ -244,6 +269,8 @@ test('정상에 닿으면 기념사진이 만들어지고 창을 닫고 둘러�
     assert(walked, '사진 창을 닫은 뒤 걷지 못했다')
     const climbs = await page.evaluate(() => JSON.parse(localStorage.getItem('hiking-metaverse:climbs')).length)
     assert(climbs === 1, `완등 기록이 ${climbs}개 남았다`)
+    await page.evaluate(() => [...document.querySelectorAll('.summit-panel .btn')].find((b) => b.textContent.includes('완등 기록')).click())
+    await page.waitForSelector('.summit-modal .next-course', { timeout: 10000 * SLOW })
     assert(!errors.length, errors.join(' | '))
   } finally {
     await snapOnFail(page, 'summit-photo')

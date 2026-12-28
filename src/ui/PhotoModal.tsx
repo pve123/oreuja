@@ -1,5 +1,6 @@
 import type { Trail } from '../lib/data'
 import { IS_IOS } from '../lib/device'
+import { inviteUrl } from '../lib/invite'
 import { useGame } from '../lib/store'
 
 /** 공유 창을 연다. 공유 창을 닫은 것(AbortError)은 그냥 둔다 */
@@ -15,7 +16,7 @@ export function PhotoModal({ trail, photo, photoName, shareFile }: { trail: Trai
   const share = () => {
     if (!shareFile) return
     const { mountain, summit, summitElevation } = trail.data
-    shareQuietly({ files: [shareFile], title: '오르자', text: `${mountain} ${summit} ${summitElevation}m 완등! ⛰️🚩 오르자에서 올랐어요` })
+    shareQuietly({ files: [shareFile], title: '오르자', text: `${mountain} ${summit} ${summitElevation}m 완등! ⛰️🚩 같이 오르자! ${inviteUrl(trail.data.id)}` })
   }
 
   return (

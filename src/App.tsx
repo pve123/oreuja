@@ -108,7 +108,7 @@ export default function App() {
       <Lobby trail={trail} trails={data.trails} mountains={data.mountains} mountain={data.mountain} />
       <AvatarThumbnails />
       <SoundControls />
-      <SummitModal trail={trail} />
+      <SummitModal trail={trail} mountains={data.mountains} mountain={data.mountain} />
       <div className="attribution">
         지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · 지형 국토지리정보원 수치지형도, AWS Terrain Tiles · 나무{' '}
         <a href="https://quaternius.com">Quaternius</a>
