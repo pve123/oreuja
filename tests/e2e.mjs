@@ -31,7 +31,12 @@ const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, h
 const DESKTOP = { width: 1280, height: 800 }
 
 function serve(args, url) {
-  const child = spawn('npx', ['vite', ...args, '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' })
+  const child = spawn('npx', ['vite', ...args, '--strictPort', '--host', '127.0.0.1'], {
+    cwd: ROOT,
+    stdio: 'ignore',
+    // 통계 시험이 운영 주소 이름으로 연다
+    env: { ...process.env, __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: 'www.oreuja.com' },
+  })
   return {
     child,
     ready: (async () => {
@@ -53,7 +58,7 @@ async function launch(extraArgs = []) {
   return puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--headless=new', '--ignore-gpu-blocklist', '--no-sandbox', ...GL, ...extraArgs],
+    args: ['--headless=new', '--ignore-gpu-blocklist', '--no-sandbox', '--host-resolver-rules=MAP www.oreuja.com 127.0.0.1', ...GL, ...extraArgs],
   })
 }
 
@@ -213,6 +218,38 @@ test('이번 주의 산을 완등하면 한정 도장을 받는다', async () =>
     assert(!errors.length, errors.join(' | '))
   } finally {
     await snapOnFail(page, 'weekly')
+    await ctx.close()
+  }
+})
+
+test('운영 주소에서만 방문과 출발을 세고 개인 정보는 보내지 않는다', async () => {
+  // 운영 주소 이름을 이 컴퓨터로 돌려 연다(launch). 통계 스크립트가 없어 셀 것이 window.vaq 에 그대로 쌓인다
+  const counted = (page) => page.evaluate(() => (window.vaq ?? []).map(([kind, data]) => [kind, data.path].join(' ')))
+  const live = await browser.createBrowserContext()
+  const page = await live.newPage()
+  try {
+    await page.setViewport(DESKTOP)
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(navigator, 'webdriver', { get: () => false })
+      localStorage.setItem('hiking-metaverse:seen', '2026-01-01')
+    })
+    await page.goto(`${PREVIEW.replace('127.0.0.1', 'www.oreuja.com').replace('localhost', 'www.oreuja.com')}/?c=bukhansan-yeongbong`)
+    await page.waitForFunction(() => !document.getElementById('splash'), { timeout: LOAD_MS })
+    await wait(1500 * SLOW)
+    await page.click('.lobby-start')
+    await page.keyboard.down('ArrowUp')
+    await page.waitForFunction(() => window.vaq.length >= 3, { timeout: 30000 * SLOW })
+    await page.keyboard.up('ArrowUp')
+    const sent = (await counted(page)).join(', ')
+    assert(sent === 'pageview /visit/again, pageview /invited/bukhansan-yeongbong, pageview /start/bukhansan-yeongbong', `센 것: ${sent}`)
+  } finally {
+    await snapOnFail(page, 'stats')
+    await live.close()
+  }
+  const { ctx, page: local } = await open(browser, PREVIEW + '/', DESKTOP)
+  try {
+    assert(!(await counted(local)).length, '운영 주소가 아닌데 셌다')
+  } finally {
     await ctx.close()
   }
 })

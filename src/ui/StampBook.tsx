@@ -70,7 +70,7 @@ function StampBook({ stamps, onClose, onPick }: { stamps: Stamp[]; onClose: () =
         {card ? (
           <div className="stamp-card">
             <img src={card} alt={`나의 완등 도장판, ${rank}, ${count}코스 완등`} />
-            <ShareButtons image={card} fileName="oreuja-stamps.png" text={`「${rank}」 도장 ${count}/${total} ⛰️ 같이 오르자! ${location.origin}`}>
+            <ShareButtons what="stamps" image={card} fileName="oreuja-stamps.png" text={`「${rank}」 도장 ${count}/${total} ⛰️ 같이 오르자! ${location.origin}`}>
               <button className="btn" onClick={() => setCard(null)}>
                 돌아가기
               </button>
