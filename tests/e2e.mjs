@@ -173,6 +173,8 @@ test('도장판에 완등한 코스가 찍히고, 산을 누르면 그 산을 �
     const inked = await page.$$eval('.stamp.inked .stamp-name', (e) => e.map((x) => x.textContent))
     assert(inked.join() === '북한산,인왕산', `도장이 찍힌 산: ${inked.join()}`)
     // 자랑용 사진은 스토리 크기로 만들어지고, Esc 는 사진만 닫는다
+    // 느린 컴퓨터에서는 창이 아래에서 올라오는 동안 버튼이 아직 화면 밖에 있다. 다 올라온 뒤에 누른다
+    await page.waitForFunction(() => document.querySelector('.stamp-book').getAnimations().length === 0, { timeout: 10000 * SLOW })
     await page.click('.stamp-brag')
     await page.waitForFunction(() => document.querySelector('.stamp-card img')?.naturalWidth > 0, { timeout: 10000 * SLOW })
     const size = await page.$eval('.stamp-card img', (i) => [i.naturalWidth, i.naturalHeight].join('x'))
