@@ -12,6 +12,8 @@ import { occlusionUniforms } from '../lib/occlusion'
 import { landmarks } from '../lib/landmarks'
 import { setAmbience } from '../lib/sound/ambience'
 import { rockyFrom, stoneSteps, trailGround } from '../lib/steps'
+import { mountainOf, type Mountain } from '../lib/mountains'
+import { weeklyMountain, weekOf } from '../lib/weekly'
 import { useGame } from '../lib/store'
 import { summitVista } from '../lib/summit'
 import { Avatar } from './Avatar'
@@ -58,7 +60,7 @@ const PHOTO_FRAME = 3
 /** 캐릭터와 카메라가 자리 잡고 이만큼 그린 뒤 첫 화면을 걷어 낸다 */
 const READY_FRAMES = 5
 
-type Props = { terrain: TerrainData; trail: Trail }
+type Props = { terrain: TerrainData; trail: Trail; mountains: Mountain[] }
 
 /** 물리 세계(Rapier). 시뮬레이션할 물체는 없고 캐릭터 컨트롤러와 카메라 레이가 충돌체를 묻는 데만 쓴다 */
 export function World(props: Props) {
@@ -73,7 +75,7 @@ export function World(props: Props) {
 }
 
 /** 앞으로 걸어서 이정표를 처음 지나면 도착을 알리고, 정상에 닿으면 기록을 남긴다. 완등한 뒤 둘러보는 동안에는 아무것도 하지 않는다 */
-function celebrateArrivals(trail: Trail, distance: number) {
+function celebrateArrivals(trail: Trail, distance: number, mountains: Mountain[]) {
   const game = useGame.getState()
   if (game.finishedAt !== null) return
   const { id, checkpoints } = trail.data
@@ -83,7 +85,13 @@ function celebrateArrivals(trail: Trail, distance: number) {
 
   if (distance < trail.length - SUMMIT_REACH) return
   const startedAt = game.startedAt ?? Date.now()
-  game.reachSummit({ trailId: id, finishedAt: new Date().toISOString(), durationSec: Math.round((Date.now() - startedAt) / 1000) })
+  game.reachSummit({
+    trailId: id,
+    finishedAt: new Date().toISOString(),
+    durationSec: Math.round((Date.now() - startedAt) / 1000),
+    // 일요일 밤에 출발해 자정을 넘겨도 받을 수 있게 출발한 때로 본다
+    ...(weeklyMountain(mountains, startedAt).id === mountainOf(id) && { weekly: weekOf(startedAt) }),
+  })
   // 머리 위에 「⛰️🚩 정상이다」를 저절로 띄운다 (같이 오르는 사람들 화면에도)
   sendEmote('summit')
 }
@@ -92,7 +100,7 @@ function celebrateArrivals(trail: Trail, distance: number) {
 const roamLevel = (away: number) => Math.round(THREE.MathUtils.smoothstep(Math.min(away, ROAM_LIMIT), ROAM_SOFT, ROAM_LIMIT) * 20) / 20
 
 /** 3D 장면과 매 프레임 하는 일: 조작 읽기, 이동, 발걸음, 캐릭터 그림, 카메라 */
-function WorldScene({ terrain, trail }: Props) {
+function WorldScene({ terrain, trail, mountains }: Props) {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
   const size = useThree((s) => s.size)
@@ -175,7 +183,7 @@ function WorldScene({ terrain, trail }: Props) {
       if (steering.move !== 0 && walked > 1e-4) hiker.current.stride(walked * Math.sign(steering.move))
       else if (steering.turn !== 0) hiker.current.stride(TURN_SPEED * dt * 0.3)
       if (distance !== game.distance) game.setDistance(distance)
-      celebrateArrivals(trail, distance)
+      celebrateArrivals(trail, distance, mountains)
     }
     b.synced = { distance, offset }
 

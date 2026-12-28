@@ -3,6 +3,7 @@ import { estimateMinutes, formatDuration, formatMinutes, summitTitle, type Trail
 import type { Mountain } from '../lib/mountains'
 import { climbedCourses, progressOf, stampsOf } from '../lib/stamps'
 import { useGame, type ClimbRecord } from '../lib/store'
+import { weeklyCount } from '../lib/weekly'
 import { NextCourseCard } from './NextCourseCard'
 import { PhotoModal } from './PhotoModal'
 import { StampArt } from './StampArt'
@@ -46,6 +47,10 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
 
   const news = stampNews(records, mountains, mountain)
   const gold = stampsOf(records, [mountain])[0].done === mountain.courses
+  // 이번 주의 산으로 올랐는지, 이 주에 처음 받은 한정 도장인지
+  const last = records[records.length - 1]
+  const weekly = last?.weekly !== undefined
+  const newWeekly = weekly && weeklyCount(records) > weeklyCount(records.slice(0, -1))
   const [fresh] = useState(() => finishedAt !== null && Date.now() - finishedAt < FRESH_MS)
 
   return (
@@ -53,6 +58,7 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
       <div className="panel modal summit-modal">
         <div className={fresh ? 'summit-stamp fresh' : 'summit-stamp'}>
           <StampArt mountainId={mountain.id} elevation={trail.data.summitElevation} gold={gold} label={`${mountain.name} 완등 도장`} />
+          {weekly && <span className="stamp-star">★ 이번 주</span>}
         </div>
         <div className="summit-body">
           <h2>{summitTitle(trail.data)} 완등!</h2>
@@ -63,6 +69,11 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
           {faster > 0 && (
             <p className="summit-best" role="status">
               🎉 새 최고 기록이에요! {formatSeconds(faster)} 빨라졌어요
+            </p>
+          )}
+          {newWeekly && (
+            <p className="summit-best" role="status">
+              ★ 이번 주의 산 한정 도장을 받았어요!
             </p>
           )}
           {news && (

@@ -19,6 +19,8 @@ export type ClimbRecord = {
   /** 정상에 닿은 시각(ISO 문자열). 기록에 남기기만 하고 아직 화면에는 쓰지 않는다 */
   finishedAt: string
   durationSec: number
+  /** 이번 주의 산으로 올랐으면 몇 번째 주였는지 (src/lib/weekly.ts). 한정 도장을 센다 */
+  weekly?: number
 }
 
 type State = {

@@ -195,6 +195,28 @@ test('도장판에 완등한 코스가 찍히고, 산을 누르면 그 산을 �
   }
 })
 
+test('이번 주의 산을 완등하면 한정 도장을 받는다', async () => {
+  // 앱(src/lib/weekly.ts)과 따로 센다: 한국 시간 월요일마다 산 목록 차례대로
+  const week = Math.floor((Date.now() + 9 * 3600000 - 4 * 86400000) / (7 * 86400000))
+  const weekly = mountains[week % mountains.length]
+  const course = Object.values(courses).find((c) => c.mountain === weekly.name)
+  const { ctx, page, errors } = await open(browser, `${DEV}/?mountain=${weekly.id}&course=${course.id}&d=${course.length}`, DESKTOP)
+  try {
+    await page.waitForSelector('.summit-stamp .stamp-star', { timeout: LOAD_MS })
+    const record = await page.evaluate(() => JSON.parse(localStorage.getItem('hiking-metaverse:climbs'))[0])
+    assert(record.weekly === week, `기록에 적힌 주 ${record.weekly}, 이번 주 ${week}`)
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.summit-panel')
+    await page.keyboard.press('Escape')
+    const banner = await page.waitForSelector('.weekly.done').then((e) => e.evaluate((x) => x.textContent))
+    assert(banner.includes(weekly.name), `이번 주의 산: ${banner}`)
+    assert(!errors.length, errors.join(' | '))
+  } finally {
+    await snapOnFail(page, 'weekly')
+    await ctx.close()
+  }
+})
+
 test('폰: 쉬운 조작 걷기 버튼으로 등산로를 따라 걷고 멈춘다', async () => {
   const { ctx, page, errors } = await open(browser, PREVIEW + '/', PHONE)
   try {
