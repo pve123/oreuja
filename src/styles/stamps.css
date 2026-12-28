@@ -1,0 +1,156 @@
+/* 완등 도장판 (src/ui/StampBook.tsx) 과 완등 창의 도장 알림, 다음 코스 권하기 (src/ui/NextCourseCard.tsx) */
+.lobby-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stamp-open {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 213, 138, 0.5);
+  background: rgba(255, 213, 138, 0.12);
+  color: var(--accent-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.stamp-backdrop {
+  align-items: center;
+}
+.stamp-book {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 16px 18px 18px;
+  border-radius: 20px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.stamp-rank {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.stamp-rank b {
+  color: var(--accent-2);
+  font-size: 20px;
+}
+.stamp-next {
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.stamp {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.stamp:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.stamp-art {
+  width: min(84px, 100%);
+}
+/* 손으로 찍은 도장처럼 살짝 기울인다 */
+.stamp .stamp-art {
+  rotate: -7deg;
+}
+.stamp:nth-child(even) .stamp-art {
+  rotate: 5deg;
+}
+/* 아직 못 오른 산: 무엇이 찍힐지 흐리게만 보인다 */
+.stamp.empty .stamp-art {
+  rotate: none;
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+.stamp.gold .stamp-art {
+  filter: drop-shadow(0 0 8px rgba(255, 201, 77, 0.55));
+}
+.stamp.empty .stamp-name {
+  color: var(--muted);
+}
+.stamp-brag {
+  width: 100%;
+  margin-top: 12px;
+}
+.stamp-card img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 210px);
+  max-height: calc(100dvh - 210px);
+  margin: 10px auto 0;
+  border-radius: 14px;
+}
+.stamp-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+.stamp-dots {
+  display: flex;
+  gap: 4px;
+}
+.stamp-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+.stamp-dots i.on {
+  background: var(--accent-2);
+}
+.next-course {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 213, 138, 0.4);
+  background: rgba(255, 213, 138, 0.1);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.next-course-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+}
+.next-course-text span {
+  color: var(--muted);
+  font-size: 12px;
+  word-break: keep-all;
+}
+.next-course-go {
+  flex-shrink: 0;
+  color: var(--accent-2);
+  font-size: 14px;
+  font-weight: 800;
+}
+@media (max-width: 480px) {
+  .stamp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+}

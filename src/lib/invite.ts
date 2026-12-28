@@ -12,7 +12,7 @@ const PARAM = 'c'
 const COURSE_ID = /^[a-z0-9]+-[a-z0-9-]+$/
 
 /** 이 코스로 들어오는 링크 */
-function inviteUrl(courseId: string) {
+export function inviteUrl(courseId: string) {
   const url = new URL('/', location.origin)
   url.searchParams.set(PARAM, courseId)
   return url.toString()
