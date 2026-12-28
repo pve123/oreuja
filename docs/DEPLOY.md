@@ -39,9 +39,11 @@ Vercel 은 정적 파일만 올려서 같이하기 서버는 Railway 에 따로 
 
 | 응답 | 뜻 |
 |---|---|
-| `{"ok":true,"players":…}` | 정상 |
+| `{"ok":true,"version":…,"players":…}` | 정상. `version` 은 지금 도는 커밋 번호 앞 7자리 |
 | 웹사이트 HTML | `RAILPACK_NO_SPA` 가 빠졌다 |
 | 404 `Application not found` | 서비스가 멈췄다. 체험 기간이 끝났거나 무료 사용량을 다 썼을 때 이렇게 된다 |
+
+서버 파일이 바뀐 PR 을 병합했는데 `version` 이 그대로면 자동 배포가 멈춘 것이다. 서비스 Settings 의 Source 에 「Auto deploy unavailable」이 보이면 GitHub 의 `pve123` 계정에 Railway App 이 설치돼 있고 `oreuja` 저장소를 볼 수 있는지 확인한다. 급하면 대시보드에서 `Cmd+K` 를 눌러 「Deploy Latest Commit」으로 올린다. 배포 항목의 「Redeploy」는 그 항목의 옛 커밋을 다시 띄운다.
 
 Free 플랜에서는 이렇게 동작한다.
 

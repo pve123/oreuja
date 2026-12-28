@@ -11,7 +11,7 @@ const port = await new Promise((r) => {
   })
 })
 const server = spawn(process.execPath, ['server/index.mjs'], {
-  env: { ...process.env, PORT: String(port), TRUST_PROXY: '1', HEARTBEAT_MS: '300' },
+  env: { ...process.env, PORT: String(port), TRUST_PROXY: '1', HEARTBEAT_MS: '300', RAILWAY_GIT_COMMIT_SHA: '0123456789abcdef' },
   stdio: ['ignore', 'pipe', 'inherit'],
 })
 await new Promise((r) => server.stdout.once('data', r))
@@ -39,7 +39,7 @@ function check(name, ok, detail = '') {
 
 try {
   const h = await health()
-  check('상태 확인 주소가 접속 인원을 알려 준다', h.ok === true && h.players === 0, JSON.stringify(h))
+  check('상태 확인 주소가 버전과 접속 인원을 알려 준다', h.ok === true && h.version === '0123456' && h.players === 0, JSON.stringify(h))
 
   const a = await connect()
   check('운영 주소에서 붙으면 welcome 을 받는다', a.welcome?.type === 'welcome')

@@ -53,6 +53,8 @@ const ALLOWED_ORIGINS = new Set(
     .filter(Boolean),
 )
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'
+// 지금 도는 커밋. Railway 가 배포할 때 넣어 준다. 내 컴퓨터에서는 dev
+const VERSION = process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) || 'dev'
 
 /**
  * 이 페이지에서 온 접속인지. 다른 사이트가 이 서버를 가져다 쓰지 못하게 브라우저가 붙이는 Origin 을 본다.
@@ -115,11 +117,11 @@ const num = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) ? Math
 // oxlint-disable-next-line no-control-regex
 const str = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max) : null)
 
-// 호스팅 서비스가 살아 있는지 확인하는 주소. 접속 인원만 알려 준다
+// 호스팅 서비스가 살아 있는지 확인하는 주소. 지금 도는 버전과 접속 인원만 알려 준다
 const http = createServer((req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json' })
-    res.end(JSON.stringify({ ok: true, players: players.size }))
+    res.end(JSON.stringify({ ok: true, version: VERSION, players: players.size }))
     return
   }
   res.writeHead(404).end()
