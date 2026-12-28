@@ -6,6 +6,7 @@ import { othersClimbing, othersClimbingOnMountain, useNet } from '../lib/net'
 import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { AvatarChips } from './AvatarChips'
 import { StampBookButton } from './StampBook'
+import { WeeklyBanner } from './WeeklyBanner'
 import { stampsOf } from '../lib/stamps'
 import { playHudEnter } from '../lib/splash'
 import { SKY_PRESETS, currentPhase, useSky, type Phase } from '../lib/daylight'
@@ -129,6 +130,7 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
           <StampBookButton mountains={mountains} onPick={pickMountain} />
         </header>
 
+        <WeeklyBanner mountains={mountains} onPick={pickMountain} />
         {mountains.length > 1 && (
           <div className="mountain-tabs" role="tablist" aria-label="산">
             {mountains.map((m) => (

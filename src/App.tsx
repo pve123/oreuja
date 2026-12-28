@@ -101,7 +101,7 @@ export default function App() {
         gl={{ preserveDrawingBuffer: true, toneMapping: THREE.NoToneMapping, powerPreference: 'high-performance' }}
       >
         <AdaptiveQuality />
-        <World terrain={data.terrain} trail={trail} />
+        <World terrain={data.terrain} trail={trail} mountains={data.mountains} />
       </Canvas>
       <SplashProgress />
       <Hud trail={trail} trails={data.trails} />

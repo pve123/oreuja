@@ -154,3 +154,60 @@
     gap: 4px;
   }
 }
+/* 이번 주의 산 (src/ui/WeeklyBanner.tsx) 과 한정 도장 별표 */
+.weekly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 201, 77, 0.45);
+  background: linear-gradient(90deg, rgba(255, 201, 77, 0.22), rgba(255, 138, 91, 0.12));
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.weekly:hover {
+  border-color: #ffc94d;
+}
+.weekly.done {
+  background: rgba(255, 201, 77, 0.08);
+}
+.weekly-star {
+  color: #ffc94d;
+}
+.weekly-note {
+  margin-left: auto;
+  color: var(--accent-2);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.stamp {
+  position: relative;
+}
+.stamp-star {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 44px);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffc94d;
+  color: #3a2408;
+  font-size: 11px;
+  font-weight: 800;
+}
+.summit-stamp .stamp-star {
+  top: 4px;
+  right: -8px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.stamp-rank .stamp-weekly {
+  margin-right: 6px;
+  color: #ffc94d;
+  font-size: 14px;
+}

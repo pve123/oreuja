@@ -4,6 +4,7 @@ import type { Mountain } from '../lib/mountains'
 import { composeStampCard } from '../lib/stamp-card'
 import { progressOf, stampsOf, stampState, type Stamp } from '../lib/stamps'
 import { useGame } from '../lib/store'
+import { weeklyCount } from '../lib/weekly'
 import { ShareButtons } from './ShareButtons'
 import { StampArt } from './StampArt'
 
@@ -40,6 +41,7 @@ export function StampBookButton({ mountains, onPick }: { mountains: Mountain[]; 
 
 function StampBook({ stamps, onClose, onPick }: { stamps: Stamp[]; onClose: () => void; onPick: (m: Mountain) => void }) {
   const { count, total, rank, next } = progressOf(stamps)
+  const weekly = useGame((s) => weeklyCount(s.records))
   // 자랑용 사진. 만들면 도장 대신 사진과 공유 버튼을 보여 준다
   const [card, setCard] = useState<string | null>(null)
 
@@ -79,7 +81,7 @@ function StampBook({ stamps, onClose, onPick }: { stamps: Stamp[]; onClose: () =
             <div className="stamp-rank">
               <b>{rank}</b>
               <span>
-                {count}/{total} 코스
+                {weekly > 0 && <b className="stamp-weekly">★ 한정 {weekly}</b>} {count}/{total} 코스
               </span>
             </div>
             <div className="bar">
@@ -92,7 +94,7 @@ function StampBook({ stamps, onClose, onPick }: { stamps: Stamp[]; onClose: () =
               ))}
             </div>
             {count > 0 && (
-              <button className="btn stamp-brag" onClick={() => void composeStampCard(stamps).then(setCard)}>
+              <button className="btn stamp-brag" onClick={() => void composeStampCard(stamps, weekly).then(setCard)}>
                 도장판 자랑하기
               </button>
             )}
@@ -107,9 +109,11 @@ function StampBook({ stamps, onClose, onPick }: { stamps: Stamp[]; onClose: () =
 function StampTile({ stamp, onPick }: { stamp: Stamp; onPick: () => void }) {
   const { mountain, done } = stamp
   const state = stampState(stamp)
+  const weekly = useGame((s) => weeklyCount(s.records, mountain.id))
   return (
-    <button className={`stamp ${state}`} aria-label={`${mountain.name}, 코스 ${mountain.courses}개 중 ${done}개 완등`} onClick={onPick}>
+    <button className={`stamp ${state}`} aria-label={`${mountain.name}, 코스 ${mountain.courses}개 중 ${done}개 완등${weekly ? `, 한정 도장 ${weekly}개` : ''}`} onClick={onPick}>
       <StampArt mountainId={mountain.id} elevation={mountain.elevation} gold={state === 'gold'} />
+      {weekly > 0 && <span className="stamp-star">★{weekly > 1 && weekly}</span>}
       <span className="stamp-name">{mountain.name}</span>
       <span className="stamp-dots" aria-hidden>
         {Array.from({ length: mountain.courses }, (_, i) => (

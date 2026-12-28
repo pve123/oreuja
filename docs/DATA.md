@@ -9,7 +9,7 @@ npm run data                 # 모든 산
 npm run data -- dobongsan    # 그 산만
 ```
 
-원본 다운로드는 `scripts/raw/` 에 캐시하고 git 에는 올리지 않는다. 산과 코스는 `scripts/mountains.mjs` 에 적는다. 산을 더하면 `src/lib/stamp-art.ts` 에 그 산의 도장 그림도 그린다. 그림이 없으면 봉우리 두 개짜리 기본 도장이 나온다. 산이나 코스를 더하면 README 의 「오를 수 있는 산」 표와 산·코스 수도 고친다. 빠뜨리면 코스 점검이 실패한다.
+원본 다운로드는 `scripts/raw/` 에 캐시하고 git 에는 올리지 않는다. 산과 코스는 `scripts/mountains.mjs` 에 적는다. 산을 더하면 `src/lib/stamp-art.ts` 에 그 산의 도장 그림도 그린다. 그림이 없으면 봉우리 두 개짜리 기본 도장이 나온다. 이번 주의 산은 산 목록 차례로 정하므로 산을 더하면 그 주의 산이 바뀔 수 있다. 이미 받은 한정 도장은 그대로 남는다. 산이나 코스를 더하면 README 의 「오를 수 있는 산」 표와 산·코스 수도 고친다. 빠뜨리면 코스 점검이 실패한다.
 
 길을 찾고 다듬는 코드는 `scripts/trails.mjs`, 좌표 계산과 높이 타일은 `scripts/geo.mjs`, OpenStreetMap 자료를 받는 코드는 `scripts/osm.mjs` 에 있다.
 
