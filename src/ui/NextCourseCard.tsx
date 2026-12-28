@@ -25,7 +25,7 @@ export function NextCourseCard({ mountains, here }: { mountains: Mountain[]; her
   return (
     <button className="next-course" onClick={go}>
       <span className="next-course-text">
-        <b>다음은 {mountain.name} 어때요?</b>
+        <b>{mountain.id === here.id ? `${mountain.name}의 다른 코스는 어때요?` : `다음은 ${mountain.name} 어때요?`}</b>
         <span>
           {course.name} · {formatDistance(course.length)} · 실제로는 약 {formatMinutes(estimateMinutes(course.length, course.elevationGain))}
         </span>

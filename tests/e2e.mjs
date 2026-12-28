@@ -172,6 +172,13 @@ test('도장판에 완등한 코스가 찍히고, 산을 누르면 그 산을 �
     await page.click('.stamp-open')
     const inked = await page.$$eval('.stamp.inked .stamp-name', (e) => e.map((x) => x.textContent))
     assert(inked.join() === '북한산,인왕산', `도장이 찍힌 산: ${inked.join()}`)
+    // 자랑용 사진은 스토리 크기로 만들어지고, Esc 는 사진만 닫는다
+    await page.click('.stamp-brag')
+    await page.waitForFunction(() => document.querySelector('.stamp-card img')?.naturalWidth > 0, { timeout: 10000 * SLOW })
+    const size = await page.$eval('.stamp-card img', (i) => [i.naturalWidth, i.naturalHeight].join('x'))
+    assert(size === '1080x1920', `도장판 사진 크기: ${size}`)
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.stamp-grid')
     // 도장판의 Esc 는 도장판만 닫고 베이스캠프는 그대로 둔다
     await page.keyboard.press('Escape')
     assert(!(await page.$('.stamp-book')) && (await page.$('.lobby')), 'Esc 가 도장판만 닫지 않았다')

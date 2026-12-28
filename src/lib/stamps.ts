@@ -30,6 +30,9 @@ export function stampsOf(records: ClimbRecord[], mountains: Mountain[]): Stamp[]
   return mountains.map((mountain) => ({ mountain, done: Math.min(climbed.filter((id) => mountainOf(id) === mountain.id).length, mountain.courses) }))
 }
 
+/** 아직 못 오른 산, 한 코스라도 오른 산, 모든 코스를 오른 산 */
+export const stampState = ({ mountain, done }: Stamp) => (done === 0 ? 'empty' : done >= mountain.courses ? 'gold' : 'inked')
+
 /** 도장 수와 전체 코스 수, 지금 칭호, 다음 칭호와 거기까지 남은 도장 수(다 모았으면 null) */
 export function progressOf(stamps: Stamp[]) {
   const count = stamps.reduce((sum, s) => sum + s.done, 0)

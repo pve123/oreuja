@@ -34,11 +34,11 @@ function playBuffer(name: StepName, { volume, rate, lowpass, seconds, delay = 0 
 }
 
 /** 땅이 낮게 울리는 「툭」 */
-function thud(volume: number, frequency: number) {
+function thud(volume: number, frequency: number, delay = 0) {
   const engine = getEngine()
   if (!engine) return
   const { ctx, out } = engine
-  const t = ctx.currentTime
+  const t = ctx.currentTime + delay
   const osc = ctx.createOscillator()
   osc.frequency.setValueAtTime(frequency, t)
   osc.frequency.exponentialRampToValueAtTime(frequency * 0.5, t + 0.12)
@@ -113,13 +113,18 @@ export function playChime() {
   bell(1318.5, t + 0.16, 0.09)
 }
 
-/** 정상 도착: 부풀어 오르는 화음 위로 종이 차례로 울린다 */
+/** 도장이 종이에 닿는 때(초). 완등 창의 도장 연출(src/styles/modals.css 의 stamp-press)과 맞춘다 */
+const STAMP_AT = 0.45
+
+/** 정상 도착: 도장이 쿵 찍히고, 부풀어 오르는 화음 위로 종이 차례로 울린다 */
 export function playSummit() {
   const engine = getEngine()
   if (!engine) return
   const t = engine.ctx.currentTime
   for (const f of [261.6, 392, 523.3, 659.3]) pad(f, t, 6, 0.028)
-  ;[523.3, 659.3, 784, 1046.5].forEach((f, i) => bell(f, t + 0.2 + i * 0.22, 0.07))
+  thud(0.55, 90, STAMP_AT)
+  playBuffer('stone', { volume: 0.3, rate: 0.7, lowpass: 2200, seconds: 0.2, delay: STAMP_AT })
+  ;[523.3, 659.3, 784, 1046.5].forEach((f, i) => bell(f, t + STAMP_AT + 0.15 + i * 0.22, 0.07))
 }
 
 /** 찰칵 (기념사진) */

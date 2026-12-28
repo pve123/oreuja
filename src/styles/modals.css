@@ -6,7 +6,7 @@
   justify-items: center;
   /* 창이 화면보다 길면 위가 잘리지 않고 스크롤된다 */
   align-items: safe center;
-  overflow-y: auto;
+  overflow: hidden auto;
   background: rgba(12, 18, 34, 0.45);
   padding: 16px;
 }
@@ -28,28 +28,89 @@
   letter-spacing: 0.18em;
   color: var(--accent-2);
 }
-/* 정상 도착: 배지 뒤로 해 뜨는 빛이 번진다 */
+/* 정상 도착: 도장 뒤로 해 뜨는 빛이 번진다 */
 .summit-modal {
   width: min(400px, 100%);
   padding-top: 20px;
-  overflow: hidden;
+  /* 크게 내려오는 도장이 창 끝에서 잘리지 않게 한다 */
+  overflow: visible;
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 179, 107, 0.35), transparent 55%),
     var(--panel-bg);
 }
-.badge-wrap {
-  display: grid;
-  place-items: center;
-  margin: 6px auto 0;
-  width: 160px;
-  height: 140px;
+.summit-stamp {
+  position: relative;
+  width: 176px;
+  margin: 4px auto 8px;
 }
-/* 정상 기록 네 칸은 두 줄로 */
-.summit-stats {
-  grid-template-columns: repeat(2, 1fr);
+.summit-stamp .stamp-art {
+  display: block;
+  width: 100%;
+  rotate: -6deg;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
 }
-.summit-stats dd {
-  font-size: 15px;
+/* 막 도착했을 때: 도장이 위에서 내려와 0.45초에 쿵 찍히고, 그 순간 둥근 물결이 퍼진다. 소리와 진동도 이때 난다 */
+.summit-stamp.fresh .stamp-art {
+  animation: stamp-press 0.8s both;
+}
+.summit-stamp.fresh::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 3px solid var(--accent-2);
+  opacity: 0;
+  animation: stamp-wave 0.7s 0.45s ease-out;
+}
+.summit-stamp.fresh + .summit-body {
+  animation: summit-body-in 0.4s 0.6s ease-out both;
+}
+@keyframes stamp-press {
+  0% {
+    transform: scale(2.4) rotate(14deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  56% {
+    transform: scale(0.93);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes stamp-wave {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@keyframes summit-body-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summit-stamp.fresh .stamp-art,
+  .summit-stamp.fresh::after,
+  .summit-stamp.fresh + .summit-body {
+    animation: none;
+  }
+}
+.summit-time {
+  margin: 0 0 2px;
+  color: var(--accent-2);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 .summit-best {
   margin: 10px 0 0;
@@ -74,19 +135,6 @@
   line-height: 1.5;
   word-break: keep-all;
 }
-.badge {
-  width: 128px;
-  height: 128px;
-  filter: drop-shadow(0 8px 20px rgba(255, 170, 110, 0.45));
-  animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-@keyframes pop {
-  from {
-    transform: scale(0.3) rotate(-20deg);
-    opacity: 0;
-  }
-}
-
 .actions {
   display: flex;
   gap: 8px;
@@ -122,6 +170,7 @@
   color: var(--text);
   font: inherit;
   font-weight: 700;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
@@ -158,22 +207,23 @@
   }
 }
 
-/* 폰 가로: 세로가 짧아 창이 잘리지 않게 배지를 빼고 기록을 한 줄로 놓는다. 사진은 버튼이 보일 만큼만 키운다 */
+/* 폰 가로: 세로가 짧아 도장을 왼쪽에, 기록과 버튼을 오른쪽에 놓는다. 사진은 버튼이 보일 만큼만 키운다 */
 @media (max-height: 500px) {
   .summit-modal {
-    width: min(520px, 100%);
-    padding-top: 12px;
-    padding-bottom: 8px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    width: min(660px, 100%);
+    padding: 12px 20px 8px;
   }
-  .summit-modal .badge-wrap {
-    display: none;
+  .summit-stamp {
+    margin: 0;
+    width: 180px;
   }
   .summit-modal h2 {
     margin-top: 2px;
     font-size: 21px;
-  }
-  .summit-stats {
-    grid-template-columns: repeat(4, 1fr);
   }
   .summit-modal .actions {
     margin-top: 10px;

@@ -64,41 +64,39 @@
 .stamp:hover {
   background: rgba(255, 255, 255, 0.06);
 }
-.stamp svg {
-  width: min(72px, 100%);
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
+.stamp-art {
+  width: min(84px, 100%);
 }
-.stamp.empty circle {
-  stroke-dasharray: 5 5;
+/* 손으로 찍은 도장처럼 살짝 기울인다 */
+.stamp .stamp-art {
+  rotate: -7deg;
+}
+.stamp:nth-child(even) .stamp-art {
+  rotate: 5deg;
+}
+/* 아직 못 오른 산: 무엇이 찍힐지 흐리게만 보인다 */
+.stamp.empty .stamp-art {
+  rotate: none;
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+.stamp.gold .stamp-art {
+  filter: drop-shadow(0 0 8px rgba(255, 201, 77, 0.55));
 }
 .stamp.empty .stamp-name {
   color: var(--muted);
 }
-/* 손으로 찍은 도장처럼 살짝 기울인다 */
-.stamp.inked svg,
-.stamp.gold svg {
-  rotate: -8deg;
-  stroke: var(--accent);
-  fill: rgba(255, 138, 91, 0.16);
+.stamp-brag {
+  width: 100%;
+  margin-top: 12px;
 }
-.stamp:nth-child(even) svg {
-  rotate: 6deg;
-}
-.stamp.empty svg {
-  rotate: none;
-}
-.stamp.gold svg {
-  stroke: #ffd58a;
-  fill: rgba(255, 213, 138, 0.24);
-}
-.stamp text {
-  stroke: none;
-  fill: #fdf6ec;
-  font-size: 11px;
-  font-weight: 800;
+.stamp-card img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 210px);
+  max-height: calc(100dvh - 210px);
+  margin: 10px auto 0;
+  border-radius: 14px;
 }
 .stamp-name {
   font-size: 13px;
