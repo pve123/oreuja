@@ -1,8 +1,12 @@
 import type { Landmark } from '../landmarks'
 import { getEngine, loopGains, type LoopName } from './engine'
 import { currentSeason } from '../season'
+import { currentWeather } from '../weather'
+import { setRainSound } from './rain'
 import { windBell } from './tones'
 
+/** 빗소리 크기 */
+const RAIN_VOLUME = 0.32
 /** 배경 소리가 새 크기를 따라가는 시간 상수(초). 1초에 한 번 바뀌어도 계단처럼 들리지 않는다 */
 const FADE_TAU = 0.8
 /** 물소리가 들리는 거리(m)와 바로 옆에서의 크기 */
@@ -58,11 +62,15 @@ export function setAmbience({ height, night, x, z, marks }: { height: number; ni
   // 봄에는 새가, 가을밤에는 풀벌레가 더 운다. 겨울 산에는 풀벌레와 소쩍새(여름 철새)가 없고 새소리도 드물다
   const season = currentSeason()
   const snowy = season === 'snow'
+  // 비가 오면 새와 풀벌레가 잠잠해진다. 함박눈은 소리 없이 내린다
+  const raining = !snowy && currentWeather() === 'rain'
+  const hush = raining ? 0.25 : 1
+  setRainSound(raining ? RAIN_VOLUME : 0)
   const levels: Record<LoopName, number> = {
-    birds: (snowy ? 0.25 : season === 'spring' ? 0.7 : 0.55) * (1 - h * 0.8) * (1 - night),
+    birds: (snowy ? 0.25 : season === 'spring' ? 0.7 : 0.55) * hush * (1 - h * 0.8) * (1 - night),
     wind: 0.15 + 0.75 * h * h,
     water,
-    crickets: snowy ? 0 : (season === 'autumn' ? 0.4 : 0.3) * (1 - h * 0.6) * night,
+    crickets: snowy ? 0 : (season === 'autumn' ? 0.4 : 0.3) * hush * (1 - h * 0.6) * night,
   }
   for (const [name, gain] of loopGains) gain.gain.setTargetAtTime(levels[name], now, FADE_TAU)
 
@@ -71,7 +79,7 @@ export function setAmbience({ height, night, x, z, marks }: { height: number; ni
     windBell(now, 0.06 * temple)
     if (Math.random() < 0.5) windBell(now + 0.9 + Math.random() * 0.5, 0.04 * temple)
   }
-  if (!snowy && night > OWL_NIGHT && now > nextOwlAt) {
+  if (!snowy && !raining && night > OWL_NIGHT && now > nextOwlAt) {
     // 밤이 되자마자 울지 않게 첫 울음도 조금 기다린다
     if (nextOwlAt > 0) owl(now, 0.05 * (1 - h * 0.5))
     nextOwlAt = later(now, OWL_GAP)

@@ -4,11 +4,14 @@ import * as THREE from 'three'
 import { daylight } from '../lib/daylight'
 import { IS_TOUCH } from '../lib/device'
 import { seededRandom } from '../lib/random'
+import { currentWeather } from '../lib/weather'
 import { seasonMix } from './seasons'
 
 /** 계절마다 흩날리는 것. count 는 컴퓨터에서의 수, fall 은 떨어지는 빠르기(m/s), sway 는 흔들리는 폭(m), size 는 크기(m), flat 은 납작한 정도 */
 type Style = { count: number; fall: number; sway: number; size: number; flat: number; colors: [string, string] }
 const SNOW: Style = { count: 1600, fall: 1.1, sway: 0.6, size: 0.05, flat: 0, colors: ['#ffffff', '#ffffff'] }
+/** 함박눈: 굵고 많이 내린다 */
+const HEAVY_SNOW: Style = { count: 4200, fall: 1.7, sway: 0.7, size: 0.065, flat: 0, colors: ['#ffffff', '#ffffff'] }
 const PETALS: Style = { count: 800, fall: 0.55, sway: 1.3, size: 0.05, flat: 0.45, colors: ['#ffd3de', '#fff1f3'] }
 const LEAVES: Style = { count: 380, fall: 0.8, sway: 1.6, size: 0.08, flat: 0.6, colors: ['#c4431c', '#e0a030'] }
 /** 폰은 GPU 를 아끼려고 수를 줄인다 */
@@ -70,7 +73,7 @@ export function Falling() {
   const shown = useRef<Style | null>(null)
   const geometry = useMemo(() => {
     const rand = seededRandom(31)
-    const fill = () => new THREE.BufferAttribute(Float32Array.from({ length: SNOW.count * 3 }, () => rand()), 3)
+    const fill = () => new THREE.BufferAttribute(Float32Array.from({ length: HEAVY_SNOW.count * 3 }, () => rand()), 3)
     return new THREE.BufferGeometry().setAttribute('position', fill()).setAttribute('aSeed', fill())
   }, [])
   const material = useMemo(
@@ -106,13 +109,13 @@ export function Falling() {
 
   useFrame(({ camera, gl }, dt) => {
     const u = (points.current.material as THREE.ShaderMaterial).uniforms
-    const { x: winter, y: autumn, z: spring } = seasonMix
+    const { x: winter, y: autumn, z: spring, w: rain } = seasonMix
     const most = Math.max(winter, autumn, spring)
     // 절반을 넘긴 계절만 흩날린다. 계절이 바뀌는 동안 두 가지가 섞이거나 갑자기 바뀌어 보이지 않는다
-    const amount = Math.max(0, most * 2 - 1)
+    const amount = Math.max(0, most * 2 - 1) * (1 - rain)
     points.current.visible = amount > 0.01
     if (!points.current.visible) return
-    const style = most === winter ? SNOW : most === autumn ? LEAVES : PETALS
+    const style = most === winter ? (currentWeather() === 'rain' ? HEAVY_SNOW : SNOW) : most === autumn ? LEAVES : PETALS
     if (shown.current !== style) {
       shown.current = style
       points.current.geometry.setDrawRange(0, Math.round(style.count * (IS_TOUCH ? TOUCH_SHARE : 1)))

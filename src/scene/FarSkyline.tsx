@@ -189,7 +189,7 @@ export function FarSkyline({ terrain }: { terrain: Terrain }) {
   const gold = useRef<THREE.MeshStandardMaterial>(null)
   useFrame(() => {
     if (!glow.current || !lotte.current || !gold.current) return
-    glow.current.opacity = daylight.cityLights
+    glow.current.opacity = daylight.cityLights * (1 - daylight.overcast)
     lotte.current.emissiveIntensity = daylight.cityLights * 1.1
     gold.current.emissiveIntensity = daylight.cityLights * 0.9
   })

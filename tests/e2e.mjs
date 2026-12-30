@@ -269,7 +269,7 @@ test('날짜에 맞는 계절로 시작하고, 고른 계절을 기억한다', a
     const today = ['겨울', '봄', '여름', '가을'][Math.floor((month % 12) / 3)]
     assert((await sky()).endsWith(today), `${month}월의 하늘 버튼: ${await sky()}`)
     const pick = async (label) => {
-      await page.evaluate((t) => [...document.querySelectorAll('.season-segmented button')].find((b) => b.textContent === t).click(), label)
+      await page.evaluate((t) => [...document.querySelectorAll('.season-segmented:not(.weather-segmented) button')].find((b) => b.textContent === t).click(), label)
       await page.waitForFunction((t) => document.querySelector('.season-segmented .selected').textContent === t, {}, label)
     }
     await page.evaluate(() => [...document.querySelectorAll('.lobby-option')].at(-1).click())
@@ -286,6 +286,32 @@ test('날짜에 맞는 계절로 시작하고, 고른 계절을 기억한다', a
     assert(!errors.length, errors.join(' | '))
   } finally {
     await snapOnFail(page, 'season')
+    await ctx.close()
+  }
+})
+
+test('날씨를 고르면 버튼에 보이고, 겨울에는 비가 함박눈이 된다', async () => {
+  const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP)
+  try {
+    const sky = () => page.$$eval('.lobby-option', (e) => e.at(-1).textContent)
+    const pick = (label) => page.evaluate((t) => [...document.querySelectorAll('.season-segmented button')].find((b) => b.textContent === t).click(), label)
+    await page.evaluate(() => [...document.querySelectorAll('.lobby-option')].at(-1).click())
+    await page.waitForSelector('.weather-segmented')
+    await pick('여름')
+    for (const weather of ['안개', '비']) {
+      await pick(weather)
+      await new Promise((r) => setTimeout(r, 500))
+      assert((await sky()).startsWith(`하늘 · ${weather}`), `${weather}를 고른 뒤: ${await sky()}`)
+    }
+    await pick('겨울')
+    await new Promise((r) => setTimeout(r, 500))
+    assert((await sky()).startsWith('하늘 · 함박눈'), `겨울을 고른 뒤: ${await sky()}`)
+    await page.reload()
+    await page.waitForSelector('.lobby-option', { timeout: LOAD_MS })
+    assert((await sky()).startsWith('하늘 · 함박눈'), `다시 연 뒤: ${await sky()}`)
+    assert(!errors.length, errors.join(' | '))
+  } finally {
+    await snapOnFail(page, 'weather')
     await ctx.close()
   }
 })
