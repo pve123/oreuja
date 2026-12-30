@@ -48,6 +48,8 @@ const lightState = () => ({
   stars: 0,
   /** 시가지 건물 창에 불이 켜진 정도 0~1 */
   cityLights: 0,
+  /** 비구름이나 안개가 하늘을 가린 정도 0~1 */
+  overcast: 0,
   rayleigh: 0,
   turbidity: 0,
   mie: 0,
@@ -62,7 +64,7 @@ const target = { ...lightState(), sun: new THREE.Vector3() }
 /** 하늘이 바뀔 때 자리 잡는 시간 상수(초). 1초쯤 지나면 거의 다 옮겨 간다 */
 const BLEND_TAU = 0.35
 /** settle 이 목표값 쪽으로 옮기는 값들 (숫자와 색) */
-const BLEND_NUMBERS = ['sunIntensity', 'moonIntensity', 'hemiIntensity', 'photoEmissive', 'stars', 'cityLights', 'rayleigh', 'turbidity', 'mie'] as const
+const BLEND_NUMBERS = ['sunIntensity', 'moonIntensity', 'hemiIntensity', 'photoEmissive', 'stars', 'cityLights', 'overcast', 'rayleigh', 'turbidity', 'mie'] as const
 const BLEND_COLORS = ['sunColor', 'skyColor', 'groundColor', 'fogColor'] as const
 
 /** daylight 를 목표값 쪽으로 옮긴다. dt 는 지난 시간(초). Infinity 면 바로 맞춘다 (앱이 뜰 때) */
@@ -171,6 +173,29 @@ function applyDaylight(elevation: number, azimuth: number) {
   target.rayleigh = THREE.MathUtils.lerp(2.6, 1.2, day)
   target.turbidity = THREE.MathUtils.lerp(9, 6, day)
   target.mie = THREE.MathUtils.lerp(0.004, 0.02, glow)
+}
+
+/** 흐린 날의 구름 빛. 안개 색을 이쪽으로 옮긴다 */
+const RAIN_CLOUD = new THREE.Color('#8b949e')
+const gray = new THREE.Color()
+
+/**
+ * 구름이 해를 가린 만큼 목표값을 흐리게 한다. applySky 다음에 부른다
+ * @param rain 비구름 0~1. 그림자가 옅어지고 하늘과 안개가 잿빛이 된다
+ * @param fog 안개 속에 있는 정도 0~1. 햇빛이 퍼져 그림자가 옅고 둘레가 뿌옇게 밝다
+ */
+export function applyClouds(rain: number, fog: number) {
+  target.overcast = Math.max(rain, fog)
+  target.sunIntensity *= 1 - 0.6 * rain - 0.5 * fog
+  // 달은 가려도 길이 보일 만큼 남긴다
+  target.moonIntensity *= 1 - 0.1 * rain
+  target.hemiIntensity *= 1 + 1.1 * rain + 0.7 * fog
+  target.photoEmissive *= 1 - 0.1 * rain
+  target.stars *= 1 - target.overcast
+  // 밤의 비구름은 밤 안개만큼 어둡게, 낮에는 잿빛으로
+  const bright = target.fogColor.r + target.fogColor.g + target.fogColor.b
+  gray.copy(RAIN_CLOUD).multiplyScalar(Math.min(1, (bright / (RAIN_CLOUD.r + RAIN_CLOUD.g + RAIN_CLOUD.b)) * 0.8))
+  target.fogColor.lerp(gray, 0.8 * rain)
 }
 
 /** KST 시각의 해 위치로 목표값을 채운다 */

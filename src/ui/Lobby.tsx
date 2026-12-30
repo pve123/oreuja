@@ -11,6 +11,7 @@ import { WeeklyBanner } from './WeeklyBanner'
 import { stampsOf } from '../lib/stamps'
 import { playHudEnter } from '../lib/splash'
 import { SEASON_NAMES, SEASON_PRESETS, seasonOf, useSeason } from '../lib/season'
+import { WEATHER_KINDS, useWeather, weatherName, weatherOf } from '../lib/weather'
 import { SKY_PRESETS, currentPhase, useSky, type Phase } from '../lib/daylight'
 
 type LobbyProps = { trail: Trail; trails: Trail[]; mountains: Mountain[]; mountain: Mountain }
@@ -340,10 +341,11 @@ function LobbyOptions() {
   const controlMode = useGame((s) => s.controlMode)
   const preset = useSky((s) => s.preset)
   const season = useSeason((s) => seasonOf(s.preset))
+  const weather = useWeather((s) => weatherOf(s.preset))
   const options: [OptionKind, string, string | undefined][] = [
     ['avatar', '캐릭터', AVATARS.find((a) => a.kind === avatar)?.name],
     ['control', '조작', CONTROL_MODES.find(([m]) => m === controlMode)?.[1]],
-    ['sky', '하늘', `${SKY_PRESETS.find((p) => p.kind === preset)?.label} · ${SEASON_NAMES[season]}`],
+    ['sky', weather === 'clear' ? '하늘' : `하늘 · ${weatherName(weather, season)}`, `${SKY_PRESETS.find((p) => p.kind === preset)?.label} · ${SEASON_NAMES[season]}`],
   ]
   return (
     <div className="lobby-options">
@@ -392,6 +394,7 @@ function SkySwitch() {
         ))}
       </div>
       <SeasonSwitch />
+      <WeatherSwitch />
     </div>
   )
 }
@@ -405,6 +408,22 @@ function SeasonSwitch() {
       {SEASON_PRESETS.map((p) => (
         <button key={p.kind} role="radio" aria-checked={preset === p.kind} className={preset === p.kind ? 'selected' : ''} onClick={() => setPreset(p.kind)}>
           <span className="segmented-title">{p.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** 날씨 고르기. 「오늘 날씨」는 날짜마다 정해져 누구나 같고, 겨울에는 비가 함박눈으로 바뀐다 */
+function WeatherSwitch() {
+  const preset = useWeather((s) => s.preset)
+  const setPreset = useWeather((s) => s.setPreset)
+  const season = useSeason((s) => seasonOf(s.preset))
+  return (
+    <div className="segmented season-segmented weather-segmented" role="radiogroup" aria-label="날씨 고르기">
+      {WEATHER_KINDS.map((kind) => (
+        <button key={kind} role="radio" aria-checked={preset === kind} className={preset === kind ? 'selected' : ''} onClick={() => setPreset(kind)}>
+          <span className="segmented-title">{weatherName(kind, season)}</span>
         </button>
       ))}
     </div>

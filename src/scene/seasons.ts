@@ -10,14 +10,14 @@ import * as THREE from 'three'
  * EVERGREEN 은 초록을 지킴(소나무), GROUND 는 땅, SNOW_THIN 은 눈이 얇게(등산로)
  */
 
-/** 계절이 든 정도 0~1. x 겨울(눈), y 가을, z 봄. 모든 재질이 함께 쓴다 (Daylight 가 매 프레임 넣는다) */
-export const seasonMix = new THREE.Vector3(0, 0, 0)
+/** 계절이 든 정도 0~1. x 겨울(눈), y 가을, z 봄, w 는 비에 젖은 정도. 모든 재질이 함께 쓴다 (Daylight 가 매 프레임 넣는다) */
+export const seasonMix = new THREE.Vector4(0, 0, 0, 0)
 // three 는 재질마다 기본 uniform 을 복제한다. 복제해도 같은 값을 가리키게 해서 한 번에 바꾼다
 seasonMix.clone = () => seasonMix
 
 const PARS = `#include <common>
 #ifndef NO_SEASON
-uniform vec3 uSeason;
+uniform vec4 uSeason;
 #ifdef FOLIAGE
 varying float vTree;
 #endif
@@ -107,6 +107,12 @@ if (uSeason.x > 0.001) {
   totalEmissiveRadiance *= 1.0 - snow;
   roughnessFactor = mix(roughnessFactor, 0.9, snow);
   metalnessFactor *= 1.0 - snow;
+}
+if (uSeason.w > 0.001) {
+  // 젖은 땅과 바위: 색이 짙어지고 위를 보는 면이 번들거린다
+  float wetUp = smoothstep(0.2, 0.9, dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz))) * uSeason.w;
+  diffuseColor.rgb *= 1.0 - 0.1 * uSeason.w - 0.14 * wetUp;
+  roughnessFactor = mix(roughnessFactor, 0.38, wetUp);
 }
 #endif`
 

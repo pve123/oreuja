@@ -210,7 +210,8 @@
   position: absolute;
   right: 16px;
   bottom: 28px;
-  width: min(440px, calc(100vw - 32px));
+  /* 왼쪽 창(400px)과 여백을 뺀 만큼까지만. 눕힌 폰에서 창 밑으로 들어가지 않게 */
+  width: min(440px, calc(100vw - 444px));
   display: grid;
   gap: 10px;
   pointer-events: auto;
@@ -240,6 +241,10 @@
 }
 .season-segmented .segmented-title {
   font-size: 13px;
+}
+/* 날씨 네 가지도 그 아래 한 줄 */
+.weather-segmented {
+  grid-template-columns: 1.3fr repeat(3, 1fr);
 }
 /* 하늘 다섯 가지는 한 줄에. 타일마다 그 하늘의 미니 그라데이션을 보여 준다 */
 .sky-segmented {

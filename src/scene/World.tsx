@@ -1,4 +1,5 @@
 import './seasons'
+import './fog'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
@@ -39,6 +40,8 @@ import { TURN_SPEED, readSteering } from './player/steering'
 import { PostEffects } from './PostEffects'
 import { Rocks } from './Rocks'
 import { Falling } from './Falling'
+import { Rain } from './Rain'
+import { CloudSea } from './CloudSea'
 import { SummitFlag } from './SummitFlag'
 import { SummitRock } from './SummitRock'
 import { Terrain } from './Terrain'
@@ -235,8 +238,10 @@ function WorldScene({ terrain, trail, mountains }: Props) {
 
   return (
     <>
-      <Daylight />
+      <Daylight trail={trail} />
       <Falling />
+      <Rain />
+      <CloudSea />
       <fog attach="fog" args={['#c9d6e3', 800, terrain.ridge ? RIDGE_FOG_END : 6000]} />
       <Terrain terrain={terrain} trail={trail} />
       <Forest terrain={terrain} trail={trail} />
