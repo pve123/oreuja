@@ -28,7 +28,7 @@ function useModelParts() {
   const gltfs = useGLTF(URLS)
   const models = useMemo(
     () =>
-      gltfs.map((gltf) => {
+      gltfs.map((gltf, model) => {
         const parts: THREE.InstancedMesh[] = []
         gltf.scene.updateMatrixWorld(true)
         gltf.scene.traverse((o) => {
@@ -36,6 +36,7 @@ function useModelParts() {
           const geometry = bakeGeometry(o)
           // 아바타 가까이만 보이게(반경 밖은 숨김) + 카메라를 가리면 비쳐 보이게
           const material = withOcclusionFade((o.material as THREE.Material).clone(), CANOPY_CENTER, { ring: 'near' })
+          if (model >= BROADLEAF.length) material.defines = { ...material.defines, EVERGREEN: '' }
           const mesh = new THREE.InstancedMesh(geometry, material, CAPACITY)
           mesh.count = 0
           mesh.castShadow = true

@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { snowRule } from './snow'
 import { canvasTexture } from '../lib/canvas-texture'
 import { meshHeight, type Terrain, type Trail } from '../lib/data'
 import { seededRandom } from '../lib/random'
@@ -105,6 +106,8 @@ function dirtTexture() {
  * 등산로를 따라 지면에 붙인 길 띠. 위문부터 정상까지는 화강암 바닥 색.
  * 가운데는 흙 질감, 가장자리는 투명하게 풀밭으로 녹아들어 띠를 붙인 티가 덜 난다.
  */
+const SNOW_THIN = snowRule('SNOW_THIN')
+
 function PathSurface({ terrain, trail }: Props) {
   const geometry = useMemo(() => {
     const positions: number[] = []
@@ -161,6 +164,7 @@ function PathSurface({ terrain, trail }: Props) {
     <mesh geometry={geometry} receiveShadow>
       <meshStandardMaterial
         map={texture}
+        defines={SNOW_THIN}
         vertexColors
         transparent
         depthWrite={false}

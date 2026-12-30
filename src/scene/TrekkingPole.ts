@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { keepSnowOff } from './snow'
 import { easing } from '../lib/motion'
 
 /**
@@ -10,6 +11,7 @@ export function makeTrekkingPole(length: number) {
   /** 부품 하나를 높이 y 에 붙인다. metal 이면 반들거리는 금속 */
   const part = (geo: THREE.BufferGeometry, color: string, y: number, metal = false) => {
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: metal ? 0.35 : 0.8, metalness: metal ? 0.6 : 0 }))
+    keepSnowOff(mesh)
     mesh.position.y = y
     mesh.castShadow = true
     pole.add(mesh)

@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { AVATAR_MODELS, type AvatarKind, type AvatarModel } from '../lib/avatars'
 import { Hiker, STRIDE_RAD_PER_M, SWING_DECAY, SWING_GAIN, type HikerHandle } from './Hiker'
+import { keepSnowOff } from './snow'
 import { createPoleRig } from './TrekkingPole'
 import { easing } from '../lib/motion'
 
@@ -87,6 +88,7 @@ function ModelBody({ model, motion, onReady }: { model: AvatarModel; motion: Ref
         mesh.frustumCulled = false
       }
     })
+    keepSnowOff(root)
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3())
     return { root, scale: size.y > 0 ? TARGET_HEIGHT / size.y : 1 }
   }, [gltf.scene])

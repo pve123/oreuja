@@ -1,4 +1,5 @@
 import { getEngine, stepBuffers, type StepName } from './engine'
+import { isSnowy } from '../season'
 import { bell, pad } from './tones'
 
 export type Surface = 'dirt' | 'rock' | 'step'
@@ -58,7 +59,14 @@ function dirtStep(loud: number) {
   thud(0.1 * loud, 95)
 }
 
-/** 발소리 한 번. 흙길은 사각사각, 바위와 돌계단은 낮고 단단하게 */
+/** 눈을 밟는 소리: 낮게 눌리며 뽀드득. 자갈 녹음을 느리게 틀고 높은 소리를 깎는다 */
+function snowStep(loud: number) {
+  playBuffer('gravel', { volume: 0.3 * loud * vary(0.85, 0.3), rate: vary(0.5, 0.12), lowpass: 1500, seconds: 0.3 })
+  whoosh('bandpass', 700, 1100, 0.05 * loud, 0.05, 0.2)
+  thud(0.07 * loud, 75)
+}
+
+/** 발소리 한 번. 눈길은 뽀드득, 흙길은 사각사각, 바위와 돌계단은 낮고 단단하게 */
 export function playStep(surface: Surface, running: boolean) {
   const engine = getEngine()
   if (!engine) return
@@ -66,7 +74,7 @@ export function playStep(surface: Surface, running: boolean) {
   if (t - lastStepAt < (running ? STEP_GAP_RUNNING : STEP_GAP)) return
   lastStepAt = t
   const loud = running ? 1.25 : 1
-  if (surface === 'dirt') return dirtStep(loud)
+  if (surface === 'dirt') return isSnowy() ? snowStep(loud) : dirtStep(loud)
   playBuffer('stone', { volume: 0.32 * loud * vary(0.85, 0.3), rate: vary(surface === 'rock' ? 0.95 : 0.85, 0.25), lowpass: 4200, seconds: 0.25 })
   playBuffer('gravel', { volume: 0.05 * loud, rate: vary(1, 0.3), lowpass: 3500, seconds: 0.12, delay: 0.01 })
 }
@@ -95,13 +103,13 @@ function whoosh(type: BiquadFilterType, from: number, to: number, volume: number
 /** 점프: 땅을 차고 옷깃이 스친다 */
 export function playJump() {
   whoosh('bandpass', 500, 1500, 0.11, 0.06, 0.28)
-  dirtStep(0.7)
+  ;(isSnowy() ? snowStep : dirtStep)(0.7)
 }
 
 /** 착지: 툭 */
 export function playLand() {
   thud(0.32, 80)
-  dirtStep(1.5)
+  ;(isSnowy() ? snowStep : dirtStep)(1.5)
 }
 
 /** 이정표 도착: 맑은 종 두 번 */

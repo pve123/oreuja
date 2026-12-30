@@ -261,6 +261,32 @@ test('도전장 링크로 온 친구가 기록과 겨루고, 이기면 도전장
   }
 })
 
+test('겨울에는 눈이 덮이고, 고른 계절을 기억한다', async () => {
+  const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP)
+  try {
+    const sky = () => page.$$eval('.lobby-option', (e) => e.at(-1).textContent)
+    const month = new Date(Date.now() + 9 * 3600000).getUTCMonth() + 1
+    assert((await sky()).includes('눈') === [12, 1, 2].includes(month), `${month}월의 하늘 버튼: ${await sky()}`)
+    const pick = async (label) => {
+      await page.evaluate((t) => [...document.querySelectorAll('.season-segmented button')].find((b) => b.textContent === t).click(), label)
+      await page.waitForFunction((t) => document.querySelector('.season-segmented .selected').textContent === t, {}, label)
+    }
+    await page.evaluate(() => [...document.querySelectorAll('.lobby-option')].at(-1).click())
+    await page.waitForSelector('.season-segmented')
+    await pick('눈 덮인 산')
+    assert((await sky()).includes('눈'), `눈 덮인 산을 고른 뒤: ${await sky()}`)
+    await pick('푸른 산')
+    assert(!(await sky()).includes('눈'), `푸른 산을 고른 뒤: ${await sky()}`)
+    await page.reload()
+    await page.waitForSelector('.lobby-option', { timeout: LOAD_MS })
+    assert(!(await sky()).includes('눈'), `다시 연 뒤: ${await sky()}`)
+    assert(!errors.length, errors.join(' | '))
+  } finally {
+    await snapOnFail(page, 'season')
+    await ctx.close()
+  }
+})
+
 test('운영 주소에서만 방문과 출발을 세고 개인 정보는 보내지 않는다', async () => {
   // 운영 주소 이름을 이 컴퓨터로 돌려 연다(launch). 통계 스크립트가 없어 셀 것이 window.vaq 에 그대로 쌓인다
   const counted = (page) => page.evaluate(() => (window.vaq ?? []).map(([kind, data]) => [kind, data.path].join(' ')))
