@@ -10,6 +10,7 @@ import { ringDepthMaterial, withOcclusionFade } from '../lib/occlusion'
 import { makeLandmarkClear } from '../lib/landmarks'
 import { setObstacles } from '../lib/obstacles'
 import { CANOPY_CENTER, DETAIL_VARIANTS, DetailTrees } from './DetailTrees'
+import { snowRule } from './snow'
 import { IS_TOUCH } from '../lib/device'
 import { PHOTO_CAMERA_BACK, distanceToSegmentXZ, makeBlocksView, summitVista } from '../lib/summit'
 
@@ -54,7 +55,7 @@ function pineCanopy() {
 const BLOCK_SIZE = 400
 
 type Shapes = { broadleaf: THREE.BufferGeometry; pine: THREE.BufferGeometry; trunk: THREE.BufferGeometry }
-type Materials = { canopy: THREE.Material; trunk: THREE.Material; depth: THREE.Material }
+type Materials = { canopy: THREE.Material; pine: THREE.Material; trunk: THREE.Material; depth: THREE.Material }
 
 /** 나무를 구역별로 묶는다 */
 function groupByBlock(trees: Tree[]) {
@@ -95,7 +96,7 @@ function ForestBlock({ trees, shapes, materials }: { trees: Tree[]; shapes: Shap
   return (
     <>
       {broadleaf.length > 0 && <TreeInstances trees={broadleaf} geometry={shapes.broadleaf} material={materials.canopy} depth={depth} tinted />}
-      {pines.length > 0 && <TreeInstances trees={pines} geometry={shapes.pine} material={materials.canopy} depth={depth} tinted />}
+      {pines.length > 0 && <TreeInstances trees={pines} geometry={shapes.pine} material={materials.pine} depth={depth} tinted />}
       <TreeInstances trees={trees} geometry={shapes.trunk} material={materials.trunk} />
     </>
   )
@@ -181,6 +182,7 @@ export function Forest({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
   const materials = useMemo(
     () => ({
       canopy: withOcclusionFade(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), CANOPY_CENTER, { ring: 'far' }),
+      pine: withOcclusionFade(Object.assign(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), { defines: snowRule('EVERGREEN') }), CANOPY_CENTER, { ring: 'far' }),
       trunk: withOcclusionFade(new THREE.MeshStandardMaterial({ color: '#4f3a2a', roughness: 1 }), CANOPY_CENTER, { ring: 'far' }),
       depth: ringDepthMaterial(CANOPY_CENTER, 'far'),
     }),

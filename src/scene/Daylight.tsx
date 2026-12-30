@@ -4,15 +4,24 @@ import { Sky } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Sky as SkyImpl } from 'three-stdlib'
 import { MOON, MOON_COLOR, SUN, applySky, daylight, kstNow, parseDebugTime, settle, useSky } from '../lib/daylight'
+import { snowsIn, useSeason } from '../lib/season'
 import { occlusionUniforms } from '../lib/occlusion'
 import { IS_TOUCH } from '../lib/device'
 import { seededRandom } from '../lib/random'
+import { snowCover } from './snow'
 
 const STAR_COUNT = 1500
 /** 별을 흩뿌리는 구 반지름(m). 하늘 상자(5000) 안쪽이어야 보인다 */
 const STAR_RADIUS = 4000
 /** 해·달 조명을 캐릭터에서 이만큼 떨어진 곳에 둔다(m). 그림자 카메라 far(800) 안이어야 한다 */
 const LIGHT_DISTANCE = 300
+
+/** 눈이 쌓이고 녹는 시간 상수(초) */
+const SNOW_TAU = 0.5
+/** 눈밭에 되비친 빛. 나무 밑과 절벽 아래가 푸르스름하게 밝아진다 */
+const SNOW_BOUNCE = 0.55
+/** 달밤의 눈밭은 하늘빛을 이만큼 덜 받는다. 그대로 두면 땅이 온통 파랗게 빛난다 */
+const SNOW_NIGHT_DIM = 0.15
 
 /** 조명을 target 에서 direction 쪽 LIGHT_DISTANCE 에 두고 target 을 비추게 한다 */
 function aimAt(light: THREE.DirectionalLight, target: THREE.Vector3, direction: THREE.Vector3) {
@@ -33,6 +42,7 @@ export function Daylight() {
   const hemi = useRef<THREE.HemisphereLight>(null!)
   const stars = useRef<THREE.PointsMaterial>(null!)
   const scene = useThree((s) => s.scene)
+  const started = useRef(false)
   // 개발 중 ?time= 으로 고정한 시각 (없으면 실제 시각). 「지금」을 골랐을 때만 쓴다
   const debugTime = useMemo(() => (import.meta.env.DEV ? parseDebugTime(new URLSearchParams(location.search).get('time')) : null), [])
 
@@ -55,8 +65,13 @@ export function Daylight() {
 
   useFrame(({ camera }, dt) => {
     group.current.position.copy(camera.position)
-    applySky(useSky.getState().preset, debugTime ?? kstNow())
+    const now = debugTime ?? kstNow()
+    applySky(useSky.getState().preset, now)
     settle(dt)
+    // 첫 장면은 이미 쌓인 채로 시작하고, 계절을 바꾸면 서서히 쌓이거나 녹는다
+    const snow = snowsIn(useSeason.getState().preset, now) ? 1 : 0
+    snowCover.x += (snow - snowCover.x) * (started.current ? 1 - Math.exp(-dt / SNOW_TAU) : 1)
+    started.current = true
 
     const u = sky.current.material.uniforms
     u.sunPosition.value.copy(daylight.skySun)
@@ -66,14 +81,15 @@ export function Daylight() {
     stars.current.opacity = daylight.stars
 
     hemi.current.color.copy(daylight.skyColor)
-    hemi.current.groundColor.copy(daylight.groundColor)
-    hemi.current.intensity = daylight.hemiIntensity
+    hemi.current.groundColor.copy(daylight.groundColor).lerp(daylight.skyColor, SNOW_BOUNCE * snowCover.x * (1 - daylight.stars))
+    const moonlit = 1 - SNOW_NIGHT_DIM * snowCover.x * daylight.stars
+    hemi.current.intensity = daylight.hemiIntensity * moonlit
 
     const avatar = occlusionUniforms.uOccTarget.value
     sunLight.current.color.copy(daylight.sunColor)
     sunLight.current.intensity = daylight.sunIntensity
     aimAt(sunLight.current, avatar, SUN)
-    moonLight.current.intensity = daylight.moonIntensity
+    moonLight.current.intensity = daylight.moonIntensity * moonlit
     aimAt(moonLight.current, avatar, MOON)
     if (scene.fog) scene.fog.color.copy(daylight.fogColor)
   })

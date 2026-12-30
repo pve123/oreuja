@@ -2,6 +2,7 @@ import { forwardRef, useImperativeHandle, useMemo, useRef, type ReactNode, type 
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { snowRule } from './snow'
 import { seededRandom } from '../lib/random'
 import { jitterVertices } from '../lib/geometry'
 import type { AvatarKind } from '../lib/avatars'
@@ -60,8 +61,9 @@ type Rig = {
 }
 
 /** 기본 재질 (조금 거친 무광) */
+const NO_SNOW = snowRule('NO_SNOW')
 const std = (color: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => (
-  <meshStandardMaterial color={color} roughness={0.8} {...extra} />
+  <meshStandardMaterial color={color} roughness={0.8} defines={NO_SNOW} {...extra} />
 )
 
 /** 꼭짓점을 흔든 울퉁불퉁한 감자 */

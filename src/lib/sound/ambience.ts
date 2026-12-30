@@ -1,5 +1,6 @@
 import type { Landmark } from '../landmarks'
 import { getEngine, loopGains, type LoopName } from './engine'
+import { isSnowy } from '../season'
 import { windBell } from './tones'
 
 /** 배경 소리가 새 크기를 따라가는 시간 상수(초). 1초에 한 번 바뀌어도 계단처럼 들리지 않는다 */
@@ -54,11 +55,13 @@ export function setAmbience({ height, night, x, z, marks }: { height: number; ni
     if (source) water = Math.max(water, source.level * closeness(x, z, mark, source.range))
     if (mark.kind === 'temple') temple = Math.max(temple, closeness(x, z, mark, TEMPLE_RANGE))
   }
+  // 겨울 산에는 풀벌레와 소쩍새(여름 철새)가 없고 새소리도 드물다
+  const snowy = isSnowy()
   const levels: Record<LoopName, number> = {
-    birds: 0.55 * (1 - h * 0.8) * (1 - night),
+    birds: (snowy ? 0.25 : 0.55) * (1 - h * 0.8) * (1 - night),
     wind: 0.15 + 0.75 * h * h,
     water,
-    crickets: 0.3 * (1 - h * 0.6) * night,
+    crickets: snowy ? 0 : 0.3 * (1 - h * 0.6) * night,
   }
   for (const [name, gain] of loopGains) gain.gain.setTargetAtTime(levels[name], now, FADE_TAU)
 
@@ -67,7 +70,7 @@ export function setAmbience({ height, night, x, z, marks }: { height: number; ni
     windBell(now, 0.06 * temple)
     if (Math.random() < 0.5) windBell(now + 0.9 + Math.random() * 0.5, 0.04 * temple)
   }
-  if (night > OWL_NIGHT && now > nextOwlAt) {
+  if (!snowy && night > OWL_NIGHT && now > nextOwlAt) {
     // 밤이 되자마자 울지 않게 첫 울음도 조금 기다린다
     if (nextOwlAt > 0) owl(now, 0.05 * (1 - h * 0.5))
     nextOwlAt = later(now, OWL_GAP)

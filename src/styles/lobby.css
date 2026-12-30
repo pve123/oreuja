@@ -229,6 +229,18 @@
 .control-segmented .segmented-sub {
   font-size: 12px;
 }
+/* 계절 세 가지는 하늘 아래 한 줄 */
+.season-segmented {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+}
+.season-segmented button {
+  padding: 9px 4px;
+  text-align: center;
+}
+.season-segmented .segmented-title {
+  font-size: 13px;
+}
 /* 하늘 다섯 가지는 한 줄에. 타일마다 그 하늘의 미니 그라데이션을 보여 준다 */
 .sky-segmented {
   grid-template-columns: repeat(5, 1fr);
