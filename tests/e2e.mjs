@@ -261,25 +261,28 @@ test('도전장 링크로 온 친구가 기록과 겨루고, 이기면 도전장
   }
 })
 
-test('겨울에는 눈이 덮이고, 고른 계절을 기억한다', async () => {
+test('날짜에 맞는 계절로 시작하고, 고른 계절을 기억한다', async () => {
   const { ctx, page, errors } = await open(browser, PREVIEW + '/', DESKTOP)
   try {
     const sky = () => page.$$eval('.lobby-option', (e) => e.at(-1).textContent)
     const month = new Date(Date.now() + 9 * 3600000).getUTCMonth() + 1
-    assert((await sky()).includes('눈') === [12, 1, 2].includes(month), `${month}월의 하늘 버튼: ${await sky()}`)
+    const today = ['겨울', '봄', '여름', '가을'][Math.floor((month % 12) / 3)]
+    assert((await sky()).endsWith(today), `${month}월의 하늘 버튼: ${await sky()}`)
     const pick = async (label) => {
       await page.evaluate((t) => [...document.querySelectorAll('.season-segmented button')].find((b) => b.textContent === t).click(), label)
       await page.waitForFunction((t) => document.querySelector('.season-segmented .selected').textContent === t, {}, label)
     }
     await page.evaluate(() => [...document.querySelectorAll('.lobby-option')].at(-1).click())
     await page.waitForSelector('.season-segmented')
-    await pick('눈 덮인 산')
-    assert((await sky()).includes('눈'), `눈 덮인 산을 고른 뒤: ${await sky()}`)
-    await pick('푸른 산')
-    assert(!(await sky()).includes('눈'), `푸른 산을 고른 뒤: ${await sky()}`)
+    for (const season of ['봄', '여름', '겨울', '가을']) {
+      await pick(season)
+      assert((await sky()).endsWith(season), `${season}을 고른 뒤: ${await sky()}`)
+      // 계절이 바뀌는 동안 셰이더 오류가 나는지 본다
+      await new Promise((r) => setTimeout(r, 400))
+    }
     await page.reload()
     await page.waitForSelector('.lobby-option', { timeout: LOAD_MS })
-    assert(!(await sky()).includes('눈'), `다시 연 뒤: ${await sky()}`)
+    assert((await sky()).endsWith('가을'), `다시 연 뒤: ${await sky()}`)
     assert(!errors.length, errors.join(' | '))
   } finally {
     await snapOnFail(page, 'season')

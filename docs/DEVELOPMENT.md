@@ -63,7 +63,7 @@ PR 과 main 에 올라가면 GitHub Actions(`.github/workflows/ci.yml`)가 시�
 | 폴더 | 들어 있는 것 |
 |---|---|
 | `src/scene/` | 3D 장면. `World.tsx` 가 매 프레임 할 일을 차례로 부른다. 지형, 숲, 등산로, 캐릭터가 여기 있다 |
-| `src/scene/snow.ts` | 쌓인 눈. 모든 `MeshStandardMaterial` 의 셰이더에 한 번 넣는다. 눈이 쌓이면 안 되는 재질은 `defines` 에 `NO_SNOW` 를 준다 |
+| `src/scene/seasons.ts` | 꽃과 단풍, 쌓인 눈. 모든 `MeshStandardMaterial` 의 셰이더에 한 번 넣는다. 계절을 타면 안 되는 재질은 `defines` 에 `NO_SEASON` 을 준다 |
 | `src/scene/player/` | 내 캐릭터. 조작 읽기(`steering.ts`), 이동(`movement.ts`), 발걸음(`footsteps.ts`), 몸과 충돌(`body.ts`) |
 | `src/scene/camera/` | 카메라. 따라가기(`rig.ts`), 손가락과 휠(`gestures.ts`), 기념사진(`photo-shot.ts`) |
 | `src/scene/landmarks/` | 이정표 모형. 절, 성문, 이름난 바위, 폭포가 한 파일씩이고 `Landmarks.tsx` 가 골라 세운다 |

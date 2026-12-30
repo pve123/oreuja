@@ -4,11 +4,11 @@ import { Sky } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Sky as SkyImpl } from 'three-stdlib'
 import { MOON, MOON_COLOR, SUN, applySky, daylight, kstNow, parseDebugTime, settle, useSky } from '../lib/daylight'
-import { snowsIn, useSeason } from '../lib/season'
+import { seasonOf, useSeason } from '../lib/season'
 import { occlusionUniforms } from '../lib/occlusion'
 import { IS_TOUCH } from '../lib/device'
 import { seededRandom } from '../lib/random'
-import { snowCover } from './snow'
+import { seasonMix } from './seasons'
 
 const STAR_COUNT = 1500
 /** 별을 흩뿌리는 구 반지름(m). 하늘 상자(5000) 안쪽이어야 보인다 */
@@ -16,8 +16,8 @@ const STAR_RADIUS = 4000
 /** 해·달 조명을 캐릭터에서 이만큼 떨어진 곳에 둔다(m). 그림자 카메라 far(800) 안이어야 한다 */
 const LIGHT_DISTANCE = 300
 
-/** 눈이 쌓이고 녹는 시간 상수(초) */
-const SNOW_TAU = 0.5
+/** 계절이 바뀌는 시간 상수(초) */
+const SEASON_TAU = 0.5
 /** 눈밭에 되비친 빛. 나무 밑과 절벽 아래가 푸르스름하게 밝아진다 */
 const SNOW_BOUNCE = 0.55
 /** 달밤의 눈밭은 하늘빛을 이만큼 덜 받는다. 그대로 두면 땅이 온통 파랗게 빛난다 */
@@ -68,9 +68,12 @@ export function Daylight() {
     const now = debugTime ?? kstNow()
     applySky(useSky.getState().preset, now)
     settle(dt)
-    // 첫 장면은 이미 쌓인 채로 시작하고, 계절을 바꾸면 서서히 쌓이거나 녹는다
-    const snow = snowsIn(useSeason.getState().preset, now) ? 1 : 0
-    snowCover.x += (snow - snowCover.x) * (started.current ? 1 - Math.exp(-dt / SNOW_TAU) : 1)
+    // 첫 장면은 이미 그 계절로 시작하고, 계절을 바꾸면 서서히 눈이 쌓이거나 잎이 물든다
+    const season = seasonOf(useSeason.getState().preset, now)
+    const ease = started.current ? 1 - Math.exp(-dt / SEASON_TAU) : 1
+    seasonMix.x += (Number(season === 'snow') - seasonMix.x) * ease
+    seasonMix.y += (Number(season === 'autumn') - seasonMix.y) * ease
+    seasonMix.z += (Number(season === 'spring') - seasonMix.z) * ease
     started.current = true
 
     const u = sky.current.material.uniforms
@@ -81,8 +84,8 @@ export function Daylight() {
     stars.current.opacity = daylight.stars
 
     hemi.current.color.copy(daylight.skyColor)
-    hemi.current.groundColor.copy(daylight.groundColor).lerp(daylight.skyColor, SNOW_BOUNCE * snowCover.x * (1 - daylight.stars))
-    const moonlit = 1 - SNOW_NIGHT_DIM * snowCover.x * daylight.stars
+    hemi.current.groundColor.copy(daylight.groundColor).lerp(daylight.skyColor, SNOW_BOUNCE * seasonMix.x * (1 - daylight.stars))
+    const moonlit = 1 - SNOW_NIGHT_DIM * seasonMix.x * daylight.stars
     hemi.current.intensity = daylight.hemiIntensity * moonlit
 
     const avatar = occlusionUniforms.uOccTarget.value

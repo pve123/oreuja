@@ -10,7 +10,7 @@ import { ChallengeBanner } from './ChallengeBanner'
 import { WeeklyBanner } from './WeeklyBanner'
 import { stampsOf } from '../lib/stamps'
 import { playHudEnter } from '../lib/splash'
-import { SEASON_PRESETS, snowsIn, useSeason } from '../lib/season'
+import { SEASON_NAMES, SEASON_PRESETS, seasonOf, useSeason } from '../lib/season'
 import { SKY_PRESETS, currentPhase, useSky, type Phase } from '../lib/daylight'
 
 type LobbyProps = { trail: Trail; trails: Trail[]; mountains: Mountain[]; mountain: Mountain }
@@ -339,11 +339,11 @@ function LobbyOptions() {
   const thumb = useAvatarThumbs((s) => s.thumbs[avatar])
   const controlMode = useGame((s) => s.controlMode)
   const preset = useSky((s) => s.preset)
-  const snowy = useSeason((s) => snowsIn(s.preset))
+  const season = useSeason((s) => seasonOf(s.preset))
   const options: [OptionKind, string, string | undefined][] = [
     ['avatar', '캐릭터', AVATARS.find((a) => a.kind === avatar)?.name],
     ['control', '조작', CONTROL_MODES.find(([m]) => m === controlMode)?.[1]],
-    ['sky', '하늘', `${SKY_PRESETS.find((p) => p.kind === preset)?.label}${snowy ? ' · 눈' : ''}`],
+    ['sky', '하늘', `${SKY_PRESETS.find((p) => p.kind === preset)?.label} · ${SEASON_NAMES[season]}`],
   ]
   return (
     <div className="lobby-options">
@@ -396,7 +396,7 @@ function SkySwitch() {
   )
 }
 
-/** 계절 고르기. 「지금 계절」은 한국 날짜를 따라가고, 고르면 뒤의 산에 눈이 쌓이거나 녹는다 */
+/** 계절 고르기. 「지금 계절」은 한국 날짜를 따라가고, 고르면 뒤의 산에 꽃이 피거나 단풍이 들거나 눈이 쌓인다 */
 function SeasonSwitch() {
   const preset = useSeason((s) => s.preset)
   const setPreset = useSeason((s) => s.setPreset)
