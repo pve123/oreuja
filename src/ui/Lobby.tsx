@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { estimateMinutes, formatDuration, formatMinutes, type Trail, type TrailData } from '../lib/data'
 import { useGame, type ClimbRecord, type ControlMode } from '../lib/store'
-import { loadCourses, mountainOf, switchMountain, type Mountain } from '../lib/mountains'
+import { FIRST_COURSE, loadCourses, mountainOf, switchMountain, type Mountain } from '../lib/mountains'
 import { othersClimbing, othersClimbingOnMountain, useNet } from '../lib/net'
 import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { AvatarChips } from './AvatarChips'
@@ -168,6 +168,7 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
                 course={c}
                 selected={c.id === courseId}
                 unfinished={c.id === unfinishedId && !finished}
+                recommended={records.length === 0 && c.id === FIRST_COURSE}
                 climbs={records.filter((r) => r.trailId === c.id).length}
                 best={bestOf(records, c.id)}
                 onPick={() => setCourseId(c.id)}
@@ -237,6 +238,7 @@ function CourseCard({
   course,
   selected,
   unfinished,
+  recommended,
   climbs,
   best,
   onPick,
@@ -245,6 +247,8 @@ function CourseCard({
   selected: boolean
   /** 오르다 만 코스인지 */
   unfinished: boolean
+  /** 아직 완등이 없는 사람에게 첫 코스로 권하는지. 카드의 「약 45분」은 실제 산행 시간이라 앱에서 걸리는 시간을 함께 적는다 (쉬운 조작으로 2분 31초) */
+  recommended: boolean
   climbs: number
   /** 가장 빠른 완등 시간(초). 오른 적이 없으면 null */
   best: number | null
@@ -257,7 +261,7 @@ function CourseCard({
       <span className="course-card-top">
         <span className="course-card-name">{course.name}</span>
         <span className={`level level-${course.level}`}>{course.level}</span>
-        {unfinished && <span className="course-card-tag">오르던 코스</span>}
+        {(unfinished || recommended) && <span className="course-card-tag">{unfinished ? '오르던 코스' : '첫 산행 추천 · 3분이면 정상'}</span>}
       </span>
       <span className="course-card-route">
         {course.start} → {course.summit}

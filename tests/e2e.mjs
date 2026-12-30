@@ -98,6 +98,8 @@ test('컴퓨터: 베이스캠프에 산이 모두 뜨고 방향키로 걷는다'
   try {
     const tabs = await page.$$eval('.lobby .mountain-tab', (b) => b.length)
     assert(tabs === mountains.length, `산 탭이 ${tabs}개 (산은 ${mountains.length}개)`)
+    const first = await page.$eval('.course-card.selected', (e) => e.textContent)
+    assert(first.includes('영봉 코스') && first.includes('첫 산행 추천'), `처음 골라진 코스: ${first}`)
     await page.click('.lobby-start')
     await wait(2000 * SLOW)
     const before = await remaining(page)
