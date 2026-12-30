@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { estimateMinutes, formatDuration, formatMinutes, summitTitle, type Trail } from '../lib/data'
+import { shareChallenge } from '../lib/invite'
 import type { Mountain } from '../lib/mountains'
 import { climbedCourses, progressOf, stampsOf } from '../lib/stamps'
 import { useGame, type ClimbRecord } from '../lib/store'
 import { weeklyCount } from '../lib/weekly'
+import { LinkButton } from './LinkButton'
 import { NextCourseCard } from './NextCourseCard'
 import { PhotoModal } from './PhotoModal'
 import { StampArt } from './StampArt'
@@ -14,6 +16,12 @@ const FRESH_MS = 3000
 /** 초를 「1분 5초」나 「40초」처럼 읽기 쉽게 */
 function formatSeconds(sec: number) {
   return sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`
+}
+
+/** 친구 기록과 견준 결과. behind 는 친구보다 늦은 초 (0 은 비김, 음수는 이김) */
+function challengeNews(behind: number) {
+  if (behind === 0) return '🏁 친구와 똑같은 기록이에요!'
+  return behind < 0 ? `🏁 친구보다 ${formatSeconds(-behind)} 빨랐어요!` : `🏁 친구가 ${formatSeconds(behind)} 빨라요`
 }
 
 type SummitProps = { trail: Trail; mountains: Mountain[]; mountain: Mountain }
@@ -45,6 +53,12 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
   const best = Math.min(duration, prevBest ?? duration)
   const faster = prevBest !== null && duration < prevBest ? prevBest - duration : 0
 
+  const friendSec = useGame((s) => (s.challenge?.courseId === trail.data.id ? s.challenge.sec : null))
+  const behind = friendSec === null ? null : duration - friendSec
+
+  // 못 이겼으면 「다시 도전하기」가 다시 오르기를 대신한다
+  const retry = behind !== null && behind >= 0
+
   const news = stampNews(records, mountains, mountain)
   const gold = stampsOf(records, [mountain])[0].done === mountain.courses
   // 이번 주의 산으로 올랐는지, 이 주에 처음 받은 한정 도장인지
@@ -66,6 +80,13 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
           <p className="modal-sub">
             {mine.length > 1 && `${mine.length}번째 완등 · 최고 ${formatDuration(best)} · `}실제로는 약 {formatMinutes(estimateMinutes(trail.data.length, trail.data.elevationGain))}
           </p>
+          {behind !== null && (
+            <p className="summit-best" role="status">
+              {challengeNews(behind)}
+              {/* 돌계단에서는 걸음이 느려지는데 떠 있는 동안은 느려지지 않는다 (src/scene/player/movement.ts) */}
+              {retry && <small>돌계단에서 점프하면 더 빨라요</small>}
+            </p>
+          )}
           {faster > 0 && (
             <p className="summit-best" role="status">
               🎉 새 최고 기록이에요! {formatSeconds(faster)} 빨라졌어요
@@ -88,12 +109,22 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
             <button className="btn" onClick={lookAround}>
               정상 둘러보기
             </button>
-        </div>
+            {/* 친구를 못 이겼으면 다시 도전, 아니면 내 최고 기록으로 도전장을 보낸다 */}
+            {retry ? (
+              <button className="btn summit-challenge" onClick={restart}>
+                🏁 다시 도전하기
+              </button>
+            ) : (
+              <LinkButton label="🏁 친구에게 도전장 보내기" className="btn summit-challenge" send={() => shareChallenge(trail.data, Math.max(1, best))} />
+            )}
+          </div>
         <NextCourseCard mountains={mountains} here={mountain} />
         {/* 잘못 누르면 출발점으로 돌아가므로 작게 떼어 둔다 */}
-        <button className="summit-restart" onClick={restart}>
-          출발점부터 다시 오르기
-        </button>
+        {!retry && (
+          <button className="summit-restart" onClick={restart}>
+            출발점부터 다시 오르기
+          </button>
+        )}
         </div>
       </div>
     </div>

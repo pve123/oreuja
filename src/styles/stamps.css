@@ -176,6 +176,11 @@
 .weekly.done {
   background: rgba(255, 201, 77, 0.08);
 }
+/* 친구의 도전 (src/ui/ChallengeBanner.tsx) */
+.weekly.challenge {
+  border-color: rgba(143, 227, 164, 0.6);
+  background: linear-gradient(90deg, rgba(47, 168, 79, 0.35), rgba(47, 168, 79, 0.12));
+}
 .weekly-star {
   color: #ffc94d;
 }

@@ -89,6 +89,23 @@
 .tick.passed {
   background: rgba(28, 44, 71, 0.7);
 }
+/* 친구 도전: 진행 막대 위의 한 줄과 친구가 있을 자리 (src/ui/ChallengePace.tsx) */
+.pace {
+  margin: 0 0 6px;
+  color: #8fe3a4;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pace.behind {
+  color: var(--accent-2);
+}
+.tick.friend {
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #fff;
+}
 /* 완등한 뒤 정상을 둘러보는 동안의 패널 (src/ui/SummitPanel.tsx) */
 .summit-hint {
   margin: 0;

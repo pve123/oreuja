@@ -1,7 +1,7 @@
 import { inject, pageview } from '@vercel/analytics'
 import { mountainOf } from './mountains'
 import { readStored, removeStored, writeStored } from './storage'
-import { useGame } from './store'
+import { beats, useGame } from './store'
 
 /**
  * 방문 통계 (Vercel Web Analytics). 앱이 한 주소에서 돌아가므로 출발·완등 같은 일을 화면 이름으로 바꿔 센다.
@@ -9,24 +9,26 @@ import { useGame } from './store'
  *
  *   /visit/first, /visit/again   처음 온 날, 다른 날 다시 온 날 (하루에 한 번)
  *   /invited/<코스>               친구 부르기 링크로 옴
+ *   /challenged/<코스>            친구 도전 링크로 옴
  *   /start/<코스>, /summit/<코스>  출발, 완등
  *   /weekly/<산>                  이번 주의 산으로 완등
- *   /share/photo|stamps|invite   공유·저장 버튼을 누름
+ *   /beat/<코스>                  친구 기록을 이김
+ *   /share/photo|stamps|invite|challenge   공유·저장 버튼을 누름
  */
 
 /** 운영 주소에서만 센다. 개발·미리보기·자동 시험은 세지 않는다 */
 const COUNTED = location.hostname === 'www.oreuja.com' && !navigator.webdriver
 /** 마지막으로 센 날(예: 2026-12-28). 다시 온 사람인지 브라우저 안에서만 가린다 */
 const SEEN_KEY = 'hiking-metaverse:seen'
-/** 초대 링크로 온 코스. 다른 산이면 페이지를 새로 부르므로 잠깐 적어 둔다 */
+/** 초대나 도전 링크로 온 코스(예: invited/bukhansan-yeongbong). 다른 산이면 페이지를 새로 부르므로 잠깐 적어 둔다 */
 const INVITED_KEY = 'hiking-metaverse:invited'
 
 function count(path: string) {
   if (COUNTED) pageview({ route: path, path })
 }
 
-export const rememberInvited = (courseId: string) => writeStored(INVITED_KEY, courseId, 'session')
-export const countShare = (what: 'photo' | 'stamps' | 'invite') => count(`/share/${what}`)
+export const rememberInvited = (courseId: string, challenged: boolean) => writeStored(INVITED_KEY, `${challenged ? 'challenged' : 'invited'}/${courseId}`, 'session')
+export const countShare = (what: 'photo' | 'stamps' | 'invite' | 'challenge') => count(`/share/${what}`)
 
 function countVisit() {
   const today = new Date().toLocaleDateString('sv') // 2026-12-28 꼴
@@ -38,7 +40,7 @@ function countVisit() {
   }
   const invited = readStored(INVITED_KEY, 'session')
   if (invited) {
-    count(`/invited/${invited}`)
+    count(`/${invited}`)
     removeStored(INVITED_KEY, 'session')
   }
 }
@@ -52,6 +54,7 @@ export function startStats(courseOf: () => string) {
     if (s.finishedAt !== null && prev.finishedAt === null) {
       const record = s.records[s.records.length - 1]
       count(`/summit/${record.trailId}`)
+      if (beats(s.challenge, record)) count(`/beat/${record.trailId}`)
       if (record.weekly !== undefined) count(`/weekly/${mountainOf(record.trailId)}`)
     }
   })

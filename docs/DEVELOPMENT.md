@@ -106,7 +106,7 @@ npm run dev      # 다른 터미널에서. 개발 서버가 /ws 를 같이하기
 | `ALLOWED_ORIGINS` | 접속을 받을 페이지 주소. 쉼표로 여럿 적고 기본은 `https://www.oreuja.com,https://oreuja.com` 이다 |
 | `TRUST_PROXY` | `1` 이면 `X-Forwarded-For` 첫 주소를 접속한 사람 IP 로 본다. 호스팅 프록시 뒤에서는 반드시 켠다. 안 켜면 모두가 프록시 IP 하나로 보여 전체가 여섯 명으로 막힌다. 프록시 없이 켜면 누구나 머리글을 꾸며 IP 제한을 피한다 |
 
-친구 부르기 링크는 `https://www.oreuja.com/?c=<코스 id>` 다. 읽자마자 주소에서 `?c=` 를 지운다(`src/lib/invite.ts`).
+친구 부르기 링크는 `https://www.oreuja.com/?c=<코스 id>` 다. 읽자마자 주소에서 `?c=` 를 지운다(`src/lib/invite.ts`). 도전장 링크는 여기에 완등 시간(초)을 `&t=75` 처럼 더한다. 기록은 링크에만 있고 서버에 남지 않는다(`src/lib/challenge.ts`). 달리기로도 낼 수 없는 기록은 버린다.
 
 ## 위성사진 (선택)
 

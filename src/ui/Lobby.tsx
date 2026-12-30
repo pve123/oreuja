@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { estimateMinutes, formatDuration, formatMinutes, type Trail, type TrailData } from '../lib/data'
 import { useGame, type ClimbRecord, type ControlMode } from '../lib/store'
-import { loadCourses, switchMountain, type Mountain } from '../lib/mountains'
+import { loadCourses, mountainOf, switchMountain, type Mountain } from '../lib/mountains'
 import { othersClimbing, othersClimbingOnMountain, useNet } from '../lib/net'
 import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { AvatarChips } from './AvatarChips'
 import { StampBookButton } from './StampBook'
+import { ChallengeBanner } from './ChallengeBanner'
 import { WeeklyBanner } from './WeeklyBanner'
 import { stampsOf } from '../lib/stamps'
 import { playHudEnter } from '../lib/splash'
@@ -87,6 +88,10 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
   const midway = courseId === unfinishedId
   const finished = useGame((s) => s.finishedAt !== null)
 
+  // 친구 도전 링크로 왔으면 이길 때까지 이번 주의 산 자리에 도전을 띄운다
+  const challenge = useGame((s) => (s.challenge?.name && !s.challenge.won ? s.challenge : null))
+  const challengeMountain = challenge && mountains.find((m) => m.id === mountainOf(challenge.courseId))
+
   const shownDone = stampsOf(records, [shownMountain])[0].done
 
   const pickMountain = (m: Mountain) => {
@@ -130,7 +135,18 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
           <StampBookButton mountains={mountains} onPick={pickMountain} />
         </header>
 
-        <WeeklyBanner mountains={mountains} onPick={pickMountain} />
+        {challenge && challengeMountain ? (
+          <ChallengeBanner
+            challenge={challenge}
+            mountain={challengeMountain.name}
+            onPick={() => {
+              pickMountain(challengeMountain)
+              setCourseId(challenge.courseId)
+            }}
+          />
+        ) : (
+          <WeeklyBanner mountains={mountains} onPick={pickMountain} />
+        )}
         {mountains.length > 1 && (
           <div className="mountain-tabs" role="tablist" aria-label="산">
             {mountains.map((m) => (

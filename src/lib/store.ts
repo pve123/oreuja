@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { loadAvatar, saveAvatar, type AvatarKind } from './avatars'
+import { loadChallenge, saveChallenge, type Challenge } from './challenge'
 import { IS_TOUCH } from './device'
 import { haptic } from './haptics'
 import { readStored, removeStored, writeStored } from './storage'
@@ -75,7 +76,16 @@ type State = {
   /** 쉬운 조작에서 등산로를 따라 저절로 걷는 중인지 */
   autoWalk: boolean
   setAutoWalk: (on: boolean) => void
+  /** 쉬운 조작에서 저절로 달리는 중인지. 멈추면 꺼진다 */
+  autoRun: boolean
+  setAutoRun: (on: boolean) => void
+  /** 도전 중인 친구 기록 (탭을 닫을 때까지 기억) */
+  challenge: Challenge | null
+  setChallenge: (c: Challenge | null) => void
 }
+
+/** 이 완등으로 친구 기록을 이겼는지 */
+export const beats = (c: Challenge | null, r: ClimbRecord) => c !== null && c.courseId === r.trailId && r.durationSec < c.sec
 
 export const AUTOSTART_STORAGE_KEY = 'hiking-metaverse:autostart'
 const RECORDS_KEY = 'hiking-metaverse:climbs'
@@ -113,6 +123,7 @@ const freshClimb = {
   arrival: null,
   roam: 0,
   autoWalk: false,
+  autoRun: false,
 }
 
 /** 브라우저에 저장된 오르기 기록 */
@@ -148,7 +159,9 @@ export const useGame = create<State>((set, get) => ({
   reachSummit: (record) => {
     const records = [...get().records, record]
     writeStored(RECORDS_KEY, JSON.stringify(records))
-    set({ mode: 'summit', finishedAt: Date.now(), records, autoWalk: false })
+    set({ mode: 'summit', finishedAt: Date.now(), records, autoWalk: false, autoRun: false })
+    const { challenge, setChallenge } = get()
+    if (challenge && beats(challenge, record)) setChallenge({ ...challenge, won: true })
     haptic('summit')
   },
   takePhoto: (summitDistance) => set({ mode: 'photo', distance: summitDistance, offset: 0, roam: 0 }),
@@ -158,14 +171,20 @@ export const useGame = create<State>((set, get) => ({
   openSummit: () => set({ mode: 'summit' }),
   restart: () => set(freshClimb),
   // 베이스캠프를 열면 저절로 걷기를 멈춘다 (닫았을 때 모르는 새 걸어가 있지 않게)
-  openLobby: () => set({ mode: 'lobby', autoWalk: false }),
+  openLobby: () => set({ mode: 'lobby', autoWalk: false, autoRun: false }),
   resume: () => set({ mode: 'hiking' }),
   controlMode: loadControl(),
   setControlMode: (controlMode) => {
     writeStored(CONTROL_KEY, controlMode)
-    set({ controlMode, autoWalk: false })
+    set({ controlMode, autoWalk: false, autoRun: false })
   },
-  setAutoWalk: (autoWalk) => set({ autoWalk }),
+  setAutoWalk: (autoWalk) => set({ autoWalk, autoRun: false }),
+  setAutoRun: (autoRun) => set({ autoRun, autoWalk: true }),
+  challenge: loadChallenge(),
+  setChallenge: (challenge) => {
+    saveChallenge(challenge)
+    set({ challenge })
+  },
 }))
 
 /** 키보드·화면 버튼 입력 (매 프레임 읽으므로 React 상태가 아닌 일반 객체) */

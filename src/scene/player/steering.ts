@@ -67,7 +67,7 @@ function followTrail(body: Body, trail: Trail, distance: number, dt: number): St
     move: Math.abs(diff) > AUTO_TURN_FIRST ? AUTO_TURN_FIRST_PACE : 1,
     turn: 0,
     autoTurn: THREE.MathUtils.clamp(diff, -AUTO_TURN_SPEED * dt, AUTO_TURN_SPEED * dt),
-    running: input.run,
+    running: input.run || useGame.getState().autoRun,
     by: 'auto',
   }
 }
