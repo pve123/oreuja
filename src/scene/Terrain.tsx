@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { seasonRule } from './seasons'
 import type { Terrain as TerrainData, Trail } from '../lib/data'
 import { VWORLD_KEY, loadSatelliteTexture, type LocalRect } from '../lib/satellite'
 import { layerFromCanvas, usePhotos } from '../lib/photo-map'
@@ -73,6 +74,8 @@ function useSatellite(rect: LocalRect | null, origin: TerrainData['origin'], zoo
 
   return texture
 }
+
+const GROUND = seasonRule('GROUND')
 
 export function Terrain({ terrain, trail }: Props) {
   const geometry = useMemo(() => {
@@ -172,15 +175,16 @@ export function Terrain({ terrain, trail }: Props) {
     <group ref={group}>
       <mesh geometry={geometry} receiveShadow>
         {baseSatellite ? (
-          <meshStandardMaterial key="satellite" map={baseSatellite} {...PHOTO_LIGHTING} emissiveMap={baseSatellite} />
+          <meshStandardMaterial key="satellite" defines={GROUND} map={baseSatellite} {...PHOTO_LIGHTING} emissiveMap={baseSatellite} />
         ) : (
-          <meshStandardMaterial key="colors" vertexColors roughness={0.95} />
+          <meshStandardMaterial key="colors" defines={GROUND} vertexColors roughness={0.95} />
         )}
       </mesh>
       {detailSatellite && (
         <mesh geometry={detail.geo} receiveShadow>
           {/* 같은 자리의 전체 지형보다 앞에 그려지게 살짝 당긴다 (흙길은 -2 라 이보다 위) */}
           <meshStandardMaterial
+            defines={GROUND}
             map={detailSatellite}
             {...PHOTO_LIGHTING}
             emissiveMap={detailSatellite}

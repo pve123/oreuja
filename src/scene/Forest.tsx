@@ -10,7 +10,7 @@ import { ringDepthMaterial, withOcclusionFade } from '../lib/occlusion'
 import { makeLandmarkClear } from '../lib/landmarks'
 import { setObstacles } from '../lib/obstacles'
 import { CANOPY_CENTER, DETAIL_VARIANTS, DetailTrees } from './DetailTrees'
-import { snowRule } from './snow'
+import { seasonRule } from './seasons'
 import { IS_TOUCH } from '../lib/device'
 import { PHOTO_CAMERA_BACK, distanceToSegmentXZ, makeBlocksView, summitVista } from '../lib/summit'
 
@@ -181,8 +181,8 @@ export function Forest({ terrain, trail }: { terrain: Terrain; trail: Trail }) {
   // 아바타 가까이는 정밀 모델(DetailTrees)이 그리므로 도형 나무는 그 안에서 그림자까지 숨긴다
   const materials = useMemo(
     () => ({
-      canopy: withOcclusionFade(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), CANOPY_CENTER, { ring: 'far' }),
-      pine: withOcclusionFade(Object.assign(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), { defines: snowRule('EVERGREEN') }), CANOPY_CENTER, { ring: 'far' }),
+      canopy: withOcclusionFade(Object.assign(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), { defines: seasonRule('FOLIAGE') }), CANOPY_CENTER, { ring: 'far' }),
+      pine: withOcclusionFade(Object.assign(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), { defines: seasonRule('EVERGREEN') }), CANOPY_CENTER, { ring: 'far' }),
       trunk: withOcclusionFade(new THREE.MeshStandardMaterial({ color: '#4f3a2a', roughness: 1 }), CANOPY_CENTER, { ring: 'far' }),
       depth: ringDepthMaterial(CANOPY_CENTER, 'far'),
     }),

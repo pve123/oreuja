@@ -36,7 +36,9 @@ function useModelParts() {
           const geometry = bakeGeometry(o)
           // 아바타 가까이만 보이게(반경 밖은 숨김) + 카메라를 가리면 비쳐 보이게
           const material = withOcclusionFade((o.material as THREE.Material).clone(), CANOPY_CENTER, { ring: 'near' })
+          // 활엽수 잎은 계절마다 물들고, 소나무는 늘 푸르다
           if (model >= BROADLEAF.length) material.defines = { ...material.defines, EVERGREEN: '' }
+          else if (material.name.startsWith('Leaves')) material.defines = { ...material.defines, FOLIAGE: '' }
           const mesh = new THREE.InstancedMesh(geometry, material, CAPACITY)
           mesh.count = 0
           mesh.castShadow = true

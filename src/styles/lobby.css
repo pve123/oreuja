@@ -229,9 +229,9 @@
 .control-segmented .segmented-sub {
   font-size: 12px;
 }
-/* 계절 세 가지는 하늘 아래 한 줄 */
+/* 계절 다섯 가지는 하늘 아래 한 줄. 「지금 계절」만 글자가 길다 */
 .season-segmented {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1.6fr repeat(4, 1fr);
   margin-top: 8px;
 }
 .season-segmented button {

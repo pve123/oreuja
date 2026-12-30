@@ -1,6 +1,6 @@
 import type { Landmark } from '../landmarks'
 import { getEngine, loopGains, type LoopName } from './engine'
-import { isSnowy } from '../season'
+import { currentSeason } from '../season'
 import { windBell } from './tones'
 
 /** 배경 소리가 새 크기를 따라가는 시간 상수(초). 1초에 한 번 바뀌어도 계단처럼 들리지 않는다 */
@@ -55,13 +55,14 @@ export function setAmbience({ height, night, x, z, marks }: { height: number; ni
     if (source) water = Math.max(water, source.level * closeness(x, z, mark, source.range))
     if (mark.kind === 'temple') temple = Math.max(temple, closeness(x, z, mark, TEMPLE_RANGE))
   }
-  // 겨울 산에는 풀벌레와 소쩍새(여름 철새)가 없고 새소리도 드물다
-  const snowy = isSnowy()
+  // 봄에는 새가, 가을밤에는 풀벌레가 더 운다. 겨울 산에는 풀벌레와 소쩍새(여름 철새)가 없고 새소리도 드물다
+  const season = currentSeason()
+  const snowy = season === 'snow'
   const levels: Record<LoopName, number> = {
-    birds: (snowy ? 0.25 : 0.55) * (1 - h * 0.8) * (1 - night),
+    birds: (snowy ? 0.25 : season === 'spring' ? 0.7 : 0.55) * (1 - h * 0.8) * (1 - night),
     wind: 0.15 + 0.75 * h * h,
     water,
-    crickets: snowy ? 0 : 0.3 * (1 - h * 0.6) * night,
+    crickets: snowy ? 0 : (season === 'autumn' ? 0.4 : 0.3) * (1 - h * 0.6) * night,
   }
   for (const [name, gain] of loopGains) gain.gain.setTargetAtTime(levels[name], now, FADE_TAU)
 

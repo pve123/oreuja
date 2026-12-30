@@ -3,18 +3,19 @@ import { kstNow } from './daylight'
 import { readStored, writeStored } from './storage'
 
 /**
- * 산의 계절. 기본은 한국 날짜를 따라 12월부터 2월까지 눈이 덮이고, 베이스캠프에서 고를 수도 있다.
- * 눈이 쌓이는 모양은 src/scene/snow.ts, 내리는 눈은 src/scene/Snowfall.tsx 가 그린다
+ * 산의 계절. 기본은 한국 날짜를 따라가고, 베이스캠프에서 고를 수도 있다.
+ * 꽃과 단풍, 쌓인 눈은 src/scene/seasons.ts, 흩날리는 꽃잎과 낙엽, 눈송이는 src/scene/Falling.tsx 가 그린다
  */
-type SeasonPreset = 'now' | 'snow' | 'green'
+export type Season = 'spring' | 'green' | 'autumn' | 'snow'
+type SeasonPreset = 'now' | Season
+export const SEASON_NAMES: Record<Season, string> = { spring: '봄', green: '여름', autumn: '가을', snow: '겨울' }
 export const SEASON_PRESETS: { kind: SeasonPreset; label: string }[] = [
   { kind: 'now', label: '지금 계절' },
-  { kind: 'snow', label: '눈 덮인 산' },
-  { kind: 'green', label: '푸른 산' },
+  ...(Object.keys(SEASON_NAMES) as Season[]).map((kind) => ({ kind, label: SEASON_NAMES[kind] })),
 ]
 const SEASON_KEY = 'hiking-metaverse:season'
-/** 눈이 덮이는 달 */
-const SNOW_MONTHS = [12, 1, 2]
+/** 1월부터 12월까지의 계절 */
+const MONTHS: Season[] = ['snow', 'snow', 'spring', 'spring', 'spring', 'green', 'green', 'green', 'autumn', 'autumn', 'autumn', 'snow']
 
 function loadSeason(): SeasonPreset {
   const v = readStored(SEASON_KEY)
@@ -30,8 +31,8 @@ export const useSeason = create<{ preset: SeasonPreset; setPreset: (preset: Seas
   },
 }))
 
-/** 이 계절 설정이면 눈이 덮이는지. now 는 한국 시각(kstNow) */
-export const snowsIn = (preset: SeasonPreset, now: Date = kstNow()) => (preset === 'now' ? SNOW_MONTHS.includes(now.getUTCMonth() + 1) : preset === 'snow')
+/** 이 설정에서 보일 계절. now 는 한국 시각(kstNow) */
+export const seasonOf = (preset: SeasonPreset, now: Date = kstNow()): Season => (preset === 'now' ? MONTHS[now.getUTCMonth()] : preset)
 
-/** 지금 산에 눈이 덮였는지 (소리처럼 화면 밖에서 묻는 곳) */
-export const isSnowy = () => snowsIn(useSeason.getState().preset)
+/** 지금 산의 계절 (소리처럼 화면 밖에서 묻는 곳) */
+export const currentSeason = () => seasonOf(useSeason.getState().preset)
