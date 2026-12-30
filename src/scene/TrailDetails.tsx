@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { snowRule } from './snow'
 import { canvasTexture } from '../lib/canvas-texture'
 import { meshHeight, type Terrain, type Trail } from '../lib/data'
+import { drape } from '../lib/drape'
 import { seededRandom } from '../lib/random'
 import { PATH_LIFT, STEP_SLOPE, STEP_WIDTH, rockyFrom, slopeAt, stoneSteps } from '../lib/steps'
 import { NearModels, type NearItem } from './NearModels'
@@ -154,7 +155,7 @@ function PathSurface({ terrain, trail }: Props) {
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
-    return geo
+    return drape(geo, terrain, PATH_LIFT)
   }, [terrain, trail])
 
   const texture = useMemo(() => dirtTexture(), [])

@@ -177,10 +177,15 @@ export class Trail {
   }
 }
 
+/** (x, z) 를 격자 칸 단위로 바꾼 자리. 정수면 격자선 위다 */
+export const gridAt = (t: Terrain, x: number, z: number) => ({
+  fx: ((x - t.minX) / (t.maxX - t.minX)) * (t.width - 1),
+  fz: ((z - t.minZ) / (t.maxZ - t.minZ)) * (t.height - 1),
+})
+
 /** (x, z) 가 든 격자 칸 (i, j) 와 칸 안 위치 (u, v), 격자 높이를 읽는 h */
 function gridCell(t: Terrain, x: number, z: number) {
-  const fx = ((x - t.minX) / (t.maxX - t.minX)) * (t.width - 1)
-  const fz = ((z - t.minZ) / (t.maxZ - t.minZ)) * (t.height - 1)
+  const { fx, fz } = gridAt(t, x, z)
   const i = THREE.MathUtils.clamp(Math.floor(fx), 0, t.width - 2)
   const j = THREE.MathUtils.clamp(Math.floor(fz), 0, t.height - 2)
   const h = (a: number, b: number) => t.heights[b * t.width + a]
