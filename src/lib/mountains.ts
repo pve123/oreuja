@@ -20,6 +20,9 @@ export type Mountain = {
 const MOUNTAIN_KEY = 'hiking-metaverse:mountain'
 export const DEFAULT_MOUNTAIN: Mountain = { id: 'bukhansan', name: '북한산', elevation: 836, courses: 4 }
 
+/** 처음 온 사람에게 권하는 코스. 북한산 코스 목록의 맨 앞이라 고른 적이 없으면 저절로 골라진다 (scripts/mountains.mjs) */
+export const FIRST_COURSE = 'bukhansan-yeongbong'
+
 /** 기억해 둔 산. 없거나 읽지 못하면 북한산 */
 export function loadMountain(): Mountain {
   try {

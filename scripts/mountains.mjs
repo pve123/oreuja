@@ -12,6 +12,18 @@
 // via 는 가장 짧은 길이 대표 코스가 아닐 때 반드시 거쳐 갈 지점들이다
 // checkpoints 는 가는 길에 지나는 이정표. 등산로에서 MAX_CHECKPOINT_OFFSET(이정표에 maxOffset 이 있으면 그 값)보다 멀면 빼고 경고한다
 const BUKHANSAN_COURSES = [
+  // 산을 고른 적 없는 사람에게는 북한산의 첫 코스가 골라진다. 짧고 쉬운 영봉을 맨 앞에 둔다
+  {
+    id: 'bukhansan-yeongbong',
+    mountain: '북한산',
+    name: '영봉 코스',
+    level: '쉬움',
+    start: { name: '백운대탐방지원센터', lat: 37.65815, lon: 126.99129 },
+    summit: { name: '영봉', osmId: 5515194647, elevation: 597.1 },
+    checkpoints: [
+      { name: '하루재', lat: 37.66227, lon: 126.98696, note: '백운대와 영봉으로 길이 갈리는 고개' },
+    ],
+  },
   {
     id: 'bukhansan-baegundae',
     mountain: '북한산',
@@ -58,17 +70,6 @@ const BUKHANSAN_COURSES = [
     checkpoints: [
       { name: '소귀천계곡 갈림길', lat: 37.65018, lon: 126.99688, note: '능선에서 소귀천계곡 쪽으로 길이 갈라지는 곳' },
       { name: '샘터', lat: 37.64109, lon: 126.98654, note: '대동문 바로 아래 샘터. 정상까지 얼마 남지 않았다' },
-    ],
-  },
-  {
-    id: 'bukhansan-yeongbong',
-    mountain: '북한산',
-    name: '영봉 코스',
-    level: '쉬움',
-    start: { name: '백운대탐방지원센터', lat: 37.65815, lon: 126.99129 },
-    summit: { name: '영봉', osmId: 5515194647, elevation: 597.1 },
-    checkpoints: [
-      { name: '하루재', lat: 37.66227, lon: 126.98696, note: '백운대와 영봉으로 길이 갈리는 고개' },
     ],
   },
 ]
