@@ -9,6 +9,8 @@ import { TURN_SPEED, type Steering } from './steering'
 
 /** 걷는 빠르기(m/s). 게임 속도라 실제의 약 5배다 */
 const WALK_SPEED = 6
+/** 쉬운 조작의 저절로 걷기 빠르기(m/s). 버튼만 누르고 기다리면 6m/s 는 답답해서 1.5배로 걷는다 */
+const EASY_WALK_SPEED = 9
 /** 뛰는 빠르기(m/s) */
 const RUN_SPEED = 15
 /** ↓ 로 뒤로 물러나는 빠르기(m/s). 뒷걸음은 앞으로 걷기의 절반 */
@@ -70,9 +72,9 @@ export function turnBody(b: Body, { turn, autoTurn }: Steering, hiking: boolean,
 }
 
 /** 이번 프레임에 옆으로 가려는 걸음(m). 계단과 경계에서 느려지고, 경계 밖으로는 나가지 않는다 */
-export function wantedStep(b: Body, { move, running }: Steering, trail: Trail, distance: number, onStairs: boolean, dt: number) {
+export function wantedStep(b: Body, { move, running, by }: Steering, trail: Trail, distance: number, onStairs: boolean, dt: number) {
   if (move === 0) return { x: 0, z: 0 }
-  let speed = move > 0 ? (running ? RUN_SPEED : WALK_SPEED) : running ? BACK_RUN_SPEED : BACK_SPEED
+  let speed = move > 0 ? (running ? RUN_SPEED : by === 'auto' ? EASY_WALK_SPEED : WALK_SPEED) : running ? BACK_RUN_SPEED : BACK_SPEED
   const forward = { x: Math.sin(b.yaw) * move, z: Math.cos(b.yaw) * move }
   const center = trail.positionAt(distance)
   // 오르막 계단은 조금 느리게
