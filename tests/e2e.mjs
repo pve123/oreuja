@@ -222,6 +222,43 @@ test('이번 주의 산을 완등하면 한정 도장을 받는다', async () =>
   }
 })
 
+test('도전장 링크로 온 친구가 기록과 겨루고, 이기면 도전장을 보낸다', async () => {
+  // 다른 산의 도전 링크: 그 산으로 다시 불러와도 도전이 남고 주소에서는 지워진다
+  const { ctx, page, errors } = await open(browser, `${PREVIEW}/?c=bugaksan-changuimun&t=600`, PHONE)
+  try {
+    const banner = await page.waitForSelector('.weekly.challenge', { timeout: LOAD_MS }).then((e) => e.evaluate((x) => x.textContent))
+    assert(banner.includes('북악산 창의문 코스') && banner.includes('10분 00초'), `도전 알림: ${banner}`)
+    assert(!page.url().includes('?'), `주소에 도전이 남았다: ${page.url()}`)
+    await page.waitForFunction(() => !document.getElementById('splash'), { timeout: LOAD_MS })
+    await wait(1500 * SLOW)
+    await page.tap('.lobby-start')
+    await page.waitForFunction(() => document.querySelector('.pace')?.textContent.includes('친구 기록 10분 00초'), { timeout: 10000 * SLOW })
+    await wait(1000 * SLOW)
+    await page.tap('.run-button')
+    await page.waitForFunction(() => /앞서요/.test(document.querySelector('.pace')?.textContent), { timeout: 30000 * SLOW })
+    // 달리기로도 낼 수 없는 기록은 버린다
+    await page.goto(`${PREVIEW}/?c=bugaksan-changuimun&t=5`)
+    await page.waitForSelector('.weekly', { timeout: LOAD_MS })
+    assert(!(await page.$('.weekly.challenge')), '말이 안 되는 기록으로 도전이 떴다')
+    // 정상에 닿으면 친구 기록과 견주고, 내 최고 기록이 담긴 링크를 복사한다
+    await page.setViewport(DESKTOP)
+    await page.evaluateOnNewDocument(() => {
+      localStorage.setItem('hiking-metaverse:climbs', JSON.stringify([{ trailId: 'bugaksan-changuimun', finishedAt: '2026-01-01T00:00:00.000Z', durationSec: 80 }]))
+      Object.defineProperty(navigator, 'share', { value: undefined })
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => void (window.copied = t) } })
+    })
+    await page.goto(`${DEV}/?mountain=bugaksan&course=bugaksan-changuimun&d=9999&c=bugaksan-changuimun&t=75`)
+    await page.waitForFunction(() => document.querySelector('.summit-modal')?.textContent.includes('빨랐어요'), { timeout: LOAD_MS })
+    await page.evaluate(() => document.querySelector('.summit-challenge').click())
+    const copied = await page.waitForFunction(() => window.copied).then((h) => h.jsonValue())
+    assert(/\?c=bugaksan-changuimun&t=\d+$/.test(copied), `도전장: ${copied}`)
+    assert(!errors.length, errors.join(' | '))
+  } finally {
+    await snapOnFail(page, 'challenge')
+    await ctx.close()
+  }
+})
+
 test('운영 주소에서만 방문과 출발을 세고 개인 정보는 보내지 않는다', async () => {
   // 운영 주소 이름을 이 컴퓨터로 돌려 연다(launch). 통계 스크립트가 없어 셀 것이 window.vaq 에 그대로 쌓인다
   const counted = (page) => page.evaluate(() => (window.vaq ?? []).map(([kind, data]) => [kind, data.path].join(' ')))

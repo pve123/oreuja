@@ -4,7 +4,8 @@ import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import { loadData, type Terrain, type Trail } from './lib/data'
 import { DEFAULT_MOUNTAIN, loadMountain, loadMountains, mountainOf, switchMountain, type Mountain } from './lib/mountains'
-import { takeInvitedCourse } from './lib/invite'
+import { checkChallenge } from './lib/challenge'
+import { takeInvited } from './lib/invite'
 import { startNet } from './lib/net'
 import { VWORLD_KEY } from './lib/satellite'
 import { failSplash, hideSplash, setSplash } from './lib/splash'
@@ -29,13 +30,15 @@ const SPLASH_TIMEOUT = 25000
 type LoadedData = { terrain: Terrain; trails: Trail[]; mountains: Mountain[]; mountain: Mountain }
 
 /**
- * 친구 부르기 링크(?c=코스)로 왔으면 그 코스를 베이스캠프에 골라 둔다 (src/lib/invite.ts).
+ * 친구 부르기 링크(?c=코스)나 도전 링크(?c=코스&t=초)로 왔으면 그 코스를 베이스캠프에 골라 둔다 (src/lib/invite.ts).
  * 다른 산의 코스면 그 산으로 페이지를 새로 불러오고 'reloading' 을 돌려준다
  */
 function openInvitedCourse(d: LoadedData): 'reloading' | 'ready' {
-  const invited = takeInvitedCourse()
-  if (!invited) return 'ready'
-  rememberInvited(invited)
+  const link = takeInvited()
+  if (!link) return 'ready'
+  const { course: invited, sec } = link
+  rememberInvited(invited, sec !== null)
+  useGame.getState().setChallenge(sec ? { courseId: invited, sec } : null)
   const invitedMountain = d.mountains.find((m) => m.id === mountainOf(invited))
   if (invitedMountain && invitedMountain.id !== d.mountain.id) {
     switchMountain(invitedMountain, invited, false)
@@ -74,6 +77,8 @@ export default function App() {
       .then((d) => {
         // 친구 부르기 링크로 온 코스가 다른 산이면 그 산으로 새로 불러온다
         if (openInvitedCourse(d) === 'reloading') return
+        const { challenge, setChallenge } = useGame.getState()
+        if (challenge) setChallenge(checkChallenge(challenge, d.mountain.id, d.trails.map((t) => t.data)))
         startStats(() => (d.trails.find((t) => t.data.id === useGame.getState().courseId) ?? d.trails[0]).data.id)
         // 개발용 코스 지정이면 베이스캠프를 건너뛰고 바로 걷는다
         if (debugCourse && d.trails.some((t) => t.data.id === debugCourse)) useGame.setState({ courseId: debugCourse, mode: 'hiking' })

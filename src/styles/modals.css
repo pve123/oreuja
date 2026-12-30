@@ -140,6 +140,25 @@
   gap: 8px;
   margin-top: 16px;
 }
+/* 도전장 버튼은 두 버튼 아래 한 줄을 다 쓴다 */
+.summit-modal .actions {
+  flex-wrap: wrap;
+}
+.summit-modal .btn {
+  word-break: keep-all;
+}
+.summit-modal .summit-challenge {
+  flex-basis: 100%;
+  border-color: rgba(255, 213, 138, 0.55);
+  color: var(--accent-2);
+}
+.summit-best small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
 /* 완등 창 맨 아래의 작은 글자 버튼 */
 .summit-restart {
   margin-top: 10px;
@@ -227,6 +246,9 @@
   }
   .summit-modal .actions {
     margin-top: 10px;
+  }
+  .summit-modal .summit-challenge {
+    flex-basis: 0;
   }
   .summit-restart {
     margin-top: 2px;

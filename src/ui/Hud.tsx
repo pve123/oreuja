@@ -8,7 +8,7 @@ import { CoursePanel } from './CoursePanel'
 import { EmoteDial } from './EmoteDial'
 import { JoinToast } from './JoinToast'
 import { MiniMap } from './MiniMap'
-import { JumpButton, WalkButton } from './MoveButtons'
+import { JumpButton, RunButton, WalkButton } from './MoveButtons'
 import { PeopleButton } from './PeopleSheet'
 import { ProgressPanel } from './ProgressPanel'
 import { ReplacedModal } from './ReplacedModal'
@@ -59,7 +59,14 @@ export function Hud({ trail, trails }: { trail: Trail; trails: Trail[] }) {
       <ReplacedModal />
       {/* 터치 화면: 왼쪽 아래 조이스틱으로 걷고 오른쪽 아래 버튼으로 뛴다. 마우스 기기에서는 CSS 가 숨긴다 */}
       {/* 쉬운 조작은 조이스틱 대신 큰 「걷기」 버튼 하나로 등산로를 따라 걷는다. 완등한 뒤에는 따라갈 길이 끝나서 조이스틱으로 바꾼다 */}
-      {controlMode === 'free' || finished ? <TouchControls /> : <WalkButton />}
+      {controlMode === 'free' || finished ? (
+        <TouchControls />
+      ) : (
+        <>
+          <WalkButton />
+          <RunButton />
+        </>
+      )}
       <TouchGuide />
       <EmoteDial />
       <JumpButton />

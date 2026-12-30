@@ -17,6 +17,17 @@ export function WalkButton() {
   )
 }
 
+/** 쉬운 조작의 「달리기」 버튼. 멈춰 있을 때 눌러도 바로 달리고, 다시 누르면 걷는다 */
+export function RunButton() {
+  const autoRun = useGame((s) => s.autoRun)
+  const setAutoRun = useGame((s) => s.setAutoRun)
+  return (
+    <button className={autoRun ? 'run-button on' : 'run-button'} aria-pressed={autoRun} onClick={() => setAutoRun(!autoRun)}>
+      달리기
+    </button>
+  )
+}
+
 /** 터치 화면용 점프 버튼. 길게 눌러도 브라우저 메뉴가 뜨지 않게 막는다 */
 export function JumpButton() {
   return (
