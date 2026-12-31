@@ -6,8 +6,8 @@ import { progressOf, stampState, type Stamp } from './stamps'
 const W = 1080
 const H = 1920
 
-/** 자랑용 도장판 사진(PNG 데이터 URL): 칭호, 모은 수, 한정 도장 수(weekly), 산마다의 도장, 주소 */
-export async function composeStampCard(stamps: Stamp[], weekly: number): Promise<string> {
+/** 자랑용 도장판 사진(PNG 데이터 URL): 칭호, 모은 수, 한정 도장 수(weekly), 날씨 도장 종류 수(weather), 산마다의 도장, 주소 */
+export async function composeStampCard(stamps: Stamp[], weekly: number, weather: number): Promise<string> {
   const { count, total, rank } = progressOf(stamps)
   // 글꼴을 다 받기 전에 그리면 기본 글꼴로 남는다. 못 받으면 기본 글꼴로 그린다
   await Promise.all([800, 600].map((w) => document.fonts.load(`${w} 40px ${KOREAN_FONT}`, `나의 완등 도장판${rank}`))).catch(() => {})
@@ -40,7 +40,8 @@ export async function composeStampCard(stamps: Stamp[], weekly: number): Promise
   text('나의 완등 도장판', 230, 600, 44, 'rgba(253,246,236,0.8)')
   text(rank, 350, 800, 104, '#ffd58a')
   text(`${total}코스 중 ${count}코스 완등`, 430, 600, 42, '#fdf6ec')
-  if (weekly) text(`★ 이번 주의 산 한정 도장 ${weekly}개`, 488, 800, 34, '#ffc94d')
+  const extras = [weekly && `★ 한정 도장 ${weekly}개`, weather && `날씨 도장 ${weather}종`].filter(Boolean).join('   ')
+  if (extras) text(extras, 488, 800, 34, '#ffc94d')
 
   // 산이 늘면 한 줄에 네 개씩 놓아 칸 안에 맞춘다. 마지막 줄은 가운데로 모은다
   const cols = stamps.length > 12 ? 4 : 3

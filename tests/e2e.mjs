@@ -224,6 +224,61 @@ test('이번 주의 산을 완등하면 한정 도장을 받는다', async () =>
   }
 })
 
+test('그날 날씨 그대로 완등해야 날씨 도장을 받는다', async () => {
+  // 함박눈 오는 날(2026-12-30, 한국 시간 낮)로 시계를 맞춘다. 하나는 오늘 날씨, 하나는 안개를 골라 오른다
+  const start = Date.UTC(2026, 11, 30, 3)
+  const course = courses['bukhansan-yeongbong']
+  const climb = async (weather) => {
+    const ctx = await browser.createBrowserContext()
+    const page = await ctx.newPage()
+    await page.setViewport(DESKTOP)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await page.evaluateOnNewDocument(
+      (at, w) => {
+        const shift = at - Date.now()
+        const now = Date.now.bind(Date)
+        Date.now = () => now() + shift
+        localStorage.setItem('hiking-metaverse:sky', 'day')
+        localStorage.setItem('hiking-metaverse:weather', w)
+      },
+      start,
+      weather,
+    )
+    await page.goto(`${DEV}/?mountain=bukhansan&course=${course.id}&d=${course.length}`)
+    return { ctx, page, errors }
+  }
+  await Promise.all(
+    [
+      ['now', 'snow'],
+      ['fog', undefined],
+    ].map(async ([weather, expected]) => {
+      const { ctx, page, errors } = await climb(weather)
+      try {
+        await page.waitForSelector('.summit-stamp', { timeout: LOAD_MS })
+        const record = await page.evaluate(() => JSON.parse(localStorage.getItem('hiking-metaverse:climbs'))[0])
+        assert(record.weather === expected, `${weather} 로 오른 기록의 날씨: ${record.weather}`)
+        assert(!!(await page.$('.stamp-weather')) === !!expected, `${weather} 로 올랐을 때 날씨 이름표가 다르다`)
+        // 베이스캠프 알림은 아직 못 받은 쪽에만 뜨고, 도장판에는 받은 것만 색이 든다
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('.summit-panel')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('.stamp-open')
+        assert(!(await page.$('.weather-today')) === !!expected, `${weather} 로 오른 뒤 오늘 날씨 알림이 다르다`)
+        // 베이스캠프 창이 들어오는 동안에는 자리가 움직여 마우스가 빗나간다
+        await page.$eval('.stamp-open', (e) => e.click())
+        await page.waitForSelector('.weather-stamps')
+        const inked = await page.$$eval('.weather-stamps .stamp.inked', (e) => e.length)
+        assert(inked === (expected ? 1 : 0), `도장판에 찍힌 날씨 도장 ${inked}개`)
+        assert(!errors.length, errors.join(' | '))
+      } finally {
+        await snapOnFail(page, `weather-stamp-${weather}`)
+        await ctx.close()
+      }
+    }),
+  )
+})
+
 test('도전장 링크로 온 친구가 기록과 겨루고, 이기면 도전장을 보낸다', async () => {
   // 다른 산의 도전 링크: 그 산으로 다시 불러와도 도전이 남고 주소에서는 지워진다
   const { ctx, page, errors } = await open(browser, `${PREVIEW}/?c=bugaksan-changuimun&t=600`, PHONE)

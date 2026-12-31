@@ -7,6 +7,7 @@ import { AVATARS, useAvatarThumbs } from '../lib/avatars'
 import { AvatarChips } from './AvatarChips'
 import { StampBookButton } from './StampBook'
 import { ChallengeBanner } from './ChallengeBanner'
+import { WeatherBanner } from './WeatherStamps'
 import { WeeklyBanner } from './WeeklyBanner'
 import { stampsOf } from '../lib/stamps'
 import { playHudEnter } from '../lib/splash'
@@ -147,7 +148,10 @@ function LobbyPanel({ trail, trails, mountains, mountain }: LobbyProps) {
             }}
           />
         ) : (
-          <WeeklyBanner mountains={mountains} onPick={pickMountain} />
+          <>
+            <WeeklyBanner mountains={mountains} onPick={pickMountain} />
+            <WeatherBanner />
+          </>
         )}
         {mountains.length > 1 && (
           <div className="mountain-tabs" role="tablist" aria-label="산">
