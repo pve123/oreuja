@@ -216,3 +216,53 @@
   color: #ffc94d;
   font-size: 14px;
 }
+/* 날씨 도장 (src/ui/WeatherStamps.tsx). 도장판 아래 한 줄, 정상 창의 이름표, 베이스캠프의 오늘 알림 */
+.weather-stamps {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--panel-border);
+}
+.weather-stamps h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.weather-stamps small {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.weather-stamps ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.weather-stamps .stamp {
+  cursor: default;
+}
+.weather-stamps .stamp:hover {
+  background: none;
+}
+.weather-next {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.weather-next.today {
+  color: var(--accent-2);
+}
+.summit-stamp .stamp-weather {
+  top: auto;
+  bottom: 6px;
+  right: auto;
+  left: -8px;
+  background: #cfe3fb;
+  color: #16294a;
+}
+.weekly.weather-today {
+  border-color: rgba(164, 200, 245, 0.55);
+  background: linear-gradient(90deg, rgba(122, 164, 220, 0.34), rgba(122, 164, 220, 0.12));
+}

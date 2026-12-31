@@ -4,6 +4,7 @@ import { loadChallenge, saveChallenge, type Challenge } from './challenge'
 import { IS_TOUCH } from './device'
 import { haptic } from './haptics'
 import { readStored, removeStored, writeStored } from './storage'
+import type { WeatherStamp } from './weather-stamps'
 
 /** lobby 는 출발 전 베이스캠프(산·코스·캐릭터·조작·하늘을 고르는 화면). 걷는 중에도 Esc 로 다시 연다 */
 export type Mode = 'lobby' | 'hiking' | 'summit' | 'photo' | 'photoResult'
@@ -22,6 +23,8 @@ export type ClimbRecord = {
   durationSec: number
   /** 이번 주의 산으로 올랐으면 몇 번째 주였는지 (src/lib/weekly.ts). 한정 도장을 센다 */
   weekly?: number
+  /** 그날 날씨 그대로 올랐으면 받은 날씨 도장 (src/lib/weather-stamps.ts) */
+  weather?: WeatherStamp
 }
 
 type State = {

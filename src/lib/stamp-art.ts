@@ -148,6 +148,43 @@ const ART: Record<string, Art> = {
   },
 }
 
+/** 날씨 도장 (src/lib/weather-stamps.ts) */
+const WEATHER_ART: Record<string, Art> = {
+  // 눈 덮인 봉우리와 굵은 눈송이
+  'weather-snow': {
+    sky: ['#4a5f92', '#dfe9f7'],
+    ground: '#31436b',
+    shapes: [
+      ['#a9bbd8', 'M0 64L22 46L40 58L66 38L100 62V100H0Z'],
+      ['#fff', 'M8 80L42 40L56 56L68 48L94 80Z'],
+      ['#c9d8ec', 'M42 40L56 56L50 80H36L44 60Z'],
+      ['#fff', [[24, 22, 3.6], [44, 16, 2.8], [66, 24, 4], [80, 36, 3], [16, 40, 2.8], [54, 30, 2.4], [32, 33, 2.4]].map(([x, y, r]) => oval(x, y, r)).join('')],
+    ],
+  },
+  // 비구름 아래 젖은 능선
+  'weather-rain': {
+    sky: ['#3d4c63', '#9fb6c4'],
+    ground: '#24404a',
+    shapes: [
+      ['#5f8a80', 'M0 66L26 54L48 64L76 50L100 62V100H0Z'],
+      ['#bfe3f2', [[30, 46], [44, 50], [58, 46], [72, 50], [37, 60], [51, 62], [65, 60]].map(([x, y]) => `M${x} ${y}l2.4 0.8l-3 9l-2.4 -0.8Z`).join('')],
+      ['#eef3f7', `${oval(36, 32, 13, 11)}${oval(52, 26, 15, 13)}${oval(68, 33, 12, 10)}M30 32H74V42H30Z`],
+    ],
+  },
+  // 구름 위로 솟은 봉우리와 해
+  'weather-fog': {
+    sky: ['#e88a6a', '#ffe9c4'],
+    ground: '#7f92b5',
+    shapes: [
+      ['#fff6d8', oval(70, 30, 10)],
+      ['#5d6b93', 'M20 76L42 34L52 48L60 42L82 76Z'],
+      ['#4a5780', 'M42 34L52 48L50 76H34L44 54Z'],
+      ['#fff', `${oval(16, 64, 18, 7)}${oval(48, 68, 22, 7)}${oval(84, 63, 19, 7)}M0 66H100V80H0Z`],
+      ['#dbe4f3', `${oval(30, 74, 20, 4)}${oval(74, 74, 22, 4)}`],
+    ],
+  },
+}
+
 /** 아직 그림이 없는 새 산: 봉우리 두 개 */
 const PLAIN: Art = {
   sky: ['#1c2c47', '#d08f86'],
@@ -159,7 +196,8 @@ const PLAIN: Art = {
   ],
 }
 
-export const stampArt = (mountainId: string) => ART[mountainId] ?? PLAIN
+/** 산 id 나 weather-* 에 맞는 그림 */
+export const stampArt = (name: string) => ART[name] ?? WEATHER_ART[name] ?? PLAIN
 /** 높이를 적는 땅 */
 export const GROUND_PATH = 'M0 74H100V100H0Z'
 /** 테두리 색: 한 코스라도 올랐으면 상아색, 그 산을 다 올랐으면 금색 */

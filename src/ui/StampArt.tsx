@@ -1,10 +1,10 @@
 import { useId } from 'react'
 import { GROUND_PATH, RING, stampArt } from '../lib/stamp-art'
 
-/** 산 도장 하나. 그 산의 상징과 높이를 그린다. gold 면 금테 */
-export function StampArt({ mountainId, elevation, gold, label }: { mountainId: string; elevation: number; gold?: boolean; label?: string }) {
+/** 도장 하나. art 는 그림 이름(산 id 나 weather-*), caption 은 아래에 적는 높이나 날씨다. gold 면 금테 */
+export function StampArt({ art: name, caption, gold, label }: { art: string; caption: string; gold?: boolean; label?: string }) {
   const id = useId()
-  const art = stampArt(mountainId)
+  const art = stampArt(name)
   return (
     <svg className="stamp-art" viewBox="0 0 100 100" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <defs>
@@ -25,7 +25,7 @@ export function StampArt({ mountainId, elevation, gold, label }: { mountainId: s
       </g>
       <circle cx="50" cy="50" r="46" fill="none" stroke={gold ? RING.gold : RING.inked} strokeWidth="4" />
       <text x="50" y="87" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">
-        {Math.round(elevation)}m
+        {caption}
       </text>
     </svg>
   )

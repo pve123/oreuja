@@ -16,6 +16,7 @@ import { setAmbience } from '../lib/sound/ambience'
 import { rockyFrom, stoneSteps, trailGround } from '../lib/steps'
 import { mountainOf, type Mountain } from '../lib/mountains'
 import { weeklyMountain, weekOf } from '../lib/weekly'
+import { earnedWeatherStamp } from '../lib/weather-stamps'
 import { useGame } from '../lib/store'
 import { summitVista } from '../lib/summit'
 import { Avatar } from './Avatar'
@@ -90,12 +91,14 @@ function celebrateArrivals(trail: Trail, distance: number, mountains: Mountain[]
 
   if (distance < trail.length - SUMMIT_REACH) return
   const startedAt = game.startedAt ?? Date.now()
+  const weather = earnedWeatherStamp()
   game.reachSummit({
     trailId: id,
     finishedAt: new Date().toISOString(),
     durationSec: Math.round((Date.now() - startedAt) / 1000),
     // 일요일 밤에 출발해 자정을 넘겨도 받을 수 있게 출발한 때로 본다
     ...(weeklyMountain(mountains, startedAt).id === mountainOf(id) && { weekly: weekOf(startedAt) }),
+    ...(weather && { weather }),
   })
   // 머리 위에 「⛰️🚩 정상이다」를 저절로 띄운다 (같이 오르는 사람들 화면에도)
   sendEmote('summit')

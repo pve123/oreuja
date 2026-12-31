@@ -4,6 +4,7 @@ import { shareChallenge } from '../lib/invite'
 import type { Mountain } from '../lib/mountains'
 import { climbedCourses, progressOf, stampsOf } from '../lib/stamps'
 import { useGame, type ClimbRecord } from '../lib/store'
+import { WEATHER_STAMPS, weatherStampCount, weatherStampKinds } from '../lib/weather-stamps'
 import { weeklyCount } from '../lib/weekly'
 import { LinkButton } from './LinkButton'
 import { NextCourseCard } from './NextCourseCard'
@@ -65,14 +66,18 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
   const last = records[records.length - 1]
   const weekly = last?.weekly !== undefined
   const newWeekly = weekly && weeklyCount(records) > weeklyCount(records.slice(0, -1))
+  // 그날 날씨 그대로 올라 받은 도장. 처음 받는 날씨면 알려 준다
+  const weather = WEATHER_STAMPS.find((w) => w.kind === last?.weather)
+  const newWeather = weather && weatherStampCount(records, weather.kind) === 1
   const [fresh] = useState(() => finishedAt !== null && Date.now() - finishedAt < FRESH_MS)
 
   return (
     <div className="overlay">
       <div className="panel modal summit-modal">
         <div className={fresh ? 'summit-stamp fresh' : 'summit-stamp'}>
-          <StampArt mountainId={mountain.id} elevation={trail.data.summitElevation} gold={gold} label={`${mountain.name} 완등 도장`} />
+          <StampArt art={mountain.id} caption={`${Math.round(trail.data.summitElevation)}m`} gold={gold} label={`${mountain.name} 완등 도장`} />
           {weekly && <span className="stamp-star">★ 이번 주</span>}
+          {weather && <span className="stamp-star stamp-weather">{weather.name}</span>}
         </div>
         <div className="summit-body">
           <h2>{summitTitle(trail.data)} 완등!</h2>
@@ -95,6 +100,11 @@ function SummitResult({ trail, mountains, mountain }: SummitProps) {
           {newWeekly && (
             <p className="summit-best" role="status">
               ★ 이번 주의 산 한정 도장을 받았어요!
+            </p>
+          )}
+          {newWeather && (
+            <p className="summit-best" role="status">
+              {weather.name} 날씨 도장을 받았어요! 날씨 도장 {weatherStampKinds(records)}/{WEATHER_STAMPS.length}
             </p>
           )}
           {news && (
